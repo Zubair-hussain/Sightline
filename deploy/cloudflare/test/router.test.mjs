@@ -180,7 +180,7 @@ test('the canonical host, workers.dev and local development are not redirected',
 });
 
 test('Cloudflare downloads redirect to a published installer and only to known filenames', async () => {
-  globalThis.fetch = async (url, init) => { calls.push([String(url), init?.method]); return new Response(null, { status: 302, headers: { location: 'https://objects.example/x' } }); };
+  globalThis.fetch = async (url, init) => { calls.push([String(url), init?.method]); return new Response(null, { status: 200 }); };
   const response = await worker.fetch(new Request('https://edge.example/download/windows'), {}, {});
   assert.equal(response.status, 302);
   assert.match(response.headers.get('location'), /releases\/latest\/download\/Sightline-Setup-x64\.exe$/);
