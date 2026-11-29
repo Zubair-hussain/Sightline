@@ -22,7 +22,7 @@ test('versions compare numerically, with or without a v prefix', () => {
 test('the app, the engine and the changelog agree on the version', () => {
   const pkg = JSON.parse(read('package.json')) as { version: string };
   assert.equal(VERSION, pkg.version, 'src/engine/index.ts VERSION must match package.json');
-  assert.match(read('CHANGELOG.md'), new RegExp(`^## ${pkg.version.replace(/\./g, '\\.')} `, 'm'), 'CHANGELOG.md needs an entry for this version');
+  assert.match(read('CHANGELOG.md'), new RegExp(`^## ${pkg.version.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')} `, 'm'), 'CHANGELOG.md needs an entry for this version');
 });
 
 test('the terms have a version, and the installer copy matches TERMS.md', () => {
