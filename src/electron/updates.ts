@@ -37,10 +37,13 @@ export async function checkForUpdates(force = false): Promise<SL.UpdateInfo> {
       throw new Error(`GitHub answered ${res.status}`);
     } else {
       const r = await res.json() as Release;
-      const latest = (r.tag_name ?? '').replace(/^v/i, '') || null;
+      // Only a plain version number is accepted from GitHub, so nothing else reaches the cache file.
+      const tag = (r.tag_name ?? '').replace(/^v/i, '');
+      const latest = /^\d+\.\d+\.\d+$/.test(tag) ? tag : null;
+      const url = (u?: string) => (typeof u === 'string' && u.startsWith('https://github.com/Zubair-hussain/Sightline/') ? u : undefined);
       info = {
         ...base, latest, available: Boolean(latest && !r.draft && !r.prerelease && isNewer(latest, current)),
-        notes: (r.body ?? '').slice(0, 20000), releaseUrl: r.html_url, publishedAt: r.published_at ?? null, checkedAt: new Date().toISOString(),
+        notes: typeof r.body === 'string' ? r.body.slice(0, 20000) : '', releaseUrl: url(r.html_url), publishedAt: typeof r.published_at === 'string' ? r.published_at : null, checkedAt: new Date().toISOString(),
       };
     }
     await fs.mkdir(path.dirname(cacheFile()), { recursive: true });
