@@ -41,7 +41,7 @@ async function assetPublished(asset, context) {
   if (cached) return (await cached.text()) === '1';
   let ok = true;
   try {
-    const r = await fetch(asset, { method: 'HEAD', redirect: 'manual' });
+    const r = await fetch(asset, { method: 'HEAD', redirect: 'follow' });
     ok = r.status >= 200 && r.status < 400;
   } catch {
     ok = true; // if GitHub cannot be reached, let the browser try the download itself
