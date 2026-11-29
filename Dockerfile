@@ -2,7 +2,7 @@
 FROM node:22-slim AS build
 WORKDIR /repo
 # The web app shares the audit engine, types and UI with the desktop app.
-COPY tsconfig.json tsconfig.renderer.json llms.txt ./
+COPY tsconfig.json tsconfig.renderer.json llms.txt TERMS.md CHANGELOG.md ./
 COPY types ./types
 COPY src/engine ./src/engine
 COPY renderer ./renderer
