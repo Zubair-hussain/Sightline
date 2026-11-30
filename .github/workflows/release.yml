@@ -46,15 +46,6 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.CSC_LINK != '' }}
-      # rpmbuild has failed on current Ubuntu runners without printing its reason. Build the .rpm
-      # separately with debug output so a failure cannot block the release, and its cause is logged.
-      # The website sends visitors back to the download section when an installer is missing.
-      - name: Build .rpm (optional)
-        if: runner.os == 'Linux'
-        continue-on-error: true
-        env:
-          DEBUG: electron-builder
-        run: npx electron-builder --linux rpm --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: installers-${{ matrix.os }}
@@ -67,8 +58,32 @@ jobs:
             dist/Sightline-*.rpm
           if-no-files-found: error
 
+  # The .rpm is built on Ubuntu 22.04. On newer runners rpmbuild lays out its build folder differently
+  # and fails with "File not found: …/BUILDROOT/opt/Sightline/…" for every file. If it ever fails
+  # again it must not block the other installers, and the website falls back to the download section.
+  rpm:
+    runs-on: ubuntu-22.04
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install rpm tooling
+        run: sudo apt-get update && sudo apt-get install -y rpm
+      - run: npm ci
+      - run: npm run build
+      - name: Build .rpm
+        run: npx electron-builder --linux rpm --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-rpm
+          path: dist/Sightline-*.rpm
+          if-no-files-found: error
+
   release:
-    needs: build
+    needs: [build, rpm]
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
