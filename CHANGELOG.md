@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 — Linux .rpm and download fixes
+
+- Fixed: the Linux .rpm package (Fedora, RHEL) is now built and published
+- Fixed: download buttons on sightaud.com never lead to a missing file; if an installer is unavailable you are taken back to the download section
+- Fixed: terms and the What's new tab build correctly in every deployment
+
 ## 1.1.0 — security audits, secrets scanner, terms and updates
 
 - **Cloudflare security audit**: Content-Security-Policy quality and other protection headers, security.txt, email spoofing protection (SPF, DMARC, MTA-STS), subdomain takeover, origin servers revealed by certificate-transparency logs, and with an API token: WAF managed rules, rate limiting, Bot Fight Mode and leaked-credential detection
