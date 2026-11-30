@@ -233,192 +233,234 @@ COMPATIBILITY CONTRACT
   guessed internal URLs; open the page and confirm it loads.
 - This guide does not change or test application code.
 
+HOW TO READ THE STATUS LINES
+Each of the 46 sections starts with a "Status for Sightline" line:
+- APPLY (23): part of the normal publishing routine.
+- CONDITIONAL (13): only when the condition in the line is true, for example a real service area, a reviewed translation or a tested store.
+- DEFENSIVE ONLY (4): tactics to avoid or defend against; never to use.
+- NOT APPLICABLE (6): Sightline is online software, so it has no catalogue, branches or listings for these.
+These decisions come from the SEO-GEO 46 Modules Blog Pack (46-seo-modules.csv). They are editorial and release controls, not keywords: do not put the 46 terms in post bodies or meta keywords.
+
 01. ON-PAGE SEO — Make each page relevant and useful.
+Status for Sightline: APPLY. One intent per URL; use descriptive H1, SEO_TITLE and related headings.
 Actions: one primary search intent per post; a natural topic phrase in the
 title, first paragraph and meaningful headings; no extra <h1>; descriptive
 link text; short custom permalink. Check: rendered headings, the generated
 description (first paragraph) and other Sightline posts targeting the same
 intent.
 02. OFF-PAGE SEO — Build reputation outside sightaud.com.
+Status for Sightline: APPLY. Share a useful demonstration with relevant communities; disclose ownership.
 Actions: share original audit findings, answer questions in developer and SEO
 communities, earn mentions in tool roundups. Check: relevant referring
 domains, referral traffic and real mentions, not raw backlink counts.
 03. TECHNICAL SEO — Enable discovery, crawling, rendering and indexing.
+Status for Sightline: APPLY. Verify 200, canonical, robots, sitemap, SSR, HTTPS and CDN crawler access.
 Actions: Sightline already serves HTTPS pages, canonical URLs, sitemap,
 robots.txt, server-rendered HTML and structured data. Still to do in
 Cloudflare: Always Use HTTPS and a www -> sightaud.com redirect. Check:
 Search Console URL Inspection, indexed canonical and crawl errors. Run
 Sightline itself on https://sightaud.com/blogs after each change.
 04. CONTENT SEO — Satisfy a real need better than competing pages.
+Status for Sightline: APPLY. Add answer-first steps, real test evidence, tradeoffs and a useful CTA.
 Actions: research the query, find missing answers, add real audit examples,
 screenshots, limitations and credible sources. Update facts when tools
 change. Check: organic clicks, engaged sessions, audits started from posts.
 05. LINK BUILDING — Earn useful links from relevant websites.
+Status for Sightline: APPLY. Earn citations via reusable test checklists; never buy ranking links.
 Actions: publish link-worthy checklists, templates (launch-day test plan),
 benchmarks and case studies; pitch editors with a specific reason to cite.
 Mark paid links rel="sponsored". No bought links, link farms or spam
 outreach. Check: quality and relevance of earned links.
 06. SEMANTIC SEO — Cover concepts, entities and relationships naturally.
+Status for Sightline: APPLY. Connect concepts using descriptive internal links; avoid keyword repetition.
 Actions: define terms (LCP, CLS, hreflang, canonical, CAA, DMARC), cover
 related questions and comparisons, and link posts into topic clusters
 (SEO, performance, security, launch). No mechanical synonym repetition.
 Check: coverage of real user questions and query impressions.
 07. LOCAL SEO — Attract customers in a real service area.
+Status for Sightline: CONDITIONAL. Separate real Hyderabad/Karachi development service from the online tool; verify eligibility.
 Actions: only if you offer real local services (for example audits for
 businesses in Hyderabad or Karachi): real contact details, local examples
 and genuine reviews. No fake addresses or copied city pages. Check: local
 impressions and qualified inquiries.
 08. INTERNATIONAL SEO — Reach distinct countries and markets.
+Status for Sightline: CONDITIONAL. Review country report; localize examples and availability only when justified.
 Actions: adapt examples, regulations (GDPR, cookie consent) and hosting or
 CDN availability to real markets. Check: country performance and landing
 pages.
 09. MULTILINGUAL SEO — Serve readers in their own language.
+Status for Sightline: CONDITIONAL. Publish reviewed, complete translations only, each as its own post (the en/ur/es/hi/ru/de language markers belong to the portfolio's blog parser, which Sightline does not have yet). Reciprocal hreflang needs that parser first.
 Actions: Sightline's app speaks 14 languages; for the blog, publish each
 language as its own complete Blogger post with its own permalink. Translate
 title, alt text and calls to action; no unreviewed machine translation.
 hreflang between blog translations is not supported yet. Check: each
 translated page loads and is indexable.
 10. ENTERPRISE SEO — Manage search quality at scale.
+Status for Sightline: APPLY. Central metadata registry, CI checks and ownership; no uncontrolled route generation.
 Actions: reuse the template above, keep labels consistent, review posts
 before publishing, monitor the sitemap and Search Console coverage. Check:
 template defects and conversion by label.
 11. E-COMMERCE SEO — Help shoppers discover and evaluate products.
-Actions: write e-commerce audit guides (product page speed, duplicate
-category URLs, Product markup) using real store examples. Check: impressions
-for e-commerce audit queries.
+Status for Sightline: NOT APPLICABLE. No retail product catalog; do not create Product/Offer markup for nonexistent listings.
+Audit guides for other people's online shops are editorial topics, not a Sightline ranking tactic.
 12. B2B SEO — Generate qualified users and leads.
+Status for Sightline: APPLY. Developer and agency preflight workflows; use a relevant consultation CTA with genuine proof.
 Actions: target problem, comparison and solution queries (website audit for
 agencies, pre-launch QA, client-ready PDF reports); show real report
 screenshots, scope and a relevant "Audit a website" or download call to
 action. Check: audits started and downloads, not traffic alone.
 13. AFFILIATE SEO — Recommend tools with transparent monetization.
+Status for Sightline: CONDITIONAL. Disclose any genuine affiliate relationships; none assumed.
 Actions: disclose commissions, give first-hand comparisons with selection
 criteria and drawbacks, mark affiliate links rel="sponsored". No copied
 descriptions or invented testing. Check: useful clicks and disclosed
 conversions.
 14. MOBILE SEO — Make content usable on phones.
+Status for Sightline: APPLY. Test mobile forms, readable articles, touch targets and equivalent content.
 Actions: the blog layout is responsive; keep tables small, images sized and
 embeds to YouTube/Vimeo. Check: post pages on a phone and Sightline's
 iPhone & iPad audit.
 15. VOICE SEO — Answer conversational questions directly.
+Status for Sightline: APPLY. Answer real conversational questions in concise paragraphs.
 Actions: use natural question headings ("How do I find broken links on my
 website?") with short spoken-friendly answers. Check: question-query
 visibility.
 16. IMAGE SEO — Make original visuals accessible and discoverable.
+Status for Sightline: APPLY. Add actual screenshots or original diagrams; descriptive alt, responsive dimensions, 1200px cover where suitable.
 Actions: descriptive file names, accurate alt text, captions where useful,
 WebP or AVIF where possible, at least 1200 px wide for the first image
 (it becomes the share image). Check: image impressions and page speed.
 17. NEWS SEO — Publish timely, verifiable updates.
+Status for Sightline: CONDITIONAL. Use news format only for verified, dated changes; evergreen guides use Article.
 Actions: for Sightline releases and search changes, separate the event date
 from the publish date, cite original announcements and name the author.
 Never invent breaking news. Check: Discover and news performance.
 18. FEATURED SNIPPET SEO — Make answers easy to extract.
+Status for Sightline: APPLY. Put direct answer near relevant question; add steps where helpful.
 Actions: put a direct definition or answer right under a matching <h2>, then
 steps, a table or evidence. No word count or markup guarantees selection.
 Check: snippet appearances and clicks.
 19. ZERO-CLICK SEO — Create value even when the answer shows in results.
+Status for Sightline: APPLY. Offer a working tool/checklist beyond the short answer; measure conversions.
 Actions: answer simple questions immediately; offer what justifies a visit:
 the free audit, templates and real examples. Keep "Sightline" visible.
 Check: impressions, branded searches and audits started.
 20. WHITE-HAT SEO — Sustainable, policy-aligned optimization.
+Status for Sightline: APPLY. Publish reliable content and maintain accessibility; follow search policies.
 Actions: improve usefulness, accessibility, speed and reputation. Check:
 stable indexing and no manual actions.
 21. GRAY-HAT SEO — Risky tactics near policy boundaries.
+Status for Sightline: DEFENSIVE ONLY. Reject dubious link exchanges and loopholes; review against spam policies.
 Overview: questionable link swaps or thin "comparison" pages may bring
 short-term exposure but carry risk. Do not use them; replace with genuine
 editorial work.
 22. BLACK-HAT SEO — Manipulation that violates search policies.
+Status for Sightline: DEFENSIVE ONLY. No cloaking, hidden keyword text, link schemes or scaled low-value content.
 Overview: cloaking, hidden ranking text, link schemes and mass low-value
 pages lead to removal. Do not use. Visitors and search engines must always
 see the same content.
 23. NEGATIVE SEO — Attempts to damage another site's visibility.
+Status for Sightline: DEFENSIVE ONLY. Monitor security, manual actions and suspicious changes; do not attack competitors.
 Overview: defensive only: monitor security, backlinks, manual actions and
 unexpected changes to sightaud.com; disavow only as Google recommends.
 Never target competitors.
 24. PARASITE SEO — Using another site's authority for visibility.
+Status for Sightline: DEFENSIVE ONLY. Only independent, relevant community contributions; no reputation abuse.
 Overview: legitimate guest posts on relevant sites can reach new audiences;
 unrelated low-value posts on big domains are site reputation abuse. Publish
 useful work under the host's rules.
 25. PROGRAMMATIC SEO — Generate useful pages from structured data.
+Status for Sightline: CONDITIONAL. Generate only distinct useful pages with verified functionality and editorial gate.
 Actions: only with real distinct value (for example anonymised audit
 statistics by industry), reliable data and quality checks. No mass keyword
 variations. Check: sample page quality and index coverage.
 26. BRAND SEO — Improve visibility and accuracy for "Sightline" searches.
+Status for Sightline: APPLY. Keep product name, domain, author and software documentation consistent.
 Actions: consistent product name, description, GitHub repo, website and
 author identity; link the blog to https://sightaud.com and the GitHub repo.
 Check: branded impressions and correct brand references.
 27. BRANCH SEO — Optimize genuine physical business locations.
-Actions: only if real offices exist: unique location details, hours and
-reviews per location. Never invent branches. (Sightline is software, so
-this usually does not apply.)
+Status for Sightline: NOT APPLICABLE. No verified physical branches; do not manufacture location pages.
 28. EBAY SEO — Improve marketplace listing discovery.
-Actions: blog topic only: guides on auditing store pages and listings with
-accurate categories, titles, item specifics and photos.
+Status for Sightline: NOT APPLICABLE. No eBay catalog; omit marketplace listings.
 29. AMAZON SEO — Improve product discoverability.
-Actions: blog topic only: accurate titles, attributes, search terms, images;
-no review manipulation.
+Status for Sightline: NOT APPLICABLE. No Amazon catalog; omit marketplace listings.
 30. YOUTUBE SEO — Help viewers find and watch videos.
+Status for Sightline: APPLY. Publish a real pre-launch audit demonstration with chapters and captions.
 Actions: post Sightline walkthroughs (for example the intro video) with
 accurate titles, thumbnails, captions and chapters; embed them in posts.
 Check: search traffic, retention and watch time.
 31. ETSY SEO — Match product searches on Etsy.
-Actions: blog topic only: titles, tags, categories, attributes and photos.
+Status for Sightline: NOT APPLICABLE. No Etsy store; omit marketplace listings.
 32. PINTEREST SEO — Optimize visual discovery.
+Status for Sightline: CONDITIONAL. Publish an original website launch checklist pin if relevant; measure outbound clicks.
 Actions: vertical pins of checklists and report screenshots linking to the
 matching post. Check: saves and outbound clicks.
 33. QUORA SEO — Earn discovery through helpful answers.
+Status for Sightline: CONDITIONAL. Answer a genuine question in full; link only if useful and permitted.
 Actions: answer website-audit questions completely, disclose that you make
 Sightline, link only where it adds value. Check: answer views and referrals.
 34. SHOPIFY SEO — Optimize storefronts and catalogs.
+Status for Sightline: CONDITIONAL. Potential Shopify audit guide only after testing a permitted store.
 Actions: write Shopify audit guides: collection and product pages,
 canonicals, redirects, theme speed; show real Sightline findings. Check:
 impressions for Shopify audit queries.
 35. REDDIT SEO — Reach topic communities and search-visible discussions.
+Status for Sightline: APPLY. Post technical or creator lessons in relevant subreddits where allowed; no link dumping.
 Actions: read each subreddit's rules, share original findings or thoughtful
 answers, disclose that you build Sightline, no vote manipulation or link
 dumping. Check: meaningful discussions and allowed referrals.
 36. WORDPRESS SEO — Optimize CMS publishing.
+Status for Sightline: CONDITIONAL. Potential WordPress metadata audit guide only after testing a permitted site.
 Actions: write WordPress audit guides: one SEO plugin, permalinks, sitemap,
 caching, image optimization. Check: impressions for WordPress audit queries.
 37. APP STORE SEO / ASO — Improve discovery in app marketplaces.
+Status for Sightline: CONDITIONAL. Only optimize actual app store listings if available; website is not an app listing.
 Actions: when Sightline ships to app stores (Microsoft Store, Mac App Store,
 Snapcraft, Flathub), use an accurate name, localized descriptions,
 screenshots and video. ASO is separate from website SEO.
 38. LINKEDIN SEO — Improve professional discoverability.
+Status for Sightline: APPLY. Publish an evidence-led LinkedIn post with a useful takeaway and relevant link.
 Actions: share audit insights and Sightline updates with clear headings and
 real evidence; consistent expertise keywords in the profile. No engagement
 bait. Check: profile visits and qualified messages.
 39. GOOGLE MAPS SEO — Improve eligible local business visibility.
-Actions: only for a real business with a real address or service area:
-verified Business Profile, correct category, hours and genuine reviews.
-Online-only software may not be eligible.
+Status for Sightline: NOT APPLICABLE. Online-only tool; no Business Profile unless independently eligible.
+Revisit only if Sightline gains a real address or service area.
 40. AEO (ANSWER ENGINE OPTIMIZATION) — Make answers easy to reuse.
+Status for Sightline: APPLY. Direct answers, stable URLs, clear definitions and relevant structured HTML.
 Actions: direct answers, clear questions, definitions, evidence and clean
 HTML. Sightline already adds BlogPosting data. Check: answer visibility and
 referrals.
 41. GEO (GENERATIVE ENGINE OPTIMIZATION) — Be discoverable in AI search.
+Status for Sightline: APPLY. Add attributable original evidence, facts, limitations and citations.
 Actions: publish distinctive, verifiable information (real audit results)
 with sources and stable URLs; keep main content in plain HTML. Measure
 citations across a fixed set of prompts. No magic formula.
 42. LLM SEO — Help models understand Sightline accurately.
+Status for Sightline: APPLY. Consistent entities, accessible text and explicit evidence; llms.txt optional.
 Actions: consistent product facts (free, open source, MIT, Windows, macOS,
 Linux, web, MCP server), clear relationships and source links. Keep
 https://sightaud.com/llms.txt accurate; it is optional, not a ranking
 requirement.
 43. GOOGLE AI OVERVIEW SEO — Support eligibility for Google's AI features.
+Status for Sightline: APPLY. Meet normal indexing and snippet eligibility; no special AI schema.
 Actions: follow normal search eligibility and people-first content; keep
 visible content and structured data consistent. No special AI file needed.
 Check: Search Console and landing-page results.
 44. CHATGPT SEO — Improve eligibility in ChatGPT search.
+Status for Sightline: CONDITIONAL. Review official search crawler policy and WAF logs; separate search from training consent.
 Actions: check OpenAI's current crawler documentation; allow OAI-SearchBot
 if you want search visibility (sightaud.com robots.txt currently allows all
 crawlers except /api/); confirm Cloudflare does not block it. GPTBot
 training access is a separate choice. Check: citations and referrals.
 45. PERPLEXITY SEO — Improve discovery in Perplexity answers.
+Status for Sightline: CONDITIONAL. Review current Perplexity crawler docs and WAF policy; track attributable referrals.
 Actions: check current crawler documentation, review PerplexityBot access in
 Cloudflare, publish evidence-rich text with dates and stable URLs. Check:
 sampled citations and referral sessions.
 46. GOOGLE DISCOVER SEO — Improve readiness for interest-based discovery.
+Status for Sightline: APPLY. Truthful non-clickbait title, meaningful 1200px cover and max-image-preview:large if desired; no guarantee.
 Actions: accurate, non-sensational titles; original insights; a large
 first image (at least 1200 px wide). Check: the Discover report if
 available; traffic is unpredictable.
