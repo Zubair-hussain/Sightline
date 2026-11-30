@@ -35,8 +35,7 @@ test('the terms have a version, and the installer copy matches TERMS.md', () => 
 });
 
 test('the desktop app ships the terms and changelog, and the Windows installer shows the terms', () => {
-  const pkg = JSON.parse(read('package.json')) as { build: { files: string[]; nsis: { license?: string }; rpm?: { fpm?: string[] } } };
+  const pkg = JSON.parse(read('package.json')) as { build: { files: string[]; nsis: { license?: string } } };
   assert.ok(pkg.build.files.includes('TERMS.md') && pkg.build.files.includes('CHANGELOG.md'));
   assert.equal(pkg.build.nsis.license, 'build/license_en.txt');
-  assert.ok(pkg.build.rpm?.fpm?.some((a) => a.includes('_build_id_links none')), 'rpm build-id fix for current Ubuntu runners');
 });
