@@ -81,3 +81,8 @@ html { scroll-behavior: smooth; }
 .gate-check input { margin-top: 4px; }
 .gate-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .gate-actions .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+/* Fazier launch badge: small and faded until hovered. */
+.launch-badge { margin: 14px 0 0; line-height: 0; }
+.launch-badge img { display: block; width: 120px; height: auto; opacity: 0.55; transition: opacity 0.2s ease; border-radius: 6px; }
+.launch-badge a:hover img, .launch-badge a:focus-visible img { opacity: 1; }
