@@ -30,6 +30,13 @@ export function SiteFooter({ base = '/' }: { base?: '' | '/' }) {
           <span><a href="/app">Web app</a> · <a href={`${base}#download`}>Download</a> · <a href="/blogs">Blog</a> · <a href="/terms">Terms</a> · <a href={REPO_URL}>GitHub</a> · <a href="/llms.txt">llms.txt</a></span>
         </div>
         <p className="muted">Scores are heuristics. Verify critical findings before acting on them. Lighthouse is a trademark of Google LLC; Sightline is not affiliated with Google.</p>
+        {/* Launch badge from Fazier (kept in the page HTML for their verification; styled quietly). */}
+        <p className="launch-badge">
+          <a href="https://fazier.com/launches/sightaud.com" target="_blank" rel="noopener">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light" width={120} height={40} alt="Fazier badge" loading="lazy" />
+          </a>
+        </p>
       </div>
     </footer>
   );
