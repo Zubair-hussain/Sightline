@@ -1,0 +1,23 @@
+<template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden;font-family:Inter,sans-serif;color:#fff;
+ background:radial-gradient(900px 700px at 15% 10%,rgba(0,102,204,.55),transparent 70%),radial-gradient(900px 700px at 90% 100%,rgba(110,80,255,.5),transparent 70%),#070F2E;}
+.k{font-size:30px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#2997FF}
+h2{font-size:104px;line-height:1.02;font-weight:700;letter-spacing:-.03em}
+
+#e-wrap{position:absolute;left:0;right:0;top:300px;text-align:center}
+#e-logo{width:150px;height:150px;margin-bottom:30px}
+#e-url{font-size:56px;font-weight:700;color:#2997FF;margin-top:26px}
+#e-sub{font-size:40px;color:rgba(255,255,255,.85);margin-top:18px}
+</style>
+<div id="root" data-composition-id="endcard" data-width="1920" data-height="1080">
+ <div id="e-wrap"><img id="e-logo" src="assets/logo.svg" alt=""><h2 id="e-h">Free and open source.</h2><p id="e-sub">Windows, macOS, Linux and the web.</p><p id="e-url">sightaud.com</p></div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#e-logo",{opacity:0,scale:.6},{opacity:1,scale:1,duration:.6,ease:"expo.out"},0.1);
+tl.fromTo("#e-h",{opacity:0,y:50,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:.7,ease:"expo.out"},0.3);
+tl.fromTo("#e-sub",{opacity:0,y:30},{opacity:1,y:0,duration:.5,ease:"expo.out"},0.8);
+tl.fromTo("#e-url",{opacity:0,y:30},{opacity:1,y:0,duration:.5,ease:"expo.out"},1.2);
+window.__timelines["endcard"]=tl;
+</script></template>

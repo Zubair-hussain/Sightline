@@ -366,7 +366,9 @@ Sightline implements the **Model Context Protocol**, so MCP-compatible AI assist
 }
 ```
 
-Without the desktop app, `node out/mcp/stdio.js` runs the five server-side audits.
+Without the desktop app, `node out/mcp/stdio.js` runs the seven server-side checks (SEO, hreflang, links, Cloudflare, Cloudflare security, secrets and website security).
+
+VS Code reads a different shape from `.vscode/mcp.json`: use `"servers"` instead of `"mcpServers"` and add `"type": "stdio"` to the server entry.
 
 | Tool | What it does |
 |---|---|

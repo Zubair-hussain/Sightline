@@ -1,0 +1,93 @@
+<template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden;font-family:Inter,sans-serif;color:#fff;
+ background:radial-gradient(900px 700px at 15% 10%,rgba(0,102,204,.55),transparent 70%),radial-gradient(900px 700px at 90% 100%,rgba(110,80,255,.5),transparent 70%),#070F2E;}
+.k{font-size:30px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#2997FF}
+h2{font-size:104px;line-height:1.02;font-weight:700;letter-spacing:-.03em}
+
+#win-k{position:absolute;left:120px;top:150px}
+#win-h{position:absolute;left:120px;top:200px;width:700px}
+#win-steps{position:absolute;left:120px;top:470px;width:700px;list-style:none;display:flex;flex-direction:column;gap:34px}
+#win-steps li{display:flex;gap:22px;align-items:flex-start;font-size:40px;line-height:1.2;font-weight:600;opacity:0}
+#win-steps b{flex:none;width:58px;height:58px;border-radius:50%;background:#2997FF;color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px}
+#win-win{position:absolute;left:900px;top:215px;width:920px;border-radius:16px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.28);background:#000}
+.bar{height:52px;background:#2b2d31;display:flex;align-items:center;gap:10px;padding:0 18px;position:relative}
+.bar.win{background:#1f1f22;justify-content:space-between}
+.d{width:16px;height:16px;border-radius:50%;display:block}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.addr{margin-left:18px;flex:1;height:36px;border-radius:18px;background:#18191c;font-size:28px;line-height:36px;padding:0 18px;color:#d9dde4}
+.wt{font-size:28px;color:#cfd3da}.wt.mid{position:absolute;left:0;right:0;text-align:center}
+.wc{display:flex;gap:34px;font-size:28px;color:#cfd3da}.wc u{text-decoration:none}
+.body{position:relative;width:920px;height:574px;background:#111}
+.body > img{position:absolute;left:0;top:0;width:920px;height:auto;display:block}
+#win-type{position:absolute;left:248px;top:240px;width:360px;height:31px;background:#161819;font-size:19px;line-height:31px;color:#fff;opacity:0;white-space:nowrap}
+.cur{position:absolute;left:0;top:0;opacity:0;z-index:5;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+
+.phA{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;background:#111418}
+.phA.win{background:#0f1a2b}
+.file{width:640px;padding:28px 34px;border-radius:18px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);font-size:30px}
+.file b{display:block;margin-bottom:18px}
+.prog{height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+.prog div{height:100%;width:0;background:#2997FF;border-radius:6px}
+.file small{display:block;margin-top:14px;font-size:28px;color:#9fb4d4}
+.inst{position:absolute;display:flex;flex-direction:column;align-items:center;gap:20px;font-size:40px;opacity:0}
+.chk{width:110px;height:110px;border-radius:50%;background:#30D158;display:flex;align-items:center;justify-content:center;font-size:70px;color:#07210f}
+.dmg{display:flex;align-items:center;gap:60px;font-size:28px}
+.dmg small,.folder small,.app small{font-size:28px}
+.app,.folder{display:flex;flex-direction:column;align-items:center;gap:10px}
+.app img{width:150px;height:150px}.fi{font-size:120px;line-height:150px}
+.arrow{font-size:80px;color:#9fb4d4}
+.file.m{width:560px}
+
+</style>
+<div id="root" data-composition-id="win" data-width="1920" data-height="1080">
+ <p class="k" id="win-k">Method 2</p>
+ <h2 id="win-h">On<br>Windows</h2>
+ <ol id="win-steps"><li id="win-s0"><b>1</b><span>Download the .exe from sightaud.com</span></li><li id="win-s1"><b>2</b><span>Run the installer</span></li><li id="win-s2"><b>3</b><span>Open Sightline and press Audit</span></li></ol>
+ <div id="win-win"><div class="bar win"><span class="wt">Sightline</span><span class="wc"><u>&#8212;</u><u>&#9744;</u><u>&#10005;</u></span></div>
+  <div class="body" id="win-body">
+   <img id="win-i1" src="assets/home.jpg" alt="Sightline home screen">
+   <img id="win-i2" src="assets/running.jpg" alt="Sightline auditing">
+   <img id="win-i3" src="assets/rings.jpg" alt="Sightline results">
+   <div id="win-type" data-layout-ignore></div>
+   <div id="win-A" class="phA win"><div class="file" id="win-file"><b>Sightline-Setup-x64.exe</b><div class="prog"><div id="win-pb"></div></div><small id="win-pt">Downloading</small></div><div class="inst" id="win-inst"><div class="chk">&#10003;</div><b>Sightline is installed</b></div></div>
+   <svg id="win-cur" class="cur" width="76" height="76" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.4L20.5 11z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  </div>
+ </div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+const N="win";
+tl.fromTo("#"+N+"-k",{opacity:0,y:24},{opacity:1,y:0,duration:.5,ease:"expo.out"},0.1);
+tl.fromTo("#"+N+"-h",{opacity:0,y:50,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:.7,ease:"expo.out"},0.2);
+tl.fromTo("#"+N+"-win",{opacity:0,y:60,scale:.96},{opacity:1,y:0,scale:1,duration:.8,ease:"expo.out"},0.2);
+const at=[0.6, 3.0, 6.7];
+for(let i=0;i<3;i++){
+  tl.fromTo("#"+N+"-s"+i,{opacity:0,x:-30},{opacity:1,x:0,duration:.45,ease:"expo.out"},at[i]);
+  if(i>0) tl.to("#"+N+"-s"+(i-1),{opacity:.5,duration:.3},at[i]);
+}
+tl.set("#"+N+"-i2",{opacity:0},0).set("#"+N+"-i3",{opacity:0},0);
+const RUN=8.9,RES=11.3,CLICK=8.6,TS=6.9,TE=8.1;
+const txt="example.com";
+const ty={n:0};
+tl.set("#"+N+"-type",{opacity:1},TS);
+tl.to(ty,{n:txt.length,duration:TE-TS,ease:"none",onUpdate:()=>{document.getElementById(N+"-type").textContent=txt.slice(0,Math.round(ty.n));}},TS);
+tl.fromTo("#"+N+"-cur",{opacity:0,x:560,y:420},{opacity:1,x:644,y:262,duration:CLICK-TE-.1,ease:"power2.inOut"},TE);
+tl.to("#"+N+"-cur",{scale:.82,duration:.08,transformOrigin:"0 0"},CLICK).to("#"+N+"-cur",{scale:1,duration:.12},CLICK+.08);
+tl.to("#"+N+"-i2",{opacity:1,duration:.35},RUN).set("#"+N+"-type",{opacity:0},RUN);
+tl.to("#"+N+"-i3",{opacity:1,duration:.5},RES).to("#"+N+"-i3",{scale:1.07,transformOrigin:"50% 0%",duration:13-RES-.4,ease:"none"},RES).to("#"+N+"-cur",{opacity:0,duration:.2},RUN);
+
+const A="#"+N+"-A";
+tl.set("#"+N+"-i1",{opacity:0},0);
+tl.set("#"+N+"-cur",{opacity:0},0);
+const pb="#"+N+"-pb";
+tl.to(pb,{width:"100%",duration:1.6,ease:"power1.inOut"},1.0);
+
+tl.to("#"+N+"-pt",{duration:.01,onComplete:()=>{}},2.6);
+tl.to("#"+N+"-file",{opacity:0,y:-20,duration:.4},3.6).to("#"+N+"-inst",{opacity:1,duration:.5,ease:"expo.out"},4.1);
+
+tl.to(A,{opacity:0,duration:.5},6.3).set("#"+N+"-i1",{opacity:1},6.3);
+tl.set(A,{display:"none"},6.9);
+
+tl.to("#root",{opacity:0,duration:.35,ease:"power2.in"},12.6);
+window.__timelines["win"]=tl;
+</script></template>

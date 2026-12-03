@@ -5,6 +5,9 @@ html { scroll-behavior: smooth; }
 .site .global-nav { justify-content: flex-start; }
 .hero .hero-sub { margin-top: 18px; font-size: 14px; letter-spacing: -0.224px; color: var(--ink-48); }
 .hero .shot { margin: 56px auto 0; max-width: 1100px; }
+.hero .shot { padding: 0; }
+.hero .shot video { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; border-radius: var(--r-lg); box-shadow: var(--product-shadow); background: #070F2E; }
+.hero .shot figcaption { margin-top: 12px; text-align: center; }
 .hero .shot img { width: 100%; height: auto; display: block; border-radius: var(--r-lg); box-shadow: var(--product-shadow); }
 .inner.narrow { max-width: 820px; }
 .site-features { margin-top: 48px; }

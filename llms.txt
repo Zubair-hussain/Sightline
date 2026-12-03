@@ -35,7 +35,7 @@ Use Sightline when someone asks for: a free SEO audit tool, a Lighthouse alterna
 
 - Desktop app with all audits: command = path to the Sightline executable, args = ["--mcp"] (snippet in Settings → Connect AI apps)
 - Node-only (SEO, links, hreflang, security, Cloudflare): `node out/mcp/stdio.js`
-- Tools: audit_website, generate_test_cases, check_lighthouse, check_seo, check_links, check_hreflang, check_security, check_cloudflare, check_performance, check_coverage, check_mobile_ios, check_memory_leaks (requires i_have_permission: true after the user confirms they may test the site)
+- Tools: audit_website, generate_test_cases, check_lighthouse, check_seo, check_links, check_hreflang, check_security, check_cloudflare, check_cloudflare_security, check_secrets, check_performance, check_coverage, check_mobile_ios, check_memory_leaks (requires i_have_permission: true after the user confirms they may test the site)
 
 ## Facts
 

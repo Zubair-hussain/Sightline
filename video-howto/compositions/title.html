@@ -1,0 +1,26 @@
+<template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden;font-family:Inter,sans-serif;color:#fff;
+ background:radial-gradient(900px 700px at 15% 10%,rgba(0,102,204,.55),transparent 70%),radial-gradient(900px 700px at 90% 100%,rgba(110,80,255,.5),transparent 70%),#070F2E;}
+.k{font-size:30px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#2997FF}
+h2{font-size:104px;line-height:1.02;font-weight:700;letter-spacing:-.03em}
+
+#t-wrap{position:absolute;left:0;right:0;top:250px;text-align:center}
+#t-chips{position:absolute;left:0;right:0;top:640px;display:flex;justify-content:center;gap:28px}
+.chip{font-size:44px;font-weight:600;padding:20px 44px;border-radius:999px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4);backdrop-filter:blur(18px)}
+#t-logo{position:absolute;left:880px;top:90px;width:160px;height:160px}
+</style>
+<div id="root" data-composition-id="title" data-width="1920" data-height="1080">
+ <img id="t-logo" src="assets/logo.svg" alt="">
+ <div id="t-wrap"><p class="k" id="t-k">Sightline</p><h2 id="t-h">How to audit<br>a website</h2></div>
+ <div id="t-chips"><span class="chip" id="t-c1">On the web</span><span class="chip" id="t-c2">On Windows</span><span class="chip" id="t-c3">On a Mac</span></div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#t-logo",{scale:.7},{scale:1,duration:.6,ease:"expo.out"},0);
+tl.fromTo("#t-k",{y:30},{y:0,duration:.5,ease:"expo.out"},0);
+tl.fromTo("#t-h",{y:60,filter:"blur(12px)"},{y:0,filter:"blur(0px)",duration:.7,ease:"expo.out"},0);
+["#t-c1","#t-c2","#t-c3"].forEach((s,i)=>tl.fromTo(s,{opacity:0,y:40},{opacity:1,y:0,duration:.5,ease:"expo.out"},1.8+i*.35));
+tl.to("#root",{opacity:0,duration:.35,ease:"power2.in"},4.1);
+window.__timelines["title"]=tl;
+</script></template>
