@@ -1,0 +1,68 @@
+<template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden;font-family:Inter,sans-serif;color:#fff;
+ background:radial-gradient(900px 700px at 15% 10%,rgba(0,102,204,.55),transparent 70%),radial-gradient(900px 700px at 90% 100%,rgba(110,80,255,.5),transparent 70%),#070F2E;}
+.k{font-size:30px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#2997FF}
+h2{font-size:104px;line-height:1.02;font-weight:700;letter-spacing:-.03em}
+
+#web-k{position:absolute;left:120px;top:150px}
+#web-h{position:absolute;left:120px;top:200px;width:700px}
+#web-steps{position:absolute;left:120px;top:470px;width:700px;list-style:none;display:flex;flex-direction:column;gap:34px}
+#web-steps li{display:flex;gap:22px;align-items:flex-start;font-size:40px;line-height:1.2;font-weight:600;opacity:0}
+#web-steps b{flex:none;width:58px;height:58px;border-radius:50%;background:#2997FF;color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px}
+#web-win{position:absolute;left:900px;top:215px;width:920px;border-radius:16px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.28);background:#000}
+.bar{height:52px;background:#2b2d31;display:flex;align-items:center;gap:10px;padding:0 18px;position:relative}
+.bar.win{background:#1f1f22;justify-content:space-between}
+.d{width:16px;height:16px;border-radius:50%;display:block}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.addr{margin-left:18px;flex:1;height:36px;border-radius:18px;background:#18191c;font-size:28px;line-height:36px;padding:0 18px;color:#d9dde4}
+.wt{font-size:28px;color:#cfd3da}.wt.mid{position:absolute;left:0;right:0;text-align:center}
+.wc{display:flex;gap:34px;font-size:28px;color:#cfd3da}.wc u{text-decoration:none}
+.body{position:relative;width:920px;height:574px;background:#111}
+.body > img{position:absolute;left:0;top:0;width:920px;height:auto;display:block}
+#web-type{position:absolute;left:248px;top:240px;width:360px;height:31px;background:#161819;font-size:19px;line-height:31px;color:#fff;opacity:0;white-space:nowrap}
+.cur{position:absolute;left:0;top:0;opacity:0;z-index:5;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+
+</style>
+<div id="root" data-composition-id="web" data-width="1920" data-height="1080">
+ <p class="k" id="web-k">Method 1</p>
+ <h2 id="web-h">In your<br>browser</h2>
+ <ol id="web-steps"><li id="web-s0"><b>1</b><span>Open sightaud.com/app</span></li><li id="web-s1"><b>2</b><span>Type a site and press Audit</span></li><li id="web-s2"><b>3</b><span>Read the scores and fixes</span></li></ol>
+ <div id="web-win"><div class="bar"><i class="d r"></i><i class="d y"></i><i class="d g"></i><div class="addr" id="web-addr"><span id="web-addrt"></span></div></div>
+  <div class="body" id="web-body">
+   <img id="web-i1" src="assets/home.jpg" alt="Sightline home screen">
+   <img id="web-i2" src="assets/running.jpg" alt="Sightline auditing">
+   <img id="web-i3" src="assets/rings.jpg" alt="Sightline results">
+   <div id="web-type" data-layout-ignore></div>
+   
+   <svg id="web-cur" class="cur" width="76" height="76" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.4L20.5 11z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  </div>
+ </div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+const N="web";
+tl.fromTo("#"+N+"-k",{opacity:0,y:24},{opacity:1,y:0,duration:.5,ease:"expo.out"},0.1);
+tl.fromTo("#"+N+"-h",{opacity:0,y:50,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:.7,ease:"expo.out"},0.2);
+tl.fromTo("#"+N+"-win",{opacity:0,y:60,scale:.96},{opacity:1,y:0,scale:1,duration:.8,ease:"expo.out"},0.2);
+const at=[0.4, 2.0, 6.199999999999999];
+for(let i=0;i<3;i++){
+  tl.fromTo("#"+N+"-s"+i,{opacity:0,x:-30},{opacity:1,x:0,duration:.45,ease:"expo.out"},at[i]);
+  if(i>0) tl.to("#"+N+"-s"+(i-1),{opacity:.5,duration:.3},at[i]);
+}
+tl.set("#"+N+"-i2",{opacity:0},0).set("#"+N+"-i3",{opacity:0},0);
+const RUN=4.2,RES=6.6,CLICK=3.9000000000000004,TS=2.2,TE=3.4000000000000004;
+const txt="example.com";
+const ty={n:0};
+tl.set("#"+N+"-type",{opacity:1},TS);
+tl.to(ty,{n:txt.length,duration:TE-TS,ease:"none",onUpdate:()=>{document.getElementById(N+"-type").textContent=txt.slice(0,Math.round(ty.n));}},TS);
+tl.fromTo("#"+N+"-cur",{opacity:0,x:560,y:420},{opacity:1,x:644,y:262,duration:CLICK-TE-.1,ease:"power2.inOut"},TE);
+tl.to("#"+N+"-cur",{scale:.82,duration:.08,transformOrigin:"0 0"},CLICK).to("#"+N+"-cur",{scale:1,duration:.12},CLICK+.08);
+tl.to("#"+N+"-i2",{opacity:1,duration:.35},RUN).set("#"+N+"-type",{opacity:0},RUN);
+tl.to("#"+N+"-i3",{opacity:1,duration:.5},RES).to("#"+N+"-i3",{scale:1.07,transformOrigin:"50% 0%",duration:11-RES-.4,ease:"none"},RES).to("#"+N+"-cur",{opacity:0,duration:.2},RUN);
+
+const addr="sightaud.com/app";const ay={n:0};
+tl.to(ay,{n:addr.length,duration:.7,ease:"none",onUpdate:()=>{document.getElementById(N+"-addrt").textContent=addr.slice(0,Math.round(ay.n));}},0.5);
+
+tl.to("#root",{opacity:0,duration:.35,ease:"power2.in"},10.6);
+window.__timelines["web"]=tl;
+</script></template>
