@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/content';
 import { getPosts, postPath } from '@/lib/blogger';
+import { GUIDES, guidePath } from '@/lib/guides';
 
 export const revalidate = 600;
 
@@ -12,6 +13,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/app`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/blogs`, lastModified: posts[0] ? new Date(posts[0].updated) : now, changeFrequency: 'daily', priority: 0.7 },
     ...posts.map((p) => ({ url: `${SITE_URL}${postPath(p)}`, lastModified: new Date(p.updated), changeFrequency: 'monthly' as const, priority: 0.6 })),
+    { url: `${SITE_URL}/guides`, lastModified: new Date(GUIDES.map((g) => g.updated).sort().at(-1)!), changeFrequency: 'monthly', priority: 0.7 },
+    ...GUIDES.map((g) => ({ url: `${SITE_URL}${guidePath(g)}`, lastModified: new Date(g.updated), changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: `${SITE_URL}/terms`, lastModified: now, changeFrequency: 'monthly', priority: 0.3 },
     { url: `${SITE_URL}/llms.txt`, lastModified: now, changeFrequency: 'monthly', priority: 0.3 },
   ];

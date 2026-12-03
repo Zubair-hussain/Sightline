@@ -36,7 +36,12 @@ for (const file of ['robots.txt', 'sitemap.xml']) {
   await cp(path.join(web, '.next/server/app', `${file}.body`), path.join(output, file));
 }
 // Other pre-rendered pages: Cloudflare serves /terms from terms.html.
-for (const pageFile of ['terms.html']) await cp(path.join(web, '.next/server/app', pageFile), path.join(output, pageFile));
+for (const pageFile of ['terms.html', 'guides.html']) await cp(path.join(web, '.next/server/app', pageFile), path.join(output, pageFile));
+// Guides: /guides/<slug> from guides/<slug>.html.
+await mkdir(path.join(output, 'guides'), { recursive: true });
+for (const entry of await readdir(path.join(web, '.next/server/app/guides'))) {
+  if (entry.endsWith('.html')) await cp(path.join(web, '.next/server/app/guides', entry), path.join(output, 'guides', entry));
+}
 // Blog: the index and every post pre-rendered from the Blogger API at build time.
 // Cloudflare serves /blogs from blogs.html and /blogs/2026/11/post from blogs/2026/11/post.html.
 const appDir = path.join(web, '.next/server/app');
