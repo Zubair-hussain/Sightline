@@ -1,15 +1,28 @@
-import Image from 'next/image';
 import { HeroForm } from '@/components/HeroForm';
 import { Downloads } from '@/components/Downloads';
 import { McpSnippet } from '@/components/McpSnippet';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
 import { readTerms } from '@/lib/terms';
 import { FEATURES, FAQ, MCP_TOOLS } from '@/lib/content';
+import { GUIDES, guidePath } from '@/lib/guides';
+import { SITE_URL } from '@/lib/content';
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+
+const videoJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: 'How to audit a website with Sightline: on the web, Windows and Mac',
+  description: 'Three ways to run a Sightline audit: in your browser at sightaud.com/app, with the Windows installer, and with the macOS .dmg.',
+  thumbnailUrl: `${SITE_URL}/assets/how-to-audit-poster.jpg`,
+  contentUrl: `${SITE_URL}/assets/how-to-audit.mp4`,
+  uploadDate: '2026-12-03',
+  duration: 'PT47S',
+  inLanguage: 'en',
 };
 
 export default function Home() {
@@ -33,9 +46,14 @@ export default function Home() {
             <h1 className="hero-display">Every detail. Audited.</h1>
             <p className="lead">SEO, Lighthouse-style scores, broken links, security, speed, Cloudflare, iPhone and memory leaks — checked in one place, explained in plain language.</p>
             <HeroForm />
-            <div className="shot">
-              <Image src="/assets/app-report.png" alt="Sightline report showing an overall score and category scores" width={1600} height={1000} priority sizes="(max-width: 1100px) 100vw, 1100px" />
-            </div>
+            <figure className="shot">
+              <video controls muted loop autoPlay playsInline preload="metadata" poster="/assets/how-to-audit-poster.jpg" width={1280} height={720} aria-label="How to audit a website with Sightline on the web, Windows and Mac">
+                <source src="/assets/how-to-audit.mp4" type="video/mp4" />
+                <a href="/assets/how-to-audit.mp4">Watch the how-to-audit video</a>
+              </video>
+              <figcaption className="caption muted">47 seconds: audit on the web, on Windows (.exe) and on a Mac (.dmg).</figcaption>
+            </figure>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }} />
           </div>
         </section>
 
@@ -88,11 +106,29 @@ export default function Home() {
             <p className="lead">Sightline speaks MCP (Model Context Protocol), so AI assistants can audit websites for you.</p>
             <ol className="steps">
               <li><strong>Install the desktop app</strong> and open <em>Settings → Connect AI apps</em>.</li>
-              <li><strong>Copy the snippet</strong> into your AI app: Cursor (<em>Settings → MCP</em>) or VS Code (<em>.vscode/mcp.json</em>).</li>
+              <li><strong>Copy the snippet</strong> for your AI app: Cursor (<em>Settings → MCP</em>) or Claude Desktop use the first one, VS Code (<em>.vscode/mcp.json</em>) uses the second.</li>
               <li><strong>Ask</strong>: “Audit example.com and tell me what to fix first” or “Generate a launch-day test plan for example.com”.</li>
             </ol>
             <McpSnippet />
             <p className="caption muted">Tools: {MCP_TOOLS.join(', ')}.</p>
+          </div>
+        </section>
+
+        <section className="tile tile-light" id="testcases">
+          <div className="inner">
+            <h2 className="display-lg">Test cases for launch day.</h2>
+            <p className="lead">Every audit becomes a test plan: an id, a priority from P0 to P2, steps and an expected result. Export it as CSV, Markdown or a Playwright file, or fail a CI build when the score drops.</p>
+            <p><a className="btn btn-primary btn-small" href="/guides/test-case-format">How to write test cases</a></p>
+            <div className="grid cols-3 ways">
+              {GUIDES.map((g) => (
+                <div className="card" key={g.slug}>
+                  <p className="eyebrow">Guide</p>
+                  <h3 className="tagline">{g.short}</h3>
+                  <p className="caption">{g.description}</p>
+                  <a className="btn btn-secondary btn-small" href={guidePath(g)}>Read the guide</a>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
