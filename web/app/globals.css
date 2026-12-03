@@ -62,6 +62,9 @@ html { scroll-behavior: smooth; }
 .prose pre { background: #1d1d1f; color: #f5f5f7; padding: 16px; border-radius: 12px; overflow-x: auto; font-size: 14px; }
 .prose table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
 .prose td, .prose th { border: 1px solid var(--hairline); padding: 8px 10px; }
+.guide-intro { font-size: 21px; line-height: 1.55; color: var(--ink-80); margin-top: 8px; }
+.guide-toc { border-inline-start: 3px solid var(--hairline); padding-inline-start: 16px; font-size: 16px; }
+.guide-toc ul { list-style: none; padding: 0; }
 .post-cta { margin-top: 48px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 @media (max-width: 700px) {
   .post-link { grid-template-columns: 1fr; }
