@@ -68,6 +68,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {/* Google AdSense (site pages only; the /app audit tool keeps its strict self-only CSP). */}
         <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossOrigin="anonymous" />
+        {/* Zubair Chat (zubair-agent.vercel.app): live chat with an AI assistant; replies come from /admin there.
+            Site pages only: the /app audit tool keeps its strict self-only CSP. No cookies are used by the widget. */}
+        <script
+          src="https://zubair-agent.vercel.app/widget/widget.js"
+          data-color="blue"
+          data-name="Zubair"
+          data-fullname="Zubair Hussain"
+          data-quick="Is Sightline free?|Which audits does it run?|How do I download it?|I found a bug"
+          defer
+        />
       </head>
       <body className="platform-web site">
         {/* Google Tag Manager for visitors without JavaScript. */}
