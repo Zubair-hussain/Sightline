@@ -53,7 +53,7 @@ To the fullest extent the law allows, the authors and contributors of Sightline 
 
 ## 9. The website, ads and analytics
 
-sightaud.com shows ads from Google AdSense and measures visits with Google Analytics and Google Tag Manager. Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for consent before these use cookies.
+sightaud.com shows ads from Google AdSense and measures visits with Google Analytics and Google Tag Manager. Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for consent before these use cookies. sightaud.com also has a live chat (Zubair Chat) in the bottom-right corner: an AI assistant answers instantly, and Zubair can join the same conversation. If you use it, the messages you type, and any name or email you choose to give, are stored by that chat service so that replies can reach you. The chat widget does not use cookies. Please do not share passwords, API keys or other secrets in the chat.
 
 ## 10. Changes to these terms
 
