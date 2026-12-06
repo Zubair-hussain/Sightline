@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { IntroCards } from './IntroCards';
 import type { Doc, Serp } from '@/lib/types';
 import type { SimResult } from '@/lib/simulate';
 import type { Explanation } from '@/lib/explain';
@@ -35,6 +36,7 @@ function Row({ icon, title, sub, onClick, active }: { icon: string; title: strin
 interface Api { result: SimResult; explanations: Explanation[]; serps: Record<string, Serp[]> }
 
 export function Lab() {
+  const [intro, setIntro] = useState<boolean | null>(null);
   const [step, setStep] = useState(0);
   const [own, setOwn] = useState<Doc[] | null>(null);
   const [draft, setDraft] = useState({ title: '', url: '', description: '', body: '' });
@@ -44,6 +46,14 @@ export function Lab() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [serpQuery, setSerpQuery] = useState('');
+
+  useEffect(() => {
+    try { setIntro(localStorage.getItem('sl.labIntro') !== '1'); } catch { setIntro(true); }
+  }, []);
+  const startLab = () => {
+    try { localStorage.setItem('sl.labIntro', '1'); } catch { /* private browsing */ }
+    setIntro(false);
+  };
 
   const addPage = () => {
     if (!draft.title.trim()) return;
@@ -62,6 +72,9 @@ export function Lab() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong.'); }
     setBusy(false);
   };
+
+  if (intro === null) return null;
+  if (intro) return <IntroCards onStart={startLab} />;
 
   return (
     <div className={`card${step === 3 ? ' wide' : ''}`}>
@@ -116,7 +129,7 @@ export function Lab() {
         <select aria-label="Search phrase" value={serpQuery} onChange={(e) => setSerpQuery(e.target.value)}>{Object.keys(data.serps).map((q) => <option key={q}>{q}</option>)}</select>
         <ol className="serp">{(data.serps[serpQuery] ?? []).map((s) => (<li key={s.doc.id}><small>{s.displayUrl}</small><a href={s.doc.url} onClick={(e) => e.preventDefault()}>{s.title}</a><p>{s.snippet}</p></li>))}
           {!(data.serps[serpQuery] ?? []).length && <li><p>No page matches these words, so nothing is shown.</p></li>}</ol>
-        <p className="fine">Terms explained in the <a href="/glossary">glossary</a>.</p>
+        <p className="fine"><button type="button" className="linkish" onClick={() => setIntro(true)}>How it works</button> · Terms explained in the <a href="/glossary">glossary</a>.</p>
       </>)}
 
       {error && <p className="err" role="alert">{error}</p>}
