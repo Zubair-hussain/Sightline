@@ -36,7 +36,7 @@ for (const file of ['robots.txt', 'sitemap.xml']) {
   await cp(path.join(web, '.next/server/app', `${file}.body`), path.join(output, file));
 }
 // Other pre-rendered pages: Cloudflare serves /terms from terms.html.
-for (const pageFile of ['terms.html', 'guides.html']) await cp(path.join(web, '.next/server/app', pageFile), path.join(output, pageFile));
+for (const pageFile of ['terms.html', 'privacy.html', 'guides.html']) await cp(path.join(web, '.next/server/app', pageFile), path.join(output, pageFile));
 // Guides: /guides/<slug> from guides/<slug>.html.
 await mkdir(path.join(output, 'guides'), { recursive: true });
 for (const entry of await readdir(path.join(web, '.next/server/app/guides'))) {
