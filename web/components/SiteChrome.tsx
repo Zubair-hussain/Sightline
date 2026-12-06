@@ -1,26 +1,37 @@
 import { REPO_URL } from '@/lib/content';
+import { Sidebar, type SideSection } from './Sidebar';
 
 /** Section links point at the homepage; on the homepage itself `base` is '' so they stay in-page anchors. */
 export function SiteHeader({ base = '/' }: { base?: '' | '/' }) {
-  return (
-    <header className="global-nav">
-      <a className="brand" href="/" aria-label="Sightline home">
-        <img src="/assets/icon.svg" alt="" aria-hidden="true" />
-        <span>Sightline</span>
-      </a>
-      <nav aria-label="Main">
-        <a className="nav-link" href={`${base}#features`}>Features</a>
-        <a className="nav-link" href={`${base}#ways`}>How to use</a>
-        <a className="nav-link" href={`${base}#ai`}>AI apps</a>
-        <a className="nav-link" href={`${base}#download`}>Download</a>
-        <a className="nav-link" href={`${base}#testcases`}>Test cases</a>
-        <a className="nav-link" href="/guides">Guides</a>
-        <a className="nav-link" href="/blogs">Blog</a>
-        <a className="nav-link" href={`${base}#faq`}>FAQ</a>
-        <a className="nav-link" href={REPO_URL}>GitHub</a>
-      </nav>
-    </header>
-  );
+  const sections: SideSection[] = [
+    {
+      title: 'MENU',
+      items: [
+        { label: 'Features', href: `${base}#features`, icon: 'features' },
+        { label: 'How to use', href: `${base}#ways`, icon: 'how' },
+        { label: 'AI apps', href: `${base}#ai`, icon: 'ai' },
+        { label: 'Download', href: `${base}#download`, icon: 'download', badge: 'Free' },
+        { label: 'Test cases', href: `${base}#testcases`, icon: 'tests' },
+        {
+          label: 'Learn', href: '/guides', icon: 'learn',
+          children: [
+            { label: 'Guides', href: '/guides', color: '#2997ff' },
+            { label: 'Blog', href: '/blogs', color: '#30d158' },
+            { label: 'FAQ', href: `${base}#faq`, color: '#ffb340' },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'OTHER',
+      items: [
+        { label: 'Web app', href: '/app', icon: 'home' },
+        { label: 'Privacy', href: '/privacy', icon: 'help' },
+        { label: 'GitHub', href: REPO_URL, icon: 'github', external: true },
+      ],
+    },
+  ];
+  return <Sidebar sections={sections} />;
 }
 
 export function SiteFooter({ base = '/' }: { base?: '' | '/' }) {
