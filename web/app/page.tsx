@@ -3,6 +3,7 @@ import { Downloads } from '@/components/Downloads';
 import { McpSnippet } from '@/components/McpSnippet';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
 import { readTerms } from '@/lib/terms';
+import { readPrivacy } from '@/lib/privacy';
 import { FEATURES, FAQ, MCP_TOOLS } from '@/lib/content';
 import { GUIDES, guidePath } from '@/lib/guides';
 import { SITE_URL } from '@/lib/content';
@@ -136,7 +137,7 @@ export default function Home() {
           <div className="inner">
             <h2 className="display-lg">Download Sightline.</h2>
             <p className="lead muted">Free and open source for Windows, macOS and Linux.</p>
-            <Downloads termsVersion={readTerms().version} />
+            <Downloads termsVersion={`${readTerms().version}+${readPrivacy().version}`} />
           </div>
         </section>
 
