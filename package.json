@@ -29,6 +29,7 @@
     "web": "npm --prefix web run dev",
     "mcp": "npm run build && node out/mcp/stdio.js",
     "web:build": "npm --prefix web run build",
+    "privacy-pdf": "tsc -p tsconfig.json && electron out/tools/make-privacy-pdf.js",
     "thumbnail": "tsc -p tsconfig.json && electron out/tools/make-thumbnail.js"
   },
   "keywords": [
