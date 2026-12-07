@@ -13,12 +13,17 @@ export function strip(value: unknown): string {
   return s.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
 }
 
-/** The first provider whose keys are set: Google's official Programmable Search first, then SerpAPI, then Brave. */
+/** Providers whose keys are set, best first: Google's official Programmable Search, then SerpAPI, then Brave. */
+export function configuredProviders(env: SerpEnv): SerpProvider[] {
+  const out: SerpProvider[] = [];
+  if (env.GOOGLE_CSE_API_KEY && env.GOOGLE_CSE_ID) out.push('google-cse');
+  if (env.SERPAPI_KEY) out.push('serpapi');
+  if (env.BRAVE_SEARCH_API_KEY) out.push('brave');
+  return out;
+}
+
 export function pickProvider(env: SerpEnv): SerpProvider | null {
-  if (env.GOOGLE_CSE_API_KEY && env.GOOGLE_CSE_ID) return 'google-cse';
-  if (env.SERPAPI_KEY) return 'serpapi';
-  if (env.BRAVE_SEARCH_API_KEY) return 'brave';
-  return null;
+  return configuredProviders(env)[0] ?? null;
 }
 
 async function getJson(f: Fetch, url: string, headers: Record<string, string> = {}): Promise<unknown> {
@@ -31,8 +36,20 @@ async function getJson(f: Fetch, url: string, headers: Record<string, string> = 
 
 /** Real search results (title, link, description) for a query, from the configured provider. */
 export async function fetchSerp(query: string, num: number, env: SerpEnv, f: Fetch = fetch as unknown as Fetch): Promise<{ provider: SerpProvider; results: SerpResult[] }> {
-  const provider = pickProvider(env);
-  if (!provider) throw new IntegrationError('No search API is configured. Set GOOGLE_CSE_API_KEY and GOOGLE_CSE_ID, or SERPAPI_KEY, or BRAVE_SEARCH_API_KEY.', 503);
+  const providers = configuredProviders(env);
+  if (!providers.length) throw new IntegrationError('No search API is configured. Set GOOGLE_CSE_API_KEY and GOOGLE_CSE_ID, or SERPAPI_KEY, or BRAVE_SEARCH_API_KEY.', 503);
+  // If a provider refuses the key, is out of quota or is down, try the next one that is configured.
+  let last: unknown;
+  for (const provider of providers) {
+    try { return await fetchFrom(provider, query, num, env, f); } catch (e) {
+      if (e instanceof IntegrationError && (e.status === 400 || e.status === 503)) throw e;
+      last = e;
+    }
+  }
+  throw last;
+}
+
+async function fetchFrom(provider: SerpProvider, query: string, num: number, env: SerpEnv, f: Fetch): Promise<{ provider: SerpProvider; results: SerpResult[] }> {
   const n = Math.min(10, Math.max(1, Math.floor(num) || 10));
   const q = query.trim().slice(0, 200);
   if (!q) throw new IntegrationError('Enter a search phrase.', 400);
