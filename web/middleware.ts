@@ -8,7 +8,7 @@ export function middleware(request: NextRequest) {
   const apiOnly = process.env.SIGHTLINE_API_ONLY === '1';
   const secret = process.env.SIGHTLINE_ORIGIN_SECRET;
   if (path === '/healthz') return NextResponse.next();
-  if (apiOnly && !apiPaths.has(path)) return new NextResponse('Not found', { status: 404 });
+  if (apiOnly && !apiPaths.has(path) && !path.startsWith('/api/intelligence/')) return new NextResponse('Not found', { status: 404 });
   if (path.startsWith('/api/')) {
     if (apiOnly && !secret) return NextResponse.json({ error: 'API replica is not configured' }, { status: 503 });
     if (secret && request.headers.get('x-sightline-origin-key') !== secret) {
