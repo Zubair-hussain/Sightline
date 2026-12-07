@@ -112,7 +112,7 @@ test('search falls back to the next provider when one refuses its key', async ()
   const calls: string[] = [];
   const f: Fetch = async (url) => {
     calls.push(url);
-    return url.includes('googleapis.com') ? { ok: false, status: 403, json: async () => ({}), text: async () => '' }
+    return new URL(url).hostname === 'www.googleapis.com' ? { ok: false, status: 403, json: async () => ({}), text: async () => '' }
       : { ok: true, status: 200, json: async () => ({ organic_results: [{ title: 'T', link: 'https://t.com', snippet: 'd' }] }), text: async () => '' };
   };
   const r = await fetchSerp('seo', 3, { GOOGLE_CSE_API_KEY: 'k', GOOGLE_CSE_ID: 'c', SERPAPI_KEY: 's' }, f);
