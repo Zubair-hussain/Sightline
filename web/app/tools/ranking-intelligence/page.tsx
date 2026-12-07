@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { integrationStatus } from '@engine/intelligence';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
+import { GscPanel } from '@/components/GscPanel';
 
 export const metadata: Metadata = {
   title: 'Ranking Intelligence (beta)',
@@ -31,6 +32,8 @@ export default function RankingIntelligence() {
                   <li key={i.id}><strong>{i.name}</strong>{i.available ? '' : ' (planned)'}: {i.provides}. {i.access}.</li>
                 ))}
               </ul>
+              <h2>Your search data</h2>
+              <GscPanel />
               <p>Keys are set on the server by whoever runs Sightline and are never sent to your browser. Self-hosting? See <a href="https://github.com/Zubair-hussain/Sightline/blob/main/docs/ranking-intelligence.md">the setup guide</a>.</p>
             </div>
           </div>
