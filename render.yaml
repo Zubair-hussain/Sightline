@@ -17,3 +17,12 @@ services:
         value: "1"
       - key: SIGHTLINE_RATE_PER_HOUR
         value: "20"
+
+  # Search Lab: simulated search index (BM25) with impressions, clicks and CTR. Stateless; no secrets.
+  - type: web
+    name: search-lab
+    runtime: docker
+    plan: free
+    dockerfilePath: ./search-lab/Dockerfile
+    dockerContext: ./search-lab
+    healthCheckPath: /healthz

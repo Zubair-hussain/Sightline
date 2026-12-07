@@ -1,0 +1,30 @@
+{
+  "name": "sightline-search-lab",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Search Lab: a beta search index that ranks pages with BM25 and simulates impressions, clicks and CTR. A simulation only; it never contacts Google.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev -p 3020",
+    "build": "next build",
+    "start": "next start -p ${PORT:-3020}",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test \"out-test/test/**/*.test.js\""
+  },
+  "dependencies": {
+    "next": "15.5.29",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "^5.6.3",
+    "@types/three": "^0.170.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
