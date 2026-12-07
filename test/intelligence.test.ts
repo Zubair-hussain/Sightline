@@ -99,3 +99,11 @@ test('SERP analysis finds common terms and gives concrete advice', () => {
   assert.ok(a.suggestions.some((s) => /meta description/.test(s)));
   assert.deepEqual(analyzeSerp([]).suggestions, []);
 });
+
+import { strip } from '../src/engine/intelligence/serp';
+
+test('snippet text never keeps tags or angle brackets', () => {
+  assert.equal(strip('A &amp; B <b>bold</b>'), 'A & B bold');
+  assert.equal(strip('<scr<script>ipt>x</scr</script>ipt>'), 'x');
+  assert.equal(strip('&amp;lt;b&amp;gt;'), '&lt;b&gt;');
+});
