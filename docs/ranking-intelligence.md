@@ -4,6 +4,7 @@ Search data and a ranking-readiness estimate on top of Sightline's audits. Keys 
 
 | Integration | Env | Status | Notes |
 | --- | --- | --- | --- |
+| Search results (titles and descriptions) | `GOOGLE_CSE_API_KEY` + `GOOGLE_CSE_ID`, or `SERPAPI_KEY`, or `BRAVE_SEARCH_API_KEY` | Works, owner only | Real top-result titles and descriptions for a phrase, with what they share and what to change in your own. Google's Programmable Search is official with a small free daily quota; SerpAPI is paid; Brave has a free tier. `POST /api/intelligence/serp` |
 | Google PageSpeed Insights | `GOOGLE_PSI_API_KEY` | Works | Free. Works without a key at a low quota. `POST /api/intelligence/psi` |
 | Bing Webmaster | `BING_WEBMASTER_API_KEY` | Works, owner only | Free. The site must be verified in Bing Webmaster Tools. `POST /api/intelligence/bing` |
 | IndexNow | `INDEXNOW_KEY` | Works, owner only | Free. Host the key at `https://yoursite/<key>.txt`. Bing, Yandex and others use it; Google does not. `POST /api/intelligence/indexnow` with `confirm: true` |
@@ -11,6 +12,10 @@ Search data and a ranking-readiness estimate on top of Sightline's audits. Keys 
 | Google Ads Keyword Planner | `GOOGLE_ADS_DEVELOPER_TOKEN` | Planned | Google must approve the developer token and the use. Ads "competition" is advertiser competition, not organic difficulty. |
 
 `GET /api/intelligence/status` says which keys are set (never their values). The Bing and IndexNow routes use **your** keys, so they stay off until you set `INTELLIGENCE_TOKEN` and then require `Authorization: Bearer <token>`.
+
+## Verify the site in Google and Bing
+
+In Search Console and Bing Webmaster Tools choose the **HTML tag** method and copy the `content` value into `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION`, then rebuild and deploy. DNS verification needs no setting here. Submit `https://sightaud.com/sitemap.xml` in both tools. Bing can also import a site straight from Search Console.
 
 ## Search Console setup
 
