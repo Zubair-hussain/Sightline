@@ -29,7 +29,8 @@ jobs:
       NEXT_PUBLIC_SITE_URL: https://sightaud.com
       NEXT_TELEMETRY_DISABLED: '1'
       BLOGGER_API_KEY: ${{ secrets.BLOGGER_API_KEY }}
-      BLOGGER_BLOG_ID: ${{ vars.BLOGGER_BLOG_ID }}
+      # The blog ID is public; pinning it means only the key can ever be missing.
+      BLOGGER_BLOG_ID: ${{ vars.BLOGGER_BLOG_ID || '5791125760760064372' }}
       BLOGGER_BLOG_URL: ${{ vars.BLOGGER_BLOG_URL }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -42,6 +43,13 @@ jobs:
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
             echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Refuse to publish an empty blog
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          if [ -z "$BLOGGER_API_KEY" ]; then
+            echo "::error::BLOGGER_API_KEY secret is missing, so the blog would deploy empty. Run: gh secret set BLOGGER_API_KEY"
+            exit 1
           fi
       - uses: actions/checkout@v4
         if: steps.ready.outputs.ok == 'true'
@@ -66,3 +74,4 @@ jobs:
         run: |
           curl --fail --retry 5 --retry-all-errors --retry-delay 5 -s https://sightaud.com/healthz | grep -q '"status":"ok"'
           test "$(curl -s -o /dev/null -w '%{http_code}' https://sightaud.com/blogs)" = 200
+          curl -s https://sightaud.com/blogs | grep -q 'href="/blogs/' || { echo "::error::/blogs has no posts"; exit 1; }
