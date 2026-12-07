@@ -8,6 +8,8 @@ export interface IntelligenceEnv {
   INDEXNOW_KEY?: string;
   GOOGLE_OAUTH_CLIENT_ID?: string;
   GOOGLE_OAUTH_CLIENT_SECRET?: string;
+  GOOGLE_OAUTH_REDIRECT_URI?: string;
+  SESSION_SECRET?: string;
   GOOGLE_ADS_DEVELOPER_TOKEN?: string;
 }
 
@@ -31,7 +33,7 @@ export function integrationStatus(env: IntelligenceEnv = process.env as Intellig
     { id: 'psi', name: 'PageSpeed Insights', configured: present(env.GOOGLE_PSI_API_KEY), available: true, env: ['GOOGLE_PSI_API_KEY'], provides: 'Performance score and Core Web Vitals from Google', access: 'Free quota; an API key raises the limit' },
     { id: 'bing', name: 'Bing Webmaster', configured: present(env.BING_WEBMASTER_API_KEY), available: true, env: ['BING_WEBMASTER_API_KEY'], provides: 'Search queries, impressions and clicks for sites you verified in Bing Webmaster Tools', access: 'Free; the site must be verified' },
     { id: 'indexnow', name: 'IndexNow', configured: present(env.INDEXNOW_KEY), available: true, env: ['INDEXNOW_KEY'], provides: 'Tell Bing, Yandex and other participating engines that pages changed', access: 'Free; host the key file on your site' },
-    { id: 'searchConsole', name: 'Google Search Console', configured: present(env.GOOGLE_OAUTH_CLIENT_ID) && present(env.GOOGLE_OAUTH_CLIENT_SECRET), available: false, env: ['GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET'], provides: 'Impressions, clicks, CTR and positions, and URL indexing status', access: 'Free; each user signs in with Google (OAuth). Planned: needs a sign-in flow' },
+    { id: 'searchConsole', name: 'Google Search Console', configured: present(env.GOOGLE_OAUTH_CLIENT_ID) && present(env.GOOGLE_OAUTH_CLIENT_SECRET) && present(env.GOOGLE_OAUTH_REDIRECT_URI) && present(env.SESSION_SECRET), available: true, env: ['GOOGLE_OAUTH_CLIENT_ID', 'GOOGLE_OAUTH_CLIENT_SECRET', 'GOOGLE_OAUTH_REDIRECT_URI', 'SESSION_SECRET'], provides: 'Impressions, clicks, CTR and positions, and URL indexing status for sites you own', access: 'Free; each user signs in with Google (read-only) and sees only their own sites' },
     { id: 'googleAds', name: 'Google Ads Keyword Planner', configured: present(env.GOOGLE_ADS_DEVELOPER_TOKEN), available: false, env: ['GOOGLE_ADS_DEVELOPER_TOKEN'], provides: 'Keyword ideas, search volume and cost per click', access: 'Needs a Google Ads developer token that Google must approve. Planned' },
   ];
 }
