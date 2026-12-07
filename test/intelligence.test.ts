@@ -48,3 +48,24 @@ test('PageSpeed result is reduced to the numbers we show', async () => {
   const r = await pageSpeed('https://a.com/', 'mobile', undefined, reply(200, { lighthouseResult: { categories: { performance: { score: 0.91 } }, audits: { 'largest-contentful-paint': { numericValue: 2100 } } } }));
   assert.equal(r.performance, 91); assert.equal(r.lcpMs, 2100); assert.equal(r.cls, null);
 });
+
+import * as gsc from '../src/engine/intelligence/gsc';
+
+test('Search Console sign-in link asks only for read-only access', () => {
+  const u = new URL(gsc.authUrl('id', 'https://x.test/cb', 'st'));
+  assert.equal(u.searchParams.get('scope'), 'https://www.googleapis.com/auth/webmasters.readonly');
+  assert.equal(u.searchParams.get('state'), 'st'); assert.equal(u.searchParams.get('access_type'), 'online');
+});
+
+test('Search Console code exchange, sites, performance and inspection', async () => {
+  const t = await gsc.exchangeCode('c', 'id', 'sec', 'https://x.test/cb', reply(200, { access_token: 'AT', expires_in: 3600 }), 0);
+  assert.deepEqual(t, { accessToken: 'AT', expiresAt: 3_540_000 });
+  await assert.rejects(() => gsc.exchangeCode('c', 'id', 'sec', 'u', reply(400)), /sign-in/);
+  const sites = await gsc.listSites('AT', reply(200, { siteEntry: [{ siteUrl: 'sc-domain:a.com', permissionLevel: 'siteOwner' }, { siteUrl: 'https://b.com/', permissionLevel: 'siteUnverifiedUser' }] }));
+  assert.deepEqual(sites, [{ siteUrl: 'sc-domain:a.com', level: 'siteOwner' }]);
+  const rows = await gsc.performance('AT', 'sc-domain:a.com', 'query', 28, reply(200, { rows: [{ keys: ['seo'], clicks: 3, impressions: 90, ctr: 0.033, position: 7.2 }] }));
+  assert.deepEqual(rows, [{ key: 'seo', clicks: 3, impressions: 90, ctr: 0.033, position: 7.2 }]);
+  const ins = await gsc.inspectUrl('AT', 'sc-domain:a.com', 'https://a.com/', reply(200, { inspectionResult: { indexStatusResult: { verdict: 'PASS', coverageState: 'Submitted and indexed' } } }));
+  assert.equal(ins.verdict, 'PASS');
+  await assert.rejects(() => gsc.listSites('AT', reply(401)), /expired/);
+});
