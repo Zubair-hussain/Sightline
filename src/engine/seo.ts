@@ -1,6 +1,7 @@
 import { check, category } from './util';
 import { clean, type Page } from './page';
 import type { SiteInfo } from './site';
+import { socialChecks } from './social';
 import { contentQualityChecks } from './content-quality';
 
 export interface SeoData {
@@ -98,15 +99,8 @@ export function auditSeo(page: Page, site: SiteInfo): SL.Category<SeoData> {
   // Mass-produced, low-effort content signals (Google's scaled content abuse policy)
   checks.push(...contentQualityChecks($, finalUrl));
 
-  // Social previews
-  const missingOg = ['og:title', 'og:description', 'og:image', 'og:url'].filter((p) => !$(`meta[property="${p}"]`).attr('content'));
-  checks.push(missingOg.length
-    ? check('seo.og', 'Open Graph tags', missingOg.length > 2 ? 'fail' : 'warn', `Missing: ${missingOg.join(', ')}`, { fix: 'Add Open Graph tags so links render rich previews when shared.' })
-    : check('seo.og', 'Open Graph tags', 'pass', 'og:title, og:description, og:image and og:url present.'));
-  const tw = $('meta[name="twitter:card"]').attr('content');
-  checks.push(tw
-    ? check('seo.twitter', 'Twitter / X card', 'pass', `twitter:card = ${tw}`, { weight: 0.5 })
-    : check('seo.twitter', 'Twitter / X card', 'warn', 'No twitter:card meta.', { weight: 0.5 }));
+  // Social previews (Open Graph and Twitter / X cards)
+  checks.push(...socialChecks($, finalUrl));
 
   // Structured data
   const types: string[] = [];
