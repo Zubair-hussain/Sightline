@@ -8,3 +8,8 @@ dist/
 smoke*/
 .vercel/
 .netlify/
+
+# Local secrets: never commit real keys (the .env.example files are the templates)
+.env
+.env.*
+!.env.example
