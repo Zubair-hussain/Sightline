@@ -86,6 +86,7 @@ html { scroll-behavior: smooth; }
 .launch-badge { margin: 14px 0 0; line-height: 0; }
 .launch-badge img { display: block; width: 120px; height: auto; opacity: 0.55; transition: opacity 0.2s ease; border-radius: 6px; }
 .launch-badge a:hover img, .launch-badge a:focus-visible img { opacity: 1; }
+.gsc { margin: 16px 0; } .gsc .table-scroll { overflow-x: auto; } .gsc table { border-collapse: collapse; width: 100%; font-size: 15px; } .gsc th, .gsc td { text-align: start; padding: 8px 10px; border-bottom: 1px solid var(--hairline); } .gsc select { padding: 8px; border-radius: 8px; border: 1px solid var(--hairline); max-width: 100%; }
 
 html, body { overflow-x: clip; }
 /* ---------- sidebar (replaces the top navigation on the website) ---------- */

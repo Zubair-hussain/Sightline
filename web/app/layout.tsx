@@ -40,6 +40,11 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image', title: 'Sightline — Every detail. Audited.', description, images: ['/assets/og.png'] },
   robots: { index: true, follow: true },
+  // Site ownership for Google Search Console and Bing Webmaster Tools; set at build time (see web/.env.example).
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } : undefined,
+  },
 };
 
 export const viewport: Viewport = { themeColor: '#000000', width: 'device-width', initialScale: 1 };
