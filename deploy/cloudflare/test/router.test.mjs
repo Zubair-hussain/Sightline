@@ -195,3 +195,31 @@ test('a missing installer sends visitors back to the download section instead of
   assert.equal(response.headers.get('location'), 'https://edge.example/?download=unavailable#download');
   assert.equal(response.headers.get('cache-control'), 'no-store');
 });
+
+test('intelligence routes forward query, auth and cookies, and return redirects with cookies', async () => {
+  mock(() => {
+    const headers = new Headers({ location: 'https://accounts.google.com/o/oauth2/v2/auth?x=1' });
+    headers.append('set-cookie', 'a=1; Path=/api/intelligence/gsc; HttpOnly');
+    headers.append('set-cookie', 'b=2; Path=/api/intelligence/gsc; HttpOnly');
+    return new Response(null, { status: 302, headers });
+  });
+  const response = await create().fetch(new Request('https://sightline.example/api/intelligence/gsc/callback?code=c&state=s', {
+    headers: { 'cf-connecting-ip': '203.0.113.12', authorization: 'Bearer t', cookie: 'sl_state=x' },
+  }));
+  const call = calls.find((c) => !c.url.endsWith('/healthz'));
+  assert.ok(call.url.endsWith('/api/intelligence/gsc/callback?code=c&state=s'));
+  assert.equal(call.init.headers.get('authorization'), 'Bearer t');
+  assert.equal(call.init.headers.get('cookie'), 'sl_state=x');
+  assert.equal(call.init.headers.get('x-sightline-origin-key'), 'test-secret');
+  assert.equal(response.status, 302);
+  assert.match(response.headers.get('location'), /^https:\/\/accounts\.google\.com\//);
+  assert.equal(response.headers.getSetCookie().length, 2);
+});
+
+test('audit routes still drop cookies and query strings', async () => {
+  mock(() => Response.json({ ok: true }));
+  await create().fetch(request('/api/config', { headers: { cookie: 'private=1', authorization: 'Bearer t' } }));
+  const call = calls.find((c) => !c.url.endsWith('/healthz'));
+  assert.equal(call.init.headers.get('cookie'), null);
+  assert.equal(call.init.headers.get('authorization'), null);
+});
