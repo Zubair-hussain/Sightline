@@ -7,10 +7,19 @@ Search data and a ranking-readiness estimate on top of Sightline's audits. Keys 
 | Google PageSpeed Insights | `GOOGLE_PSI_API_KEY` | Works | Free. Works without a key at a low quota. `POST /api/intelligence/psi` |
 | Bing Webmaster | `BING_WEBMASTER_API_KEY` | Works, owner only | Free. The site must be verified in Bing Webmaster Tools. `POST /api/intelligence/bing` |
 | IndexNow | `INDEXNOW_KEY` | Works, owner only | Free. Host the key at `https://yoursite/<key>.txt`. Bing, Yandex and others use it; Google does not. `POST /api/intelligence/indexnow` with `confirm: true` |
-| Google Search Console | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` | Planned | Each user must sign in with Google (OAuth), so it needs a sign-in flow. |
+| Google Search Console | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REDIRECT_URI`, `SESSION_SECRET` | Works, per user | Free. Each visitor signs in with Google (read-only) and sees only their own sites. See below. |
 | Google Ads Keyword Planner | `GOOGLE_ADS_DEVELOPER_TOKEN` | Planned | Google must approve the developer token and the use. Ads "competition" is advertiser competition, not organic difficulty. |
 
 `GET /api/intelligence/status` says which keys are set (never their values). The Bing and IndexNow routes use **your** keys, so they stay off until you set `INTELLIGENCE_TOKEN` and then require `Authorization: Bearer <token>`.
+
+## Search Console setup
+
+1. In Google Cloud Console create a project, enable the **Google Search Console API**, and configure the OAuth consent screen (scope `webmasters.readonly`).
+2. Create an **OAuth client ID** of type *Web application* and add `https://sightaud.com/api/intelligence/gsc/callback` as an authorized redirect URI.
+3. Set the four variables above on the server. `SESSION_SECRET` is any long random string.
+4. Open `/tools/ranking-intelligence` and press **Connect Google Search Console**.
+
+Routes: `GET /gsc/login`, `GET /gsc/callback`, `GET /gsc/sites`, `POST /gsc/performance`, `POST /gsc/inspect`, `POST /gsc/logout` (all under `/api/intelligence`). The sign-in is read-only and online (no refresh token): the access token sits in an AES-256-GCM encrypted httpOnly cookie for under an hour, nothing is stored on the server, and a visitor can only see sites verified under their own Google account. While the OAuth app is in Google's *Testing* mode only the test users you list can sign in; public use needs Google's verification of the consent screen.
 
 ## Ranking readiness
 
@@ -30,4 +39,4 @@ The weights are Sightline's own. Nobody outside Google or Bing knows their ranki
 
 ## Not built yet
 
-Search Console and Google Ads (above), keyword research and difficulty tools, keyword gap analysis, historical tracking, and per-user accounts. Keyword volume needs the Ads API or a paid data source; difficulty has to be calculated separately from search results.
+Google Ads (above), keyword research and difficulty tools, keyword gap analysis, historical tracking, and per-user accounts. Keyword volume needs the Ads API or a paid data source; difficulty has to be calculated separately from search results.
