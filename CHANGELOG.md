@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Open Graph and social preview checks**: text length, image address (absolute https), declared size against 1200x630, alt text, og:url against the canonical, duplicates, type, site name, locale and valid Twitter/X card types
+
 ## 1.1.1 — Linux .rpm and download fixes
 
 - Fixed: the Linux .rpm package (Fedora, RHEL) is now built and published
