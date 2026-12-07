@@ -1,7 +1,16 @@
 const API_METHODS = new Map([
   ['/api/config', 'GET'], ['/api/audit', 'POST'],
   ['/api/report-html', 'POST'], ['/api/testcases', 'POST'],
+  // Ranking Intelligence: owner routes check their own bearer token on the replica.
+  ['/api/intelligence/status', 'GET'], ['/api/intelligence/psi', 'POST'],
+  ['/api/intelligence/bing', 'POST'], ['/api/intelligence/indexnow', 'POST'],
+  ['/api/intelligence/readiness', 'POST'], ['/api/intelligence/serp', 'POST'],
+  ['/api/intelligence/gsc/login', 'GET'], ['/api/intelligence/gsc/callback', 'GET'],
+  ['/api/intelligence/gsc/sites', 'GET'], ['/api/intelligence/gsc/performance', 'POST'],
+  ['/api/intelligence/gsc/inspect', 'POST'], ['/api/intelligence/gsc/logout', 'POST'],
 ]);
+
+const isIntelligence = (path) => path.startsWith('/api/intelligence/');
 
 export function json(value, status = 200, extra = {}) {
   return Response.json(value, { status, headers: { 'cache-control': 'no-store', ...extra } });
@@ -130,7 +139,8 @@ export class AuditRouter {
   }
 
   async fetch(request) {
-    const path = new URL(request.url).pathname;
+    const { pathname: path, search } = new URL(request.url);
+    const intel = isIntelligence(path);
     if (path === '/__probe' || path === '/healthz') {
       await this.probe(path === '/__probe');
       const available = this.backends.filter((b) => b.healthy).length;
@@ -142,13 +152,14 @@ export class AuditRouter {
     if (request.headers.has('content-encoding')) return json({ error: 'Encoded request bodies are not supported' }, 415);
     let body;
     if (request.method === 'POST') {
-      try { body = await boundedBody(request, path === '/api/audit' ? 10_000 : 4_000_000); }
+      try { body = await boundedBody(request, path === '/api/audit' ? 10_000 : intel ? 100_000 : 4_000_000); }
       catch { return json({ error: 'Request too large' }, 413); }
     }
     await this.probe();
     if (!this.choose(new Set())) return json({ error: 'All audit servers are busy or unavailable. Please retry shortly.' }, 503, { 'retry-after': '10' });
     const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-    if (path === '/api/audit' && !(await this.allow(ip))) {
+    // Intelligence POSTs spend third-party API quota, so they share the hourly bucket.
+    if ((path === '/api/audit' || (intel && request.method === 'POST')) && !(await this.allow(ip))) {
       return json({ error: `Rate limit: ${this.rate} audits per hour.` }, 429, { 'retry-after': String(Math.ceil(3600 / this.rate)) });
     }
 
@@ -166,8 +177,11 @@ export class AuditRouter {
         'x-sightline-origin-key': this.env.ORIGIN_SECRET,
         'x-sightline-client-ip': ip,
       });
+      if (intel) {
+        for (const key of ['authorization', 'cookie']) if (request.headers.has(key)) headers.set(key, request.headers.get(key));
+      }
       try {
-        const upstream = await this.timedFetch(`${backend.url}${path}`, { method: request.method, headers, body, signal: request.signal }, this.headerTimeout);
+        const upstream = await this.timedFetch(`${backend.url}${path}${intel ? search : ''}`, { method: request.method, headers, body, signal: request.signal }, this.headerTimeout);
         const safeRetry = upstream.status === 503 && upstream.headers.get('x-sightline-retryable') === '1';
         if (safeRetry || (request.method === 'GET' && [502, 503, 504].includes(upstream.status))) {
           await upstream.body?.cancel();
@@ -178,6 +192,11 @@ export class AuditRouter {
         const outputHeaders = new Headers({ 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
         for (const key of ['content-type', 'content-disposition', 'content-security-policy', 'retry-after']) {
           if (upstream.headers.has(key)) outputHeaders.set(key, upstream.headers.get(key));
+        }
+        if (intel) {
+          // Google sign-in redirects and its session cookies must reach the browser.
+          if (upstream.headers.has('location')) outputHeaders.set('location', upstream.headers.get('location'));
+          for (const cookie of upstream.headers.getSetCookie()) outputHeaders.append('set-cookie', cookie);
         }
         if (!upstream.body) { release(); return new Response(null, { status: upstream.status, headers: outputHeaders }); }
         const reader = upstream.body.getReader();
