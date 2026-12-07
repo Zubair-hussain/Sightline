@@ -4,6 +4,7 @@ import { McpSnippet } from '@/components/McpSnippet';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
 import { readTerms } from '@/lib/terms';
 import { readPrivacy } from '@/lib/privacy';
+import { Testimonials } from '@/components/Testimonials';
 import { FEATURES, FAQ, MCP_TOOLS } from '@/lib/content';
 import { GUIDES, guidePath } from '@/lib/guides';
 import { SITE_URL } from '@/lib/content';
@@ -130,6 +131,15 @@ export default function Home() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="tile tile-parchment" id="community">
+          <div className="inner">
+            <p className="eyebrow">Community scenarios</p>
+            <h2 className="display-lg">What people ask before they audit</h2>
+            <p className="lead">Invented examples of the questions and doubts we hear about SEO audits. They are illustrations, not customer reviews.</p>
+            <Testimonials />
           </div>
         </section>
 

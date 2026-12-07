@@ -1,6 +1,7 @@
 import { check, category } from './util';
 import { clean, type Page } from './page';
 import type { SiteInfo } from './site';
+import { contentQualityChecks } from './content-quality';
 
 export interface SeoData {
   title: string;
@@ -93,6 +94,9 @@ export function auditSeo(page: Page, site: SiteInfo): SL.Category<SeoData> {
   checks.push(words < 300
     ? check('seo.content', 'Content depth', words < 100 ? 'fail' : 'warn', `${words} words of visible text in the HTML.`, { fix: 'Thin pages rank poorly; aim for 300+ useful words. If content is rendered by JavaScript, consider server-side rendering.' })
     : check('seo.content', 'Content depth', 'pass', `${words} words of visible text.`));
+
+  // Mass-produced, low-effort content signals (Google's scaled content abuse policy)
+  checks.push(...contentQualityChecks($, finalUrl));
 
   // Social previews
   const missingOg = ['og:title', 'og:description', 'og:image', 'og:url'].filter((p) => !$(`meta[property="${p}"]`).attr('content'));
