@@ -63,3 +63,9 @@ th, td { text-align: start; padding: 8px 10px; border-bottom: 1px solid var(--li
 .linkish { background: none; border: 0; padding: 0; color: var(--green); font: inherit; cursor: pointer; text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .ic { transition: none; } }
 @media (max-width: 600px) { .deck { height: 330px; } .ic { width: 86%; } }
+.sub.left { text-align: start; }
+.gloss small { color: #8e8e93; }
+.tag { display: inline-block; margin-inline-start: 8px; padding: 1px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .04em; vertical-align: middle; background: rgba(255,255,255,.08); color: #c7c7cc; }
+.tag.apply { background: rgba(48,209,88,.16); color: var(--green); }
+.tag.conditional { background: rgba(255,179,64,.16); color: #ffb340; }
+.tag.defensive-only { background: rgba(255,105,97,.16); color: #ff6961; }
