@@ -10,10 +10,14 @@ export interface IntelligenceEnv {
   GOOGLE_OAUTH_CLIENT_SECRET?: string;
   GOOGLE_OAUTH_REDIRECT_URI?: string;
   SESSION_SECRET?: string;
+  GOOGLE_CSE_API_KEY?: string;
+  GOOGLE_CSE_ID?: string;
+  SERPAPI_KEY?: string;
+  BRAVE_SEARCH_API_KEY?: string;
   GOOGLE_ADS_DEVELOPER_TOKEN?: string;
 }
 
-export type IntegrationId = 'psi' | 'bing' | 'indexnow' | 'searchConsole' | 'googleAds';
+export type IntegrationId = 'serp' | 'psi' | 'bing' | 'indexnow' | 'searchConsole' | 'googleAds';
 
 export interface IntegrationStatus {
   id: IntegrationId;
@@ -30,6 +34,7 @@ const present = (v: string | undefined) => !!v && v.trim().length > 0;
 
 export function integrationStatus(env: IntelligenceEnv = process.env as IntelligenceEnv): IntegrationStatus[] {
   return [
+    { id: 'serp', name: 'Search results (titles and descriptions)', configured: present(env.GOOGLE_CSE_API_KEY) && present(env.GOOGLE_CSE_ID) || present(env.SERPAPI_KEY) || present(env.BRAVE_SEARCH_API_KEY), available: true, env: ['GOOGLE_CSE_API_KEY + GOOGLE_CSE_ID', 'SERPAPI_KEY', 'BRAVE_SEARCH_API_KEY'], provides: 'The real titles and descriptions of the top results for a phrase, and what they have in common', access: 'Use one: Google Programmable Search (official, small free daily quota), SerpAPI (paid) or Brave Search (free tier)' },
     { id: 'psi', name: 'PageSpeed Insights', configured: present(env.GOOGLE_PSI_API_KEY), available: true, env: ['GOOGLE_PSI_API_KEY'], provides: 'Performance score and Core Web Vitals from Google', access: 'Free quota; an API key raises the limit' },
     { id: 'bing', name: 'Bing Webmaster', configured: present(env.BING_WEBMASTER_API_KEY), available: true, env: ['BING_WEBMASTER_API_KEY'], provides: 'Search queries, impressions and clicks for sites you verified in Bing Webmaster Tools', access: 'Free; the site must be verified' },
     { id: 'indexnow', name: 'IndexNow', configured: present(env.INDEXNOW_KEY), available: true, env: ['INDEXNOW_KEY'], provides: 'Tell Bing, Yandex and other participating engines that pages changed', access: 'Free; host the key file on your site' },
