@@ -4,7 +4,14 @@ export type SerpProvider = 'google-cse' | 'serpapi' | 'brave';
 export interface SerpResult { position: number; title: string; url: string; description: string }
 export interface SerpEnv { GOOGLE_CSE_API_KEY?: string; GOOGLE_CSE_ID?: string; SERPAPI_KEY?: string; BRAVE_SEARCH_API_KEY?: string }
 
-const strip = (s: unknown) => String(s ?? '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+const ENTITIES: Record<string, string> = { amp: '&', quot: '"', apos: "'", '#39': "'", nbsp: ' ' };
+
+/** Plain text from a provider snippet: entities decoded in one pass, then every tag and stray angle bracket removed. */
+export function strip(value: unknown): string {
+  let s = String(value ?? '').replace(/&(amp|quot|apos|#39|nbsp);/g, (_, e: string) => ENTITIES[e]);
+  for (let prev = ''; prev !== s;) { prev = s; s = s.replace(/<[^<>]*>/g, ''); }
+  return s.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+}
 
 /** The first provider whose keys are set: Google's official Programmable Search first, then SerpAPI, then Brave. */
 export function pickProvider(env: SerpEnv): SerpProvider | null {
