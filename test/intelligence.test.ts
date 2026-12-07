@@ -69,3 +69,33 @@ test('Search Console code exchange, sites, performance and inspection', async ()
   assert.equal(ins.verdict, 'PASS');
   await assert.rejects(() => gsc.listSites('AT', reply(401)), /expired/);
 });
+
+import { fetchSerp, analyzeSerp, pickProvider } from '../src/engine/intelligence/serp';
+
+test('the search provider is chosen from the keys that are set', () => {
+  assert.equal(pickProvider({}), null);
+  assert.equal(pickProvider({ BRAVE_SEARCH_API_KEY: 'b' }), 'brave');
+  assert.equal(pickProvider({ BRAVE_SEARCH_API_KEY: 'b', SERPAPI_KEY: 's' }), 'serpapi');
+  assert.equal(pickProvider({ GOOGLE_CSE_API_KEY: 'k', GOOGLE_CSE_ID: 'c', SERPAPI_KEY: 's' }), 'google-cse');
+  assert.equal(pickProvider({ GOOGLE_CSE_API_KEY: 'k' }), null);
+});
+
+test('search results are normalised for every provider and html is stripped', async () => {
+  const g = await fetchSerp('seo', 3, { GOOGLE_CSE_API_KEY: 'k', GOOGLE_CSE_ID: 'c' }, reply(200, { items: [{ title: 'A &amp; B', link: 'https://a.com', snippet: 'x <b>y</b>' }] }));
+  assert.deepEqual(g.results, [{ position: 1, title: 'A & B', url: 'https://a.com', description: 'x y' }]);
+  const s = await fetchSerp('seo', 3, { SERPAPI_KEY: 's' }, reply(200, { organic_results: [{ position: 2, title: 'T', link: 'https://t.com', snippet: 'd' }] }));
+  assert.equal(s.results[0].position, 2);
+  const b = await fetchSerp('seo', 3, { BRAVE_SEARCH_API_KEY: 'b' }, reply(200, { web: { results: [{ title: 'B', url: 'https://b.com', description: '<strong>d</strong>' }] } }));
+  assert.equal(b.results[0].description, 'd');
+  await assert.rejects(() => fetchSerp('seo', 3, {}, reply(200)), /No search API/);
+  await assert.rejects(() => fetchSerp('seo', 3, { SERPAPI_KEY: 's' }, reply(429)), /rate limit/);
+});
+
+test('SERP analysis finds common terms and gives concrete advice', () => {
+  const rs = ['Free SEO audit tool for websites', 'Best free SEO audit checker online', 'SEO audit: free website checker'].map((title, i) => ({ position: i + 1, title, url: 'https://x.com/' + i, description: 'A long enough description of the page that explains what you get when you run it.' }));
+  const a = analyzeSerp(rs, { title: 'Sightline', description: '' });
+  assert.ok(a.commonTerms.includes('seo') && a.commonTerms.includes('audit') && a.commonTerms.includes('free'));
+  assert.ok(a.suggestions.some((s) => /does not contain/.test(s)));
+  assert.ok(a.suggestions.some((s) => /meta description/.test(s)));
+  assert.deepEqual(analyzeSerp([]).suggestions, []);
+});
