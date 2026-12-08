@@ -39,3 +39,20 @@ test('reports not set up when the backend address or key is missing, and 502 whe
   globalThis.fetch = async () => { throw new Error('down'); };
   assert.equal((await weeklyProxy(post('{}'), env)).status, 502);
 });
+
+test('with several weekly backends, a down or overloaded one is skipped', async () => {
+  const two = { ...env, WEEKLY_ORIGIN: 'https://a.example, https://b.example' };
+  const hits = [];
+  globalThis.fetch = async (url) => {
+    hits.push(new URL(String(url)).host);
+    return String(url).includes('a.example') ? new Response('{}', { status: 503 }) : Response.json({ ok: true });
+  };
+  for (let i = 0; i < 6; i++) assert.equal((await weeklyProxy(post('{}'), two)).status, 200);
+  assert.ok(hits.includes('a.example') && hits.includes('b.example'), 'both backends receive traffic');
+  assert.equal(hits.at(-1), 'b.example');
+});
+
+test('when every weekly backend is down the visitor gets a clear 502', async () => {
+  globalThis.fetch = async () => { throw new Error('down'); };
+  assert.equal((await weeklyProxy(post('{}'), { ...env, WEEKLY_ORIGIN: 'https://a.example,https://b.example' })).status, 502);
+});
