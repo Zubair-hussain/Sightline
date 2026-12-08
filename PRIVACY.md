@@ -1,6 +1,6 @@
 # Sightline privacy policy
 
-Version: 2026-12-06
+Version: 2026-12-08
 
 This policy explains what information Sightline handles. It covers the desktop app for **Windows, macOS and Linux**, the web app at sightaud.com, the command-line tool, the MCP server for AI apps, and the sightaud.com website. It is read together with the terms of use at https://sightaud.com/terms.
 
@@ -31,6 +31,7 @@ When you run an audit in the web app, the address you enter is sent to our serve
 - **Zubair Chat** is a live chat in the bottom-right corner. An AI assistant answers instantly, and Zubair can join the same conversation. The messages you type, and any name or email you choose to give, are stored by the chat service so that replies can reach you. The chat widget does not use cookies.
 - **Blog:** blog posts are fetched from Blogger when the site is built; reading them does not send your data to Blogger from your browser.
 - **Downloads** are served from GitHub releases. GitHub sees your IP address when you download.
+- **Weekly report:** if you sign up at sightaud.com/weekly-report we store your name, email address and website address, and the date and score of each report, so we can send it. Your email is used only for this, and we email a link to confirm it first. To stop abuse we keep a one-way hash of your IP address and email for each sign-up attempt, which is deleted after 3 days. Cloudflare Turnstile checks that you are a person and sees your IP address and browser details. Reports are sent through Resend, and the data is stored in a Neon Postgres database. Every report has an unsubscribe link, and unsubscribing removes you from the list; write to us to have the record deleted.
 - **Your terms choice** is remembered in your browser (local storage on your device) so the download window does not ask again for the same version of the terms.
 
 ## 5. Information we do not collect
