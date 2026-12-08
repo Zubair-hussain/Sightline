@@ -169,6 +169,8 @@ declare namespace SL {
     meta: { status: number; title: string; server: string; redirects: { url: string; status: number }[]; brand?: Brand };
     /** launch-day test plan generated from this audit */
     testCases?: TestCase[];
+    /** a ready-to-publish sitemap.xml built from the pages the crawl reached */
+    generatedSitemap?: { xml: string; urls: number; existing: boolean; skipped: { url: string; reason: string }[] };
   }
 
   interface Progress { step: string; pct: number; category?: CategoryKey }
