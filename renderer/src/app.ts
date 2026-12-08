@@ -293,6 +293,7 @@ function renderReport(): void {
           exportBtn('pdf', t('report.exportPdf'), 'btn btn-primary'),
           exportBtn('html', t('report.exportHtml'), 'btn btn-secondary'),
           exportBtn('json', t('report.exportJson'), 'btn btn-secondary'),
+          ...(r.generatedSitemap ? [sitemapBtn(r.generatedSitemap)] : []),
           newBtn,
         ),
       ),
@@ -317,6 +318,20 @@ function renderReport(): void {
 
   for (const k of cats) $view.append(categorySection(k, r.categories[k]!));
   if (r.testCases?.length) $view.append(renderTestCases(r, api));
+}
+
+/** Saves the sitemap.xml generated from the crawl, ready to upload to the site's root. */
+function sitemapBtn(sm: NonNullable<SL.Report['generatedSitemap']>): HTMLElement {
+  const b = h('button', { class: 'btn btn-secondary', type: 'button', title: `${sm.urls} pages` }, t('report.sitemap'));
+  b.addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([sm.xml], { type: 'application/xml' }));
+    const a = h('a', { href: url, download: 'sitemap.xml' });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  return b;
 }
 
 function exportBtn(format: 'pdf' | 'html' | 'json', label: string, cls: string): HTMLElement {
