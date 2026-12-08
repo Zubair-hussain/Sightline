@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@engine/*": ["../src/engine/*"],
+      "cheerio": ["./node_modules/cheerio"]
+    }
+  },
+  "include": ["lib/**/*.ts", "netlify/**/*.mts", "db/**/*.ts", "test/**/*.ts", "../types/**/*.d.ts", "../src/engine/**/*.ts"]
+}
