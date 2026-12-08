@@ -5,8 +5,6 @@
  */
 const ROUTES = new Map([
   ['/api/weekly/subscribe', ['POST']],
-  ['/api/weekly/confirm', ['GET']],
-  ['/api/weekly/unsubscribe', ['GET', 'POST']],
 ]);
 
 const reply = (body, status, extra = {}) => new Response(JSON.stringify(body), {
