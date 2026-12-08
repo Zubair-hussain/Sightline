@@ -36,3 +36,26 @@ test('invalid twitter card types are flagged', () => {
   assert.equal(byId(run('<meta name="twitter:card" content="big">'), 'seo.twitter')!.status, 'warn');
   assert.equal(byId(run(''), 'seo.twitter')!.status, 'warn');
 });
+
+import { ogImageReachCheck } from '../src/engine/social';
+const reach = (head: string, res: { status: number; headers: Record<string, string>; bytes: number }) =>
+  ogImageReachCheck(cheerio.load(`<html><head>${head}</head></html>`), 'https://example.com/p', async () => res);
+const OG = '<meta property="og:image" content="/card.png">';
+
+test('og:image that loads as an image passes', async () => {
+  const c = await reach(OG, { status: 200, headers: { 'content-type': 'image/png', 'content-length': '120000' }, bytes: 0 });
+  assert.equal(c?.status, 'pass');
+});
+test('og:image returning 404 fails', async () => {
+  const c = await reach(OG, { status: 404, headers: {}, bytes: 0 });
+  assert.equal(c?.status, 'fail');
+});
+test('og:image that is HTML fails, and a huge image is flagged', async () => {
+  assert.equal((await reach(OG, { status: 200, headers: { 'content-type': 'text/html' }, bytes: 0 }))?.status, 'fail');
+  const big = await reach(OG, { status: 200, headers: { 'content-type': 'image/jpeg', 'content-length': String(9 * 1024 * 1024) }, bytes: 0 });
+  assert.equal(big?.status, 'info');
+  assert.match(big!.detail ?? JSON.stringify(big), /8 MB/);
+});
+test('no og:image means no reachability check', async () => {
+  assert.equal(await reach('', { status: 200, headers: {}, bytes: 0 }), null);
+});
