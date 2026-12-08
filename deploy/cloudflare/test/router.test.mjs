@@ -223,3 +223,13 @@ test('audit routes still drop cookies and query strings', async () => {
   assert.equal(call.init.headers.get('cookie'), null);
   assert.equal(call.init.headers.get('authorization'), null);
 });
+
+test('the sitemap tool is routed as a rate-limited POST', async () => {
+  mock(() => Response.json({ ok: true }));
+  const router = create({ RATE_PER_HOUR: '1' });
+  const send = () => router.fetch(new Request('https://sightline.example/api/sitemap', { method: 'POST', headers: { 'cf-connecting-ip': '203.0.113.50', 'content-type': 'application/json' }, body: '{"url":"hello.com"}' }));
+  assert.equal((await send()).status, 200);
+  assert.equal((await send()).status, 429);
+  const get = await router.fetch(new Request('https://sightline.example/api/sitemap'));
+  assert.equal(get.status, 405);
+});
