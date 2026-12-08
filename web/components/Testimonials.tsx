@@ -16,7 +16,6 @@ export function Testimonials() {
   const [dir, setDir] = useState<1 | -1>(1);
   const [paused, setPaused] = useState(false);
   const [still, setStill] = useState(false);
-  const [stopped, setStopped] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const at = (k: number) => DEMO_COMMENTS[(k + n) % n];
   const go = (d: 1 | -1) => { setDir(d); setI((x) => (x + d + n) % n); };
@@ -31,12 +30,12 @@ export function Testimonials() {
 
   // Restarting on every change of `i` means a manual click always gets a full five seconds before the next slide.
   useEffect(() => {
-    if (paused || still || stopped) return;
+    if (paused || still) return;
     const timer = window.setTimeout(() => { setDir(1); setI((x) => (x + 1) % n); }, INTERVAL_MS);
     return () => window.clearTimeout(timer);
-  }, [i, paused, still, stopped, n]);
+  }, [i, paused, still, n]);
 
-  const running = !paused && !still && !stopped;
+  const running = !paused && !still;
 
   return (
     <div className="tm" ref={root} role="group" aria-roledescription="carousel" aria-label="Fictional community scenarios"
@@ -62,14 +61,9 @@ export function Testimonials() {
           );
         })}
       </div>
-      <div className="tm-progress" aria-hidden="true">
-        {running && <span key={i} className="tm-bar" style={{ animationDuration: `${INTERVAL_MS}ms` }} />}
-      </div>
       <div className="tm-nav">
         <button type="button" aria-label="Previous comment" onClick={() => go(-1)}>&larr;</button>
         <span className="caption muted">{i + 1} / {n}</span>
-        <button type="button" aria-label={stopped ? 'Resume automatic scrolling' : 'Pause automatic scrolling'} aria-pressed={stopped}
-          onClick={() => setStopped((s) => !s)}>{stopped ? '\u25B6' : '\u275A\u275A'}</button>
         <button type="button" aria-label="Next comment" onClick={() => go(1)}>&rarr;</button>
       </div>
     </div>
