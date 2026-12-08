@@ -8,11 +8,6 @@ declare global {
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '';
 const SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
-const NOTICE: Record<string, { ok: boolean; text: string }> = {
-  confirmed: { ok: true, text: 'Your email is confirmed. The first report arrives within a week.' },
-  invalid: { ok: false, text: 'That confirmation link is invalid or has expired. Sign up again to get a new one.' },
-};
-
 export function WeeklySignup() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -21,11 +16,8 @@ export function WeeklySignup() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState('');
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const widget = useRef<string>('');
-
-  useEffect(() => { setNotice(NOTICE[new URLSearchParams(window.location.search).get('status') ?? ''] ?? null); }, []);
 
   useEffect(() => {
     if (!SITE_KEY) return;
@@ -66,7 +58,6 @@ export function WeeklySignup() {
 
   return (
     <div className="wk">
-      {notice && <p className={notice.ok ? 'wk-ok' : 'wk-error'} role="status">{notice.text}</p>}
       {sent ? <p className="wk-ok" role="status">{sent}</p> : (
         <form className="wk-form" onSubmit={submit} noValidate>
           <label htmlFor="wk-name">Your name</label>
@@ -78,7 +69,7 @@ export function WeeklySignup() {
           <div ref={box} className="wk-check" />
           <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : 'Send me the weekly report'}</button>
           {error && <p className="wk-error" role="alert">{error}</p>}
-          <p className="wk-hint">We email a link to confirm your address before anything is sent. Every report has an unsubscribe link.</p>
+          <p className="wk-hint">Every report has a one-click unsubscribe link.</p>
         </form>
       )}
     </div>
