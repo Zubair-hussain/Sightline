@@ -264,6 +264,159 @@ export const GUIDES: Guide[] = [
       { q: 'Should I lazy-load every image?', a: 'No. Lazy-load images further down the page, but let the main image at the top load right away, because it is usually what the Largest Contentful Paint metric measures.' },
     ],
   },
+  {
+    slug: 'sitemap-xml',
+    title: 'How to create a sitemap.xml for a new website',
+    short: 'Create a sitemap.xml',
+    description: 'What a sitemap.xml does, the exact format and limits, how to build one for a brand-new site, how to submit it to Google and Bing, and the mistakes that make search engines ignore it.',
+    keywords: ['sitemap.xml', 'how to create a sitemap', 'XML sitemap format', 'submit sitemap to Google', 'sitemap for new website', 'robots.txt sitemap', 'lastmod', 'sitemap index'],
+    published: '2026-12-08',
+    updated: '2026-12-08',
+    intro: 'A sitemap is a plain file that lists the pages you want search engines to find. A brand-new site has no links pointing at it yet, so crawlers have little else to follow. A correct sitemap gets them to your pages sooner. It does not guarantee indexing or rankings. This guide covers the format, how to make one, and how to tell Google and Bing about it.',
+    sections: [
+      {
+        id: 'what',
+        heading: 'What a sitemap does and does not do',
+        blocks: [
+          { p: 'A sitemap is a hint. It tells a crawler which URLs exist and, optionally, when each last changed. Google decides separately whether to crawl and index them. Pages that are thin, duplicated or blocked will stay out of the index however clean the sitemap is.' },
+          { p: 'It matters most in three cases: a new site with few inbound links, a large site where some pages sit many clicks from the home page, and a site that publishes often and wants new pages found quickly.' },
+        ],
+      },
+      {
+        id: 'format',
+        heading: 'The format',
+        blocks: [
+          { p: 'A sitemap is UTF-8 XML. Each page is a url entry inside a urlset. Only loc is required.' },
+          { code: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>https://example.com/</loc>\n    <lastmod>2026-12-08</lastmod>\n  </url>\n  <url>\n    <loc>https://example.com/pricing</loc>\n    <lastmod>2026-11-20</lastmod>\n  </url>\n</urlset>', lang: 'xml' },
+          { table: { head: ['Tag', 'Use it?', 'Notes'], rows: [
+            ['loc', 'Required', 'The full, canonical address, including https. Escape & as &amp;.'],
+            ['lastmod', 'Yes, if accurate', 'Date the page content last changed, in W3C date format (2026-12-08). Google uses it only when it has proven reliable, so do not set every page to today.'],
+            ['changefreq', 'Skip', 'Google ignores it.'],
+            ['priority', 'Skip', 'Google ignores it. Bing treats it as a weak hint at most.'],
+          ] } },
+          { p: 'Limits: 50,000 URLs and 50 MB uncompressed per file. Past that, split into several files and list them in a sitemap index.' },
+        ],
+      },
+      {
+        id: 'which-pages',
+        heading: 'Which pages to include',
+        blocks: [
+          { ul: [
+            'Only canonical URLs. If a page points its canonical tag elsewhere, list the target instead.',
+            'Only pages that return 200. Leave out redirects, 404s and pages behind a login.',
+            'Nothing marked noindex, and nothing blocked in robots.txt. Listing a page and blocking it sends contradictory signals.',
+            'One address per page: pick www or non-www, and http or https, and keep it consistent with your canonical tags.',
+            'No tracking parameters such as utm_source or fbclid.',
+          ] },
+        ],
+      },
+      {
+        id: 'create',
+        heading: 'Three ways to create one',
+        blocks: [
+          { p: 'Generate it from your framework. Next.js builds one from an app/sitemap.ts file, WordPress and Shopify publish one automatically, and most static site generators have a plugin. This is the best option because the file stays current as you add pages.' },
+          { p: 'Generate it from a crawl. Run a Sightline audit on the live site. The report ends with a Download sitemap.xml button that lists every indexable page the crawl reached, with 200 status, no noindex, the same host and tracking parameters removed. Upload the file to the root of your site. A crawl of a few pages is a starting point, so re-run it as the site grows.' },
+          { p: 'Write it by hand. For a site of five or ten pages, the example above is enough.' },
+        ],
+      },
+      {
+        id: 'submit',
+        heading: 'Telling search engines about it',
+        blocks: [
+          { ul: [
+            'Add a line to robots.txt: Sitemap: https://example.com/sitemap.xml. Every crawler reads it there.',
+            'In Google Search Console, open Sitemaps, enter the path and submit. The report shows how many URLs were discovered and any errors.',
+            'In Bing Webmaster Tools, open Sitemaps and submit the same address. Bing can also import your Search Console setup.',
+          ] },
+          { p: 'For faster discovery of individual changes, Bing and several other engines support IndexNow, a one-request ping. Google does not use it.' },
+        ],
+      },
+      {
+        id: 'mistakes',
+        heading: 'Mistakes that make a sitemap useless',
+        blocks: [
+          { table: { head: ['Mistake', 'Effect', 'Fix'], rows: [
+            ['Lists redirected or 404 URLs', 'Wastes crawl budget; Search Console reports errors', 'Regenerate from live, 200-status pages'],
+            ['Mixes http and https, or www and non-www', 'Duplicate signals', 'Use the canonical address everywhere'],
+            ['Every lastmod is today', 'Google learns to ignore your dates', 'Update lastmod only when content changes'],
+            ['Lists noindex pages', 'Contradictory instructions', 'Remove them or drop the noindex'],
+            ['Served from a different host', 'Ignored unless verified for that host', 'Serve it from the same domain it describes'],
+          ] } },
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Do I need a sitemap if my site is small?', a: 'Google says a sitemap may not be needed if the site is small and well linked. A new site still benefits, because it helps crawlers find pages before other sites link to them.' },
+      { q: 'Where should sitemap.xml live?', a: 'At the root, such as https://example.com/sitemap.xml. A sitemap can only list URLs at or below its own location, so a root file covers the whole site.' },
+      { q: 'How long until Google reads it?', a: 'Often within days, but there is no fixed time. Search Console shows when it last read the file and how many URLs it found.' },
+      { q: 'Does a sitemap improve rankings?', a: 'No. It helps pages get discovered. Ranking depends on content, links and page experience.' },
+    ],
+  },
+  {
+    slug: 'open-graph-tags',
+    title: 'Open Graph tags: make shared links look right on every platform',
+    short: 'Open Graph tags',
+    description: 'The Open Graph and Twitter card tags that control link previews on Facebook, LinkedIn, WhatsApp, Slack and X: required tags, image sizes, limits, and how to test and fix a preview.',
+    keywords: ['Open Graph tags', 'og:image size', 'link preview', 'Twitter card', 'social share preview', 'og:title', 'og:description', 'OG debugger'],
+    published: '2026-12-08',
+    updated: '2026-12-08',
+    intro: 'When someone pastes your link into a chat or a post, the platform fetches the page and reads a handful of meta tags to build the preview. Without them it guesses, and the guess is often a blank card or the wrong image. Open Graph tags, a protocol Facebook introduced, are now read by almost every platform. This guide lists the tags that matter and the limits that cause previews to fail.',
+    sections: [
+      {
+        id: 'tags',
+        heading: 'The tags every page needs',
+        blocks: [
+          { code: '<meta property="og:type" content="website">\n<meta property="og:url" content="https://example.com/pricing">\n<meta property="og:title" content="Pricing | Example">\n<meta property="og:description" content="Plans start free. Pay only when you outgrow them.">\n<meta property="og:image" content="https://example.com/og/pricing.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="The Example pricing table with three plans">\n<meta property="og:site_name" content="Example">\n<meta name="twitter:card" content="summary_large_image">', lang: 'html' },
+          { ul: [
+            'og:url should equal the page\'s canonical URL, so likes and shares count on one address.',
+            'og:type is website for most pages and article for posts.',
+            'Use an absolute https address for the image. Relative paths and http addresses fail on several platforms.',
+            'X (Twitter) falls back to the Open Graph title, description and image. It only needs twitter:card.',
+          ] },
+        ],
+      },
+      {
+        id: 'image',
+        heading: 'Image size, format and weight',
+        blocks: [
+          { table: { head: ['Property', 'Target', 'Why'], rows: [
+            ['Dimensions', '1200 × 630 px (1.91:1)', 'Sharpest large card on Facebook, LinkedIn and X. Below 600 × 315 most platforms show a small thumbnail or none.'],
+            ['Format', 'PNG or JPEG', 'WebP, AVIF and SVG are not shown everywhere.'],
+            ['File size', 'Under 8 MB; aim for under 600 KB', 'Facebook ignores larger files. WhatsApp and Slack may skip images over about 600 KB.'],
+            ['Safe area', 'Keep text away from the edges', 'Some apps crop to a square or a wider banner.'],
+            ['Response', 'HTTP 200, content-type image/*', 'A redirect to a login page or an HTML error page breaks the preview.'],
+          ] } },
+        ],
+      },
+      {
+        id: 'text',
+        heading: 'Title and description length',
+        blocks: [
+          { p: 'There is no formal limit, but platforms cut text. Keep og:title under about 60 characters and og:description under about 110 so neither is truncated in the narrowest previews. Write the description for a person deciding whether to click, not as a keyword list.' },
+        ],
+      },
+      {
+        id: 'cache',
+        heading: 'Why your fix does not show up',
+        blocks: [
+          { p: 'Platforms cache previews, sometimes for weeks. After you change a tag, ask the platform to fetch it again: the Facebook Sharing Debugger and the LinkedIn Post Inspector both have a re-scrape button. WhatsApp and Slack refresh on their own schedule; adding a harmless query string such as ?v=2 to the link forces a fresh fetch.' },
+          { p: 'Tags must be in the HTML the server sends. Crawlers for link previews generally do not run JavaScript, so tags injected on the client are invisible to them.' },
+        ],
+      },
+      {
+        id: 'check',
+        heading: 'Checking your site with Sightline',
+        blocks: [
+          { p: 'A Sightline audit reads the tags on your page and flags what is missing or wrong: absent og:title, description, image or url; duplicated tags; text that will be cut; an image with no declared size or alt text; og:url that disagrees with the canonical; a missing or invalid Twitter card. It also fetches the image itself and fails the check if it returns an error, is not an image, or is too large.' },
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Is og:image required?', a: 'Not by the protocol, but without it most platforms show a text-only card or pick an image from the page at random.' },
+      { q: 'Do Open Graph tags affect Google rankings?', a: 'No. They control previews on social and chat platforms. They can still bring traffic indirectly, because a clear preview gets more clicks.' },
+      { q: 'Do I need separate Twitter tags?', a: 'Only twitter:card. X reads the Open Graph tags for everything else, and you can add twitter:title or twitter:image if you want different text there.' },
+    ],
+  },
 ];
 
 export function getGuide(slug: string): Guide | undefined {
