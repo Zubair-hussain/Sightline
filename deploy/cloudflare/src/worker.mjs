@@ -1,4 +1,5 @@
 import { json } from './router.mjs';
+import { isWeekly, weeklyProxy } from './weekly.mjs';
 export { AuditRouter } from './router.mjs';
 
 const DOWNLOADS = {
@@ -55,6 +56,7 @@ export default {
     const url = new URL(request.url);
     const redirect = canonicalRedirect(request, url, env);
     if (redirect) return redirect;
+    if (isWeekly(url.pathname)) return secure(await weeklyProxy(request, env));
     if (url.pathname.startsWith('/api/') || url.pathname === '/healthz') {
       // Only this small, public configuration response is cacheable. Reports and audits never are.
       const cacheable = url.pathname === '/api/config' && request.method === 'GET';
