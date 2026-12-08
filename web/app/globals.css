@@ -225,3 +225,15 @@ html, body { overflow-x: clip; }
 .smt-notes { margin-top: 48px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .smt-result { animation: none; } }
+
+/* Weekly report signup */
+.wk-form { display: grid; gap: 8px; max-width: 520px; }
+.wk-form label { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.wk-form input { height: 52px; padding: 0 20px; border-radius: 14px; border: 1px solid var(--hairline); background: #fff; font-size: 17px; color: var(--ink); min-width: 0; }
+.wk-form input:focus { outline: 2px solid var(--primary); outline-offset: 2px; }
+.wk-check { min-height: 65px; margin-top: 12px; }
+.wk-form .btn { height: 52px; justify-self: start; }
+.wk-hint { margin: 4px 0 0; font-size: 14px; color: var(--ink-48); }
+.wk-error { margin: 12px 0 0; padding: 14px 18px; border-radius: 14px; background: #fde9e7; color: #8f1d15; }
+.wk-ok { margin: 0 0 20px; padding: 14px 18px; border-radius: 14px; background: #e6f4ea; color: #14532d; }
+.wk-notes { margin-top: 40px; }
