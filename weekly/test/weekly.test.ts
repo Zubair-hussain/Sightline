@@ -1,17 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { env, memoryDb, mailbox, turnstileFetch } from './helpers.js';
-import { subscribe, confirm, unsubscribe, unsubscribePage } from '../lib/handlers.js';
+import { env, memoryDb, outbox, turnstileFetch } from './helpers.js';
+import { subscribe } from '../lib/handlers.js';
+import { addSubscriber } from '../lib/app.js';
 import { signToken, verifyToken } from '../lib/jwt.js';
 import { checkEmail, checkName, checkSite } from '../lib/validate.js';
 import { verifyTurnstile } from '../lib/turnstile.js';
-import { buildReport, deltaText, topIssues } from '../lib/report-email.js';
-import { runWeekly } from '../lib/weekly-run.js';
 import { fromEdge } from '../lib/gate.js';
 
 const form = { name: 'Ada Lovelace', email: 'Ada@Example.com', site: 'hello.com/pricing?x=1', turnstileToken: 'tok' };
-const setup = (ok = true) => { const db = memoryDb(); const mb = mailbox(); return { db, mb, deps: { env, db, send: mb.send, fetcher: turnstileFetch(ok) } }; };
-const tokenFromMail = (html: string) => decodeURIComponent(html.match(/token=([^"&]+)/)![1]);
+const setup = (ok = true) => { const db = memoryDb(); const ob = outbox(); return { db, ob, deps: { env, db, forward: ob.forward, fetcher: turnstileFetch(ok) } }; };
 
 test('validation cleans input and rejects bad values', () => {
   assert.deepEqual(checkEmail(' Ada@Example.com '), { ok: true, value: 'ada@example.com' });
@@ -25,45 +23,46 @@ test('validation cleans input and rejects bad values', () => {
   assert.equal(checkSite('localhost').ok, false);
 });
 
-test('signing up sends a confirmation email and stays pending until the link is used', async () => {
-  const { db, mb, deps } = setup();
+test('signing up stores the subscriber and hands name, email and site to the email app', async () => {
+  const { db, ob, deps } = setup();
   const out = await subscribe({ body: form, ip: '203.0.113.5' }, deps);
   assert.equal(out.status, 200);
-  assert.equal(mb.sent.length, 1);
-  assert.equal(mb.sent[0].to, 'ada@example.com');
-  assert.match(mb.sent[0].subject, /Confirm/);
-  assert.equal([...db.subs.values()][0].status, 'pending');
-  assert.equal([...db.subs.values()][0].site_url, 'https://hello.com');
-
-  const res = await confirm(tokenFromMail(mb.sent[0].html), deps);
-  assert.equal(res.status, 302);
-  assert.match(res.headers!.location, /status=confirmed$/);
+  assert.deepEqual(ob.sent, [{ email: 'ada@example.com', name: 'Ada Lovelace', site: 'https://hello.com' }]);
   assert.equal([...db.subs.values()][0].status, 'active');
-  assert.equal(mb.sent.length, 2); // welcome email
+});
+
+test('the real hand-off posts JSON with the bearer key to the app', async () => {
+  const seen: { url: string; init: RequestInit }[] = [];
+  const fetcher = (async (url: string, init: RequestInit) => { seen.push({ url, init }); return new Response('{}', { status: 201 }); }) as unknown as typeof fetch;
+  await addSubscriber(env, { email: 'a@b.co', name: 'A', site: 'https://b.co' }, fetcher);
+  assert.equal(seen[0].url, 'https://mail.example/api/outreach/report-subscribers/');
+  assert.equal((seen[0].init.headers as Record<string, string>).authorization, 'Bearer app-key');
+  assert.deepEqual(JSON.parse(String(seen[0].init.body)), { email: 'a@b.co', name: 'A', site: 'https://b.co' });
+  const dup = (async () => new Response('{}', { status: 409 })) as unknown as typeof fetch;
+  await addSubscriber(env, { email: 'a@b.co', name: 'A', site: 'https://b.co' }, dup);
+  const bad = (async () => new Response('{}', { status: 500 })) as unknown as typeof fetch;
+  await assert.rejects(addSubscriber(env, { email: 'a@b.co', name: 'A', site: 'https://b.co' }, bad));
+});
+
+test('when the email app is down the visitor is told to retry', async () => {
+  const db = memoryDb(); const ob = outbox(true);
+  const out = await subscribe({ body: form, ip: '1.1.1.1' }, { env, db, forward: ob.forward, fetcher: turnstileFetch(true) });
+  assert.equal(out.status, 502);
+  assert.equal([...db.subs.values()][0].status, 'pending');
 });
 
 test('a failed human check stops the signup before anything is stored or sent', async () => {
-  const { db, mb, deps } = setup(false);
+  const { db, ob, deps } = setup(false);
   const out = await subscribe({ body: form, ip: '203.0.113.5' }, deps);
   assert.equal(out.status, 400);
   assert.equal(db.subs.size, 0);
-  assert.equal(mb.sent.length, 0);
+  assert.equal(ob.sent.length, 0);
 });
 
 test('a Turnstile token made for another site is refused', async () => {
   const bad = await verifyTurnstile({ secret: 's', token: 't', hostname: 'sightaud.com' }, turnstileFetch(true, 'evil.example'));
   assert.deepEqual(bad, { ok: false, reason: 'wrong-hostname' });
   assert.equal((await verifyTurnstile({ secret: 's', token: '', hostname: 'sightaud.com' }, turnstileFetch(true))).ok, false);
-});
-
-test('an address that is already active gets the same reply and no second email', async () => {
-  const { mb, deps } = setup();
-  await subscribe({ body: form, ip: '1.1.1.1' }, deps);
-  await confirm(tokenFromMail(mb.sent[0].html), deps);
-  const before = mb.sent.length;
-  const again = await subscribe({ body: form, ip: '1.1.1.1' }, deps);
-  assert.equal(again.status, 200);
-  assert.equal(mb.sent.length, before);
 });
 
 test('rate limits stop repeat sign-ups for one address', async () => {
@@ -82,28 +81,6 @@ test('tokens only work for their own purpose and fail when edited or expired', a
   assert.equal(await verifyToken(env.jwtSecret, 'confirm', t.slice(0, -2) + 'xx'), null);
   assert.equal(await verifyToken(env.jwtSecret, 'confirm', await signToken(env.jwtSecret, 'confirm', id, '-1h')), null);
   assert.equal(await verifyToken(env.jwtSecret, 'confirm', 'garbage'), null);
-});
-
-test('a bad confirm link changes nothing', async () => {
-  const { db, deps } = setup();
-  const res = await confirm('not-a-token', deps);
-  assert.match(res.headers!.location, /status=invalid$/);
-  assert.equal(db.subs.size, 0);
-});
-
-test('unsubscribe needs POST: opening the link only shows a button', async () => {
-  const { db, mb, deps } = setup();
-  await subscribe({ body: form, ip: '2.2.2.2' }, deps);
-  await confirm(tokenFromMail(mb.sent[0].html), deps);
-  const sub = [...db.subs.values()][0];
-  const token = await signToken(env.jwtSecret, 'unsubscribe', sub.id, '30d');
-  const page = unsubscribePage(token, deps);
-  assert.equal(page.status, 200);
-  assert.equal(sub.status, 'active');
-  const done = await unsubscribe(token, deps);
-  assert.equal(done.status, 200);
-  assert.equal(sub.status, 'unsubscribed');
-  assert.equal((await unsubscribe('bad', deps)).status, 400);
 });
 
 test('the origin gate accepts only the matching secret', () => {
@@ -125,34 +102,3 @@ const report = (score: number): SL.Report => ({
   } as SL.Report['categories'],
 });
 
-test('the report ranks failures first, shows the change since last week and escapes names', () => {
-  assert.equal(topIssues(report(80)).issues[0].title, 'Missing meta description');
-  assert.match(deltaText(80, 70), /Up 10 points from last week \(70\)/);
-  assert.match(deltaText(60, 70), /Down 10 points/);
-  assert.match(deltaText(70, 70), /Unchanged/);
-  assert.match(deltaText(70, null), /first report/);
-  const built = buildReport({ name: '<script>x</script>', site: 'https://hello.com', report: report(80), previousScore: 70, auditLink: 'https://sightaud.com/app?url=x', unsubscribe: 'https://sightaud.com/api/weekly/unsubscribe?token=t' });
-  assert.ok(!built.html.includes('<script>'));
-  assert.match(built.subject, /hello\.com: 80\/100 \(\+10\)/);
-  assert.match(built.text, /How to fix: Add one under 155 characters/);
-  assert.equal(built.fails, 1);
-});
-
-test('the weekly run reports each due subscriber once, keeps going after a failure and skips recent ones', async () => {
-  const { db, mb } = setup();
-  const mk = async (email: string, site: string) => { const s = await db.upsertPending(email, 'N', site); await db.activate(s.id); return s; };
-  const ok = await mk('a@x.com', 'https://ok.example');
-  const bad = await mk('b@x.com', 'https://bad.example');
-  const recent = await mk('c@x.com', 'https://recent.example');
-  recent.last_sent_at = new Date().toISOString();
-  const audit = async (url: string) => { if (url.includes('bad')) throw new Error('unreachable'); return report(75); };
-  const summary = await runWeekly({ env, db, audit, send: mb.send }, 20);
-  assert.deepEqual(summary, { due: 2, sent: 1, failed: 1 });
-  assert.equal(mb.sent.length, 1);
-  assert.equal(mb.sent[0].to, 'a@x.com');
-  assert.match(mb.sent[0].headers!['List-Unsubscribe'], /api\/weekly\/unsubscribe\?token=/);
-  assert.equal(mb.sent[0].headers!['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
-  assert.equal(ok.last_score, 75);
-  assert.equal(bad.send_failures, 1);
-  assert.equal((await runWeekly({ env, db, audit, send: mb.send }, 20)).due, 1); // only the failed one is still due
-});
