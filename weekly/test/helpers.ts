@@ -1,10 +1,10 @@
 import type { Db, Subscriber } from '../lib/db.js';
 import type { Env } from '../lib/env.js';
-import type { Message } from '../lib/mail.js';
+import type { NewSubscriber } from '../lib/app.js';
 
 export const env: Env = {
   databaseUrl: 'postgres://unused', jwtSecret: 'x'.repeat(48), turnstileSecret: 'ts-secret', turnstileHostname: 'sightaud.com',
-  resendKey: 're_test', from: 'Sightline <reports@example.com>', replyTo: 'hello@example.com', publicUrl: 'https://sightaud.com', originSecret: 'origin-secret',
+  emailAppUrl: 'https://mail.example', emailAppKey: 'app-key', publicUrl: 'https://sightaud.com', originSecret: 'origin-secret',
 };
 
 /** An in-memory stand-in for Postgres with the same behaviour the SQL has. */
@@ -41,7 +41,8 @@ export function memoryDb(): Db & { subs: Map<string, Subscriber & { key: string 
   };
 }
 
-export const mailbox = () => { const sent: Message[] = []; return { sent, send: async (m: Message) => { sent.push(m); return { id: 'mail_' + sent.length }; } }; };
+/** Stands in for the email sender app: records who was handed over. */
+export const outbox = (fail = false) => { const sent: NewSubscriber[] = []; return { sent, forward: async (w: NewSubscriber) => { if (fail) throw new Error('down'); sent.push(w); } }; };
 
 /** A fetch that answers Turnstile's verify endpoint. */
 export const turnstileFetch = (success: boolean, hostname = 'sightaud.com'): typeof fetch =>
