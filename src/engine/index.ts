@@ -1,4 +1,4 @@
-import { normalizeInputUrl, failedCategory } from './util';
+import { normalizeInputUrl, failedCategory, fetchUrl } from './util';
 import { loadPage, clean } from './page';
 import { discoverSite, crawl, type SiteInfo } from './site';
 import { auditSeo } from './seo';
@@ -11,6 +11,7 @@ import { auditSecrets } from './secrets/website';
 import { resolveBrand } from './brand';
 import { generateTestCases } from './testcases';
 import { generateSitemap } from './sitemap-gen';
+import { ogImageReachCheck } from './social';
 
 export const VERSION = '1.1.1';
 
@@ -77,7 +78,14 @@ export async function runAudit(
     step++;
   };
 
-  await run('seo', () => auditSeo(page, site));
+  // The preview image is fetched here because the SEO audit itself makes no network calls.
+  const ogReach = modules.includes('seo')
+    ? await ogImageReachCheck(page.$, page.finalUrl, async (u) => {
+        const r = await fetchUrl(u, { method: 'HEAD', timeout: 8000, readBody: false });
+        return { status: r.status, headers: r.headers, bytes: r.bytes };
+      }).catch(() => null)
+    : null;
+  await run('seo', () => auditSeo(page, site, ogReach ? [ogReach] : []));
   await run('hreflang', (log) => auditHreflang(page, site, log));
   await run('links', (log) => auditLinks(page, opts.maxLinks, log));
   await run('website', (log) => auditWebsite(page, log));
