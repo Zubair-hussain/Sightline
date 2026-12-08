@@ -10,6 +10,7 @@ import { auditSecurity } from './security';
 import { auditSecrets } from './secrets/website';
 import { resolveBrand } from './brand';
 import { generateTestCases } from './testcases';
+import { generateSitemap } from './sitemap-gen';
 
 export const VERSION = '1.1.1';
 
@@ -114,5 +115,9 @@ export async function runAudit(
     meta: { status: page.res.status, title: clean(page.$('title').first().text()), server: page.headers.server || '', redirects: page.res.chain, brand },
   };
   result.testCases = generateTestCases(result);
+  if (pages.length) {
+    const sm = generateSitemap(new URL(page.finalUrl).origin, pages);
+    if (sm.urls.length) result.generatedSitemap = { xml: sm.xml, urls: sm.urls.length, existing: base.sitemap.ok, skipped: sm.skipped };
+  }
   return result;
 }
