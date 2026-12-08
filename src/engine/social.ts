@@ -76,3 +76,35 @@ export function socialChecks($: CheerioAPI, finalUrl: string): SL.Check[] {
 
   return out;
 }
+
+const MB = 1024 * 1024;
+
+/**
+ * Does the og:image actually load, and is it a sensible size? Platforms silently drop the preview image
+ * when the address returns an error, is not an image, or is too large. Network call, so it is separate from
+ * socialChecks (which stays pure). Returns null when the page declares no og:image.
+ */
+export async function ogImageReachCheck($: CheerioAPI, finalUrl: string, fetcher: (url: string) => Promise<{ status: number; headers: Record<string, string>; bytes: number }>): Promise<SL.Check | null> {
+  const raw = clean($('meta[property="og:image"]').first().attr('content'));
+  if (!raw) return null;
+  let abs: string;
+  try { abs = new URL(raw, finalUrl).href; } catch { return null; }
+  const fix = 'Serve the preview image over https with a 200 status, an image/* content type and under 8 MB (under 600 KB loads fastest in WhatsApp and Slack).';
+  let res: Awaited<ReturnType<typeof fetcher>>;
+  try { res = await fetcher(abs); } catch (err) {
+    return check('seo.og-image-reach', 'Open Graph image loads', 'warn', `Could not fetch the image: ${(err as Error).message}`, { weight: 1, fix });
+  }
+  const type = (res.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+  const size = Number(res.headers['content-length']) || res.bytes || 0;
+  const issues: string[] = [];
+  if (res.status !== 200) issues.push(`the image address returns HTTP ${res.status || 'no response'}`);
+  else {
+    if (type && !type.startsWith('image/')) issues.push(`the image address returns ${type}, not an image`);
+    if (size > 8 * MB) issues.push(`the image is ${(size / MB).toFixed(1)} MB; Facebook ignores images over 8 MB`);
+    else if (size > 0.6 * MB) issues.push(`the image is ${(size / MB).toFixed(1)} MB; WhatsApp and Slack may skip images over about 600 KB`);
+    if (type === 'image/svg+xml' || type === 'image/webp' || type === 'image/avif') issues.push(`${type} is not shown by every platform; use PNG or JPEG for the preview image`);
+  }
+  if (!issues.length) return check('seo.og-image-reach', 'Open Graph image loads', 'pass', `${abs} returns ${type || 'an image'}${size ? ` (${Math.round(size / 1024)} KB)` : ''}.`, { weight: 1 });
+  const broken = res.status !== 200 || (type && !type.startsWith('image/'));
+  return check('seo.og-image-reach', 'Open Graph image loads', broken ? 'fail' : 'info', issues.join('; ') + '.', { weight: 1, items: issues, fix });
+}
