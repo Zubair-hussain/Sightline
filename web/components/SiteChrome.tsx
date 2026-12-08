@@ -17,9 +17,18 @@ export function SiteHeader({ base = '/' }: { base?: '' | '/' }) {
           children: [
             { label: 'Guides', href: '/guides', color: '#2997ff' },
             { label: 'Blog', href: '/blogs', color: '#30d158' },
+            { label: 'SEO glossary', href: '/glossary', color: '#bf5af2' },
             { label: 'FAQ', href: `${base}#faq`, color: '#ffb340' },
           ],
         },
+      ],
+    },
+    {
+      title: 'TOOLS',
+      items: [
+        { label: 'Ranking Intelligence', href: '/tools/ranking-intelligence', icon: 'ai', badge: 'Beta' },
+        { label: 'Search Lab', href: '/tools/search-lab', icon: 'tests', badge: 'Soon' },
+        { label: 'Sitemap generator', href: '/app', icon: 'features', badge: 'New' },
       ],
     },
     {
