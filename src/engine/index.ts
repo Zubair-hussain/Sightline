@@ -11,6 +11,8 @@ import { auditSecrets } from './secrets/website';
 import { resolveBrand } from './brand';
 import { generateTestCases } from './testcases';
 import { generateSitemap } from './sitemap-gen';
+export { analyseSite } from './sitemap-site';
+export type { SitemapSiteResult } from './sitemap-site';
 import { ogImageReachCheck } from './social';
 
 export const VERSION = '1.1.1';
