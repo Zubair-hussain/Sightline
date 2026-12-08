@@ -38,6 +38,18 @@ interface Def {
 const gen = ($: CheerioAPI) => ($('meta[name="generator" i]').attr('content') || '').trim();
 const has = (s: Signals, re: RegExp) => re.test(s.html);
 
+/** Hostnames the page loads scripts, styles, images and links from. Compared exactly, never by substring. */
+function hosts(s: Signals): Set<string> {
+  const out = new Set<string>();
+  s.$('script[src],link[href],img[src],source[src],iframe[src]').each((_, el) => {
+    const v = s.$(el).attr('src') || s.$(el).attr('href') || '';
+    try { out.add(new URL(v, 'https://page.invalid/').hostname.toLowerCase()); } catch { /* not a URL */ }
+  });
+  return out;
+}
+/** True when any loaded host is exactly one of the given names or a subdomain of it. */
+const loadsFrom = (s: Signals, ...names: string[]) => [...hosts(s)].some((h) => names.some((n) => h === n || h.endsWith('.' + n)));
+
 /** Order matters: more specific platforms come before the generic frameworks that many of them are built on. */
 export const PLATFORMS: Def[] = [
   {
@@ -56,7 +68,7 @@ export const PLATFORMS: Def[] = [
   },
   {
     id: 'shopify', name: 'Shopify', kind: 'store',
-    detect: (s) => [has(s, /cdn\.shopify\.com/) && 'loads assets from cdn.shopify.com', has(s, /Shopify\.theme|Shopify\.shop/) && 'Shopify JavaScript object present', !!s.headers['x-shopid'] && 'x-shopid header'].filter(Boolean) as string[],
+    detect: (s) => [loadsFrom(s, 'cdn.shopify.com') && 'loads assets from cdn.shopify.com', has(s, /Shopify\.theme|Shopify\.shop/) && 'Shopify JavaScript object present', !!s.headers['x-shopid'] && 'x-shopid header'].filter(Boolean) as string[],
     setup: (o) => ({
       title: 'Shopify',
       steps: [
@@ -69,17 +81,17 @@ export const PLATFORMS: Def[] = [
   },
   {
     id: 'wix', name: 'Wix', kind: 'builder',
-    detect: (s) => [has(s, /static\.wixstatic\.com|wix\.com\/website-builder/) && 'loads assets from wixstatic.com', !!s.headers['x-wix-request-id'] && 'x-wix-request-id header'].filter(Boolean) as string[],
+    detect: (s) => [loadsFrom(s, 'wixstatic.com') && 'loads assets from wixstatic.com', !!s.headers['x-wix-request-id'] && 'x-wix-request-id header'].filter(Boolean) as string[],
     setup: (o) => ({ title: 'Wix', steps: [`Wix creates ${o}/sitemap.xml automatically.`, 'To exclude a page, open it, choose SEO Basics and switch off "Show this page in search results".', 'Connect Google Search Console in Marketing & SEO, then SEO Tools, and submit the sitemap.'] }),
   },
   {
     id: 'squarespace', name: 'Squarespace', kind: 'builder',
-    detect: (s) => [has(s, /static1\.squarespace\.com|squarespace-cdn\.com/) && 'loads assets from Squarespace', /squarespace/i.test(gen(s.$)) && 'generator: Squarespace'].filter(Boolean) as string[],
+    detect: (s) => [loadsFrom(s, 'static1.squarespace.com', 'squarespace-cdn.com') && 'loads assets from Squarespace', /squarespace/i.test(gen(s.$)) && 'generator: Squarespace'].filter(Boolean) as string[],
     setup: (o) => ({ title: 'Squarespace', steps: [`Squarespace publishes ${o}/sitemap.xml automatically.`, 'Open a page, then its SEO tab, and switch off "Hide page from search results" if it is missing from the sitemap.', 'Submit the sitemap in Google Search Console.'] }),
   },
   {
     id: 'webflow', name: 'Webflow', kind: 'builder',
-    detect: (s) => [!!$attr(s.$, 'html', 'data-wf-site') && 'data-wf-site attribute', has(s, /assets-global\.website-files\.com|cdn\.prod\.website-files\.com/) && 'loads assets from website-files.com', /webflow/i.test(gen(s.$)) && 'generator: Webflow'].filter(Boolean) as string[],
+    detect: (s) => [!!$attr(s.$, 'html', 'data-wf-site') && 'data-wf-site attribute', loadsFrom(s, 'assets-global.website-files.com', 'cdn.prod.website-files.com') && 'loads assets from website-files.com', /webflow/i.test(gen(s.$)) && 'generator: Webflow'].filter(Boolean) as string[],
     setup: (o) => ({ title: 'Webflow', steps: ['Open Site settings, then SEO, then Indexing, and turn on "Auto-generate sitemap".', `Publish the site. Your sitemap is then at ${o}/sitemap.xml.`, 'Exclude a page by turning on "Exclude this page from the sitemap" in its settings.'] }),
   },
   {
