@@ -27,22 +27,10 @@ test('subscribe is forwarded with the edge key and the visitor address, and a fo
   assert.equal(seen.init.body, '{"name":"A"}');
 });
 
-test('confirm passes the token and the redirect back to the browser untouched', async () => {
-  globalThis.fetch = async (url, init) => {
-    seen = { url: String(url), init };
-    return new Response(null, { status: 302, headers: { location: 'https://sightaud.com/weekly-report?status=confirmed' } });
-  };
-  const res = await weeklyProxy(new Request('https://sightaud.com/api/weekly/confirm?token=abc'), env);
-  assert.equal(res.status, 302);
-  assert.equal(res.headers.get('location'), 'https://sightaud.com/weekly-report?status=confirmed');
-  assert.equal(seen.url, 'https://weekly.example/api/weekly/confirm?token=abc');
-  assert.equal(seen.init.redirect, 'manual');
-});
-
 test('wrong methods, unknown paths and oversized bodies never reach the backend', async () => {
   globalThis.fetch = async () => { throw new Error('should not be called'); };
   assert.equal((await weeklyProxy(new Request('https://sightaud.com/api/weekly/subscribe'), env)).status, 405);
-  assert.equal((await weeklyProxy(post('{}', '/api/weekly/admin'), env)).status, 404);
+  assert.equal((await weeklyProxy(post('{}', '/api/weekly/confirm'), env)).status, 404);
   assert.equal((await weeklyProxy(post('x'.repeat(4001)), env)).status, 413);
 });
 
