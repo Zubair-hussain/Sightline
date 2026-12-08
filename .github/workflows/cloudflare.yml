@@ -28,6 +28,8 @@ jobs:
     env:
       NEXT_PUBLIC_SITE_URL: https://sightaud.com
       NEXT_TELEMETRY_DISABLED: '1'
+      # Public by design: the widget's site key. The secret key lives only in the weekly backend.
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
       BLOGGER_API_KEY: ${{ secrets.BLOGGER_API_KEY }}
       # The blog ID is public; pinning it means only the key can ever be missing.
       BLOGGER_BLOG_ID: ${{ vars.BLOGGER_BLOG_ID || '5791125760760064372' }}
