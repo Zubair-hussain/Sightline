@@ -14,7 +14,7 @@ const en = {
   'cat.seo': 'SEO', 'cat.hreflang': 'Hreflang', 'cat.links': 'Links', 'cat.website': 'Website health',
   'cat.performance': 'Performance', 'cat.cloudflare': 'Cloudflare & DNS', 'cat.mobile': 'iPhone & iPad', 'cat.memory': 'Memory leaks',
   'run.title': 'Auditing', 'run.cancel': 'Cancel',
-  'report.overall': 'Overall score', 'report.exportPdf': 'Export PDF', 'report.exportHtml': 'HTML', 'report.exportJson': 'JSON',
+  'report.overall': 'Overall score', 'report.exportPdf': 'Export PDF', 'report.exportHtml': 'HTML', 'report.exportJson': 'JSON', 'report.sitemap': 'Download sitemap.xml',
   'report.newAudit': 'New audit', 'report.passed': 'passed', 'report.warnings': 'warnings', 'report.failed': 'failed',
   'report.categories': 'At a glance', 'report.duration': 'Completed in',
   'filter.all': 'All', 'filter.issues': 'Issues', 'filter.passed': 'Passed',
