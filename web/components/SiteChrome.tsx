@@ -28,7 +28,7 @@ export function SiteHeader({ base = '/' }: { base?: '' | '/' }) {
       items: [
         { label: 'Ranking Intelligence', href: '/tools/ranking-intelligence', icon: 'ai', badge: 'Beta' },
         { label: 'Search Lab', href: '/tools/search-lab', icon: 'tests', badge: 'Soon' },
-        { label: 'Sitemap generator', href: '/app', icon: 'features', badge: 'New' },
+        { label: 'Sitemap generator', href: '/tools/sitemap-generator', icon: 'features', badge: 'Free' },
       ],
     },
     {
