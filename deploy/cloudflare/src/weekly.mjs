@@ -20,7 +20,7 @@ export async function weeklyProxy(request, env) {
   if (!methods.includes(request.method)) return reply({ error: 'Method not allowed' }, 405, { allow: methods.join(', ') });
   if (!env.WEEKLY_ORIGIN || !env.WEEKLY_ORIGIN_SECRET) return reply({ error: 'Weekly reports are not set up yet.' }, 503);
 
-  const target = new URL(url.pathname + url.search, env.WEEKLY_ORIGIN);
+  const origins = String(env.WEEKLY_ORIGIN).split(',').map((o) => o.trim()).filter(Boolean);
   const headers = new Headers();
   const type = request.headers.get('content-type');
   if (type) headers.set('content-type', type);
@@ -32,17 +32,22 @@ export async function weeklyProxy(request, env) {
     body = await request.text();
     if (body.length > 4000) return reply({ error: 'Request too large' }, 413);
   }
-  try {
-    // Redirects (confirm sends the visitor back to the site) must reach the browser untouched.
-    const upstream = await fetch(target, { method: request.method, headers, body, redirect: 'manual' });
-    const out = new Headers();
-    for (const name of ['content-type', 'location', 'retry-after']) {
-      const value = upstream.headers.get(name);
-      if (value) out.set(name, value);
-    }
-    out.set('cache-control', 'no-store');
-    return new Response(upstream.body, { status: upstream.status, headers: out });
-  } catch {
-    return reply({ error: 'Weekly reports are unavailable right now. Please try again later.' }, 502);
+  // Spread sign-ups across the weekly backends: start at a random one and move to the next when one is
+  // down or overloaded (network error, 502, 503, 504). A sign-up is safe to repeat, the backend upserts.
+  const start = Math.floor(Math.random() * origins.length);
+  for (let i = 0; i < origins.length; i++) {
+    const origin = origins[(start + i) % origins.length];
+    try {
+      const upstream = await fetch(new URL(url.pathname + url.search, origin), { method: request.method, headers, body, redirect: 'manual' });
+      if ([502, 503, 504].includes(upstream.status) && i < origins.length - 1) { await upstream.body?.cancel(); continue; }
+      const out = new Headers();
+      for (const name of ['content-type', 'location', 'retry-after']) {
+        const value = upstream.headers.get(name);
+        if (value) out.set(name, value);
+      }
+      out.set('cache-control', 'no-store');
+      return new Response(upstream.body, { status: upstream.status, headers: out });
+    } catch { /* try the next backend */ }
   }
+  return reply({ error: 'Weekly reports are unavailable right now. Please try again later.' }, 502);
 }
