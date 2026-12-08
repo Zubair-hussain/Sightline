@@ -1,6 +1,6 @@
 const API_METHODS = new Map([
   ['/api/config', 'GET'], ['/api/audit', 'POST'],
-  ['/api/report-html', 'POST'], ['/api/testcases', 'POST'],
+  ['/api/report-html', 'POST'], ['/api/testcases', 'POST'], ['/api/sitemap', 'POST'],
   // Ranking Intelligence: owner routes check their own bearer token on the replica.
   ['/api/intelligence/status', 'GET'], ['/api/intelligence/psi', 'POST'],
   ['/api/intelligence/bing', 'POST'], ['/api/intelligence/indexnow', 'POST'],
@@ -152,14 +152,14 @@ export class AuditRouter {
     if (request.headers.has('content-encoding')) return json({ error: 'Encoded request bodies are not supported' }, 415);
     let body;
     if (request.method === 'POST') {
-      try { body = await boundedBody(request, path === '/api/audit' ? 10_000 : intel ? 100_000 : 4_000_000); }
+      try { body = await boundedBody(request, path === '/api/audit' || path === '/api/sitemap' ? 10_000 : intel ? 100_000 : 4_000_000); }
       catch { return json({ error: 'Request too large' }, 413); }
     }
     await this.probe();
     if (!this.choose(new Set())) return json({ error: 'All audit servers are busy or unavailable. Please retry shortly.' }, 503, { 'retry-after': '10' });
     const ip = request.headers.get('cf-connecting-ip') || 'unknown';
     // Intelligence POSTs spend third-party API quota, so they share the hourly bucket.
-    if ((path === '/api/audit' || (intel && request.method === 'POST')) && !(await this.allow(ip))) {
+    if ((path === '/api/audit' || path === '/api/sitemap' || (intel && request.method === 'POST')) && !(await this.allow(ip))) {
       return json({ error: `Rate limit: ${this.rate} audits per hour.` }, 429, { 'retry-after': String(Math.ceil(3600 / this.rate)) });
     }
 
