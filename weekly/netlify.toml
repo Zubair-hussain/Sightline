@@ -1,0 +1,14 @@
+# Weekly report backend. Create a SEPARATE Netlify site for it and set its Base directory to "weekly".
+# Never put keys in this file: set them in the site's environment variables (see README.md).
+[build]
+  base = "weekly"
+  command = "npm ci && npm run typecheck"
+  publish = "public"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = []
