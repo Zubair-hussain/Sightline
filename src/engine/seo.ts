@@ -14,7 +14,7 @@ export interface SeoData {
   pagesCrawled: number;
 }
 
-export function auditSeo(page: Page, site: SiteInfo): SL.Category<SeoData> {
+export function auditSeo(page: Page, site: SiteInfo, extraChecks: SL.Check[] = []): SL.Category<SeoData> {
   const { $, finalUrl, headers } = page;
   const checks: SL.Check[] = [];
 
@@ -100,7 +100,7 @@ export function auditSeo(page: Page, site: SiteInfo): SL.Category<SeoData> {
   checks.push(...contentQualityChecks($, finalUrl));
 
   // Social previews (Open Graph and Twitter / X cards)
-  checks.push(...socialChecks($, finalUrl));
+  checks.push(...socialChecks($, finalUrl), ...extraChecks);
 
   // Structured data
   const types: string[] = [];
