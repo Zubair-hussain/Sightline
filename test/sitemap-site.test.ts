@@ -50,10 +50,17 @@ test('setup steps and the prompt are specific to the platform and the findings',
   const platform = { id: 'nextjs', name: 'Next.js', kind: 'framework' as const, evidence: ['loads /_next/static/ files'] };
   const setup = setupFor(platform, 'https://hello.com');
   assert.match(setup.code!.text, /MetadataRoute\.Sitemap/);
-  assert.match(setup.code!.text, /https:\/\/hello\.com\//);
+  assert.ok(setup.code!.text.includes("url: 'https://hello.com/'"));
   const prompt = buildPrompt('https://hello.com', platform, [{ id: 'robots', status: 'warn', text: 'robots.txt has no Sitemap line.' }], 12, setup);
   assert.match(prompt, /Next\.js/);
   assert.match(prompt, /12 indexable pages/);
   assert.match(prompt, /robots\.txt has no Sitemap line/);
   assert.equal(setupFor({ id: 'unknown', name: 'x', kind: 'unknown', evidence: [] }, 'https://hello.com').title, 'Any site');
+});
+
+test('platform hosts are matched exactly, not by substring', () => {
+  assert.equal(detectPlatform(sig('<script src="https://cdn.shopify.com/a.js"></script>')).id, 'shopify');
+  assert.equal(detectPlatform(sig('<script src="https://assets.cdn.shopify.com/a.js"></script>')).id, 'shopify');
+  assert.notEqual(detectPlatform(sig('<script src="https://cdn.shopify.com.evil.example/a.js"></script>')).id, 'shopify');
+  assert.notEqual(detectPlatform(sig('<script src="https://notcdn.shopify.com/a.js"></script>')).id, 'shopify');
 });
