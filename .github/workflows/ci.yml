@@ -118,3 +118,20 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/api/config)" = 401
           curl -fsS localhost:3000/healthz | grep -q sightline-api
           curl -s -X POST localhost:3000/api/audit -H 'content-type: application/json' -H 'x-sightline-origin-key: ci-test-key' -d '{"url":"http://127.0.0.1"}' | grep -q Blocked
+
+  weekly:
+    name: Weekly backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: weekly
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: weekly/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
