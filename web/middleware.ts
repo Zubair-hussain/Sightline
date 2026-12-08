@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-const apiPaths = new Set(['/api/audit', '/api/config', '/api/report-html', '/api/testcases']);
+const apiPaths = new Set(['/api/audit', '/api/config', '/api/report-html', '/api/testcases', '/api/sitemap']);
 
 /** API replicas expose no frontend and accept API calls only from our edge router. */
 export function middleware(request: NextRequest) {
