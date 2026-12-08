@@ -37,7 +37,7 @@ export default function WeeklyReport() {
             <div className="prose wk-notes">
               <h2>What happens next</h2>
               <ol>
-                <li>You confirm your address from a link we email you.</li>
+                <li>You sign up here with your name, email and site.</li>
                 <li>Within a week the first report arrives, then one more each week.</li>
                 <li>Every email has an unsubscribe link. One click and it stops.</li>
               </ol>
