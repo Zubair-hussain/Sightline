@@ -166,3 +166,24 @@ html, body { overflow-x: clip; }
 @keyframes tm-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .tm-nav { margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .tm-card, .tm-card.from-right, .tm-card.from-left { transition: none; animation: none; } .tm-bar { animation: none; transform: none; } }
+
+/* SEO glossary */
+.gl-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
+.gl-jump a { padding: 8px 16px; border-radius: 980px; border: 1px solid var(--hairline); background: #fff; font-size: 14px; color: var(--ink); text-decoration: none; transition: box-shadow .2s, transform .2s; }
+.gl-jump a:hover { box-shadow: 0 4px 16px rgba(0,0,0,.1); transform: translateY(-1px); }
+.gl-group { font-size: 34px; letter-spacing: -.5px; margin: 0 0 8px; }
+.gl-intro { max-width: 680px; color: var(--ink-80); font-size: 18px; line-height: 1.55; margin: 0 0 32px; }
+.gl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+.gl-card { background: #fff; border: 1px solid var(--hairline); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 90px; transition: box-shadow .2s, transform .2s; }
+.gl-card:hover { box-shadow: 0 10px 32px rgba(0,0,0,.09); transform: translateY(-2px); }
+.gl-card:target { outline: 2px solid var(--primary); }
+.gl-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.gl-n { font-size: 13px; color: var(--ink-48); font-variant-numeric: tabular-nums; }
+.gl-card h3 { margin: 0; font-size: 22px; letter-spacing: -.3px; }
+.gl-meaning { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink); }
+.gl-note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-80); border-top: 1px solid var(--hairline); padding-top: 10px; margin-top: auto; }
+.gl-pill { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 980px; background: #e8f5ec; color: #1f7a3a; white-space: nowrap; }
+.gl-pill.conditional { background: #fff3df; color: #9a5b00; }
+.gl-pill.defensive-only { background: #fde9e7; color: #b3261e; }
+.gl-pill.not-applicable { background: #efeff2; color: #6e6e73; }
+@media (prefers-reduced-motion: reduce) { .gl-card, .gl-jump a { transition: none; } .gl-card:hover, .gl-jump a:hover { transform: none; } }
