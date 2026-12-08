@@ -4,8 +4,8 @@ import { GUIDES, guidePath } from '@/lib/guides';
 import { SITE_URL } from '@/lib/content';
 
 export const metadata: Metadata = {
-  title: 'Guides: search ranking, test cases and image SEO',
-  description: 'In-depth Sightline guides on how search ranking works, how to write test cases in JSON with release and regression splits, and an image SEO checklist with C2PA and SynthID.',
+  title: 'Guides: sitemap.xml, Open Graph, search ranking, test cases and image SEO',
+  description: 'In-depth Sightline guides: how to create a sitemap.xml, Open Graph tags for link previews, how search ranking works, test cases in JSON and an image SEO checklist with C2PA and SynthID.',
   alternates: { canonical: '/guides' },
   openGraph: { type: 'website', url: '/guides', title: 'Sightline Guides', images: ['/assets/og.png'] },
 };
@@ -28,7 +28,7 @@ export default function GuidesIndex() {
         <section className="tile tile-parchment blog-hero">
           <div className="inner narrow">
             <p className="eyebrow">Sightline Guides</p>
-            <h1 className="display-lg">How search, testing and images work.</h1>
+            <h1 className="display-lg">How search, sharing and testing work.</h1>
             <p className="lead">Plain-language guides to the ideas behind a site that ranks.</p>
           </div>
         </section>
