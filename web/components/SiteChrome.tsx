@@ -8,7 +8,8 @@ export function SiteHeader({ base = '/' }: { base?: '' | '/' }) {
       title: 'MENU',
       items: [
         { label: 'Features', href: `${base}#features`, icon: 'features' },
-        { label: 'How to use', href: `${base}#ways`, icon: 'how' },
+        { label: 'How it works', href: `${base}#how`, icon: 'how' },
+        { label: 'Free tools', href: `${base}#tools`, icon: 'features' },
         { label: 'AI apps', href: `${base}#ai`, icon: 'ai' },
         { label: 'Download', href: `${base}#download`, icon: 'download', badge: 'Free' },
         { label: 'Test cases', href: `${base}#testcases`, icon: 'tests' },
