@@ -8,6 +8,7 @@ import { Testimonials } from '@/components/Testimonials';
 import { FEATURES, FAQ, MCP_TOOLS } from '@/lib/content';
 import { GUIDES, guidePath } from '@/lib/guides';
 import { SITE_URL } from '@/lib/content';
+import { Glyph, FEATURE_ICON, ReportPreview, StepArt } from '@/components/Visuals';
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
@@ -27,6 +28,39 @@ const videoJsonLd = {
   inLanguage: 'en',
 };
 
+const STEPS: { n: 1 | 2 | 3; title: string; text: string }[] = [
+  { n: 1, title: 'Type your address', text: 'Any public website. No sign-up, no card, nothing to install for the web audits.' },
+  { n: 2, title: 'Get your scores', text: 'SEO, links, security, speed and Cloudflare in about 30 seconds, each scored out of 100.' },
+  { n: 3, title: 'Fix what matters', text: 'Every problem says why it matters and how to fix it, ordered so the biggest wins come first.' },
+];
+
+const TOOLS = [
+  { href: '/tools/sitemap-generator', icon: 'sitemap', badge: 'Free', title: 'Sitemap generator', text: 'Enter a domain, get its URL map, a ready sitemap.xml and setup steps for WordPress, Shopify, Next.js and more.' },
+  { href: '/tools/search-lab', icon: 'eye', badge: 'Beta', title: 'Impression check', text: 'See how a search engine might rank your pages and how many impressions and clicks each one would get.' },
+  { href: '/tools/ranking-intelligence', icon: 'chart', badge: 'Beta', title: 'Ranking Intelligence', text: 'Real numbers from Google Search Console, PageSpeed and Bing, side by side with the audit.' },
+  { href: '/weekly-report', icon: 'mail', badge: 'Free', title: 'Weekly report', text: 'Your score, what changed and the top three fixes, in your inbox every week.' },
+];
+
+const STATS: [string, string][] = [['10', 'audits in one report'], ['30 s', 'for a web audit'], ['3', 'desktop platforms'], ['0', 'sign-ups needed']];
+
+const howToJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to audit a website with Sightline',
+  totalTime: 'PT1M',
+  step: STEPS.map((s) => ({ '@type': 'HowToStep', position: s.n, name: s.title, text: s.text, url: `${SITE_URL}/#how` })),
+};
+
+function SectionHead({ eyebrow, title, lead }: { eyebrow?: string; title: string; lead?: string }) {
+  return (
+    <header className="sec-head">
+      {eyebrow && <p className="sec-eyebrow">{eyebrow}</p>}
+      <h2 className="display-lg">{title}</h2>
+      {lead && <p className="sec-lead">{lead}</p>}
+    </header>
+  );
+}
+
 export default function Home() {
   return (
     <>
@@ -35,77 +69,132 @@ export default function Home() {
       <div className="sub-nav">
         <div className="title">Sightline</div>
         <div className="links">
+          <a href="#how">How it works</a>
           <a href="#features">10 audits</a>
-          <a href="#download">Windows · Mac · Linux</a>
+          <a href="#tools">Free tools</a>
+          <a href="#download">Download</a>
         </div>
         <a className="btn btn-primary btn-small" href="/app">Audit a website</a>
       </div>
 
-      <main>
-        <section className="tile tile-parchment hero">
-          <div className="inner">
-            <p className="eyebrow">Sightline</p>
-            <h1 className="hero-display">Every detail. Audited.</h1>
-            <p className="lead">SEO, Lighthouse-style scores, broken links, security, speed, Cloudflare, iPhone and memory leaks — checked in one place, explained in plain language.</p>
-            <HeroForm />
-            <figure className="shot">
-              <video controls muted loop autoPlay playsInline preload="metadata" poster="/assets/how-to-audit-poster.jpg" width={1280} height={720} aria-label="How to audit a website with Sightline on the web, Windows and Mac">
-                <source src="/assets/how-to-audit.mp4" type="video/mp4" />
-                <a href="/assets/how-to-audit.mp4">Watch the how-to-audit video</a>
-              </video>
-              <figcaption className="caption muted">47 seconds: audit on the web, on Windows (.exe) and on a Mac (.dmg).</figcaption>
-            </figure>
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }} />
+      <main className="home">
+        <section className="home-hero">
+          <div className="hh-inner">
+            <div className="hh-copy">
+              <p className="hh-kicker"><span>Free</span> Open-source website audit</p>
+              <h1 className="hero-display">Every detail.<br />Audited.</h1>
+              <p className="hh-lead">SEO, broken links, security, speed, Cloudflare, iPhone and memory leaks, checked in one place and explained in plain language.</p>
+              <HeroForm />
+              <ul className="hh-trust">
+                <li><Glyph name="shield" size={16} /> Reports are not stored</li>
+                <li><Glyph name="monitor" size={16} /> Windows, Mac, Linux</li>
+                <li><Glyph name="code" size={16} /> MIT licensed</li>
+              </ul>
+            </div>
+            <div className="hh-visual"><ReportPreview /></div>
           </div>
+        </section>
+
+        <section className="stats" aria-label="Sightline in numbers">
+          <ul>{STATS.map(([n, l]) => <li key={l}><strong>{n}</strong><span>{l}</span></li>)}</ul>
+        </section>
+
+        <section className="tile tile-light" id="how">
+          <div className="inner">
+            <SectionHead eyebrow="How it works" title="Three steps. About a minute." lead="You do not need to know SEO. Sightline tells you what is wrong and what to do about it." />
+            <ol className="how-grid">
+              {STEPS.map((s) => (
+                <li className="how-card" key={s.n}>
+                  <div className="how-art"><StepArt step={s.n} /></div>
+                  <span className="how-num">{s.n}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="sec-cta"><a className="btn btn-primary" href="/app">Start your free audit</a></p>
+          </div>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }} />
         </section>
 
         <section className="tile tile-dark on-dark" id="features">
           <div className="inner">
-            <h2 className="display-lg">Ten audits. One report.</h2>
-            <p className="lead muted">Every finding says what is wrong, why it matters and how to fix it.</p>
-            <div className="grid site-features">
+            <SectionHead eyebrow="What it checks" title="Ten audits. One report." lead="Every finding says what is wrong, why it matters and how to fix it." />
+            <div className="feat-grid">
               {FEATURES.map((f) => (
-                <div className="feature-card" key={f.name}>
-                  <h3 className="name">{f.name} {f.app && <span className="badge">App</span>}</h3>
-                  <p className="desc">{f.desc}</p>
-                </div>
+                <article className="feat-card" key={f.name}>
+                  <span className="feat-icon"><Glyph name={FEATURE_ICON[f.name] ?? 'spark'} /></span>
+                  <h3>{f.name} {f.app && <span className="badge">App</span>}</h3>
+                  <p>{f.desc}</p>
+                </article>
               ))}
             </div>
-            <p className="caption muted" style={{ marginTop: 32 }}>Audits marked <span className="badge">App</span> need a real browser engine, so they run in the free desktop app.</p>
+            <p className="feat-note">Audits marked <span className="badge">App</span> open your page in a real browser engine, so they run in the free desktop app.</p>
+          </div>
+        </section>
+
+        <section className="tile tile-parchment" id="tools">
+          <div className="inner">
+            <SectionHead eyebrow="Free tools" title="More than an audit." lead="Small tools for the jobs that come after the report." />
+            <div className="tool-grid">
+              {TOOLS.map((t) => (
+                <a className="tool-card" href={t.href} key={t.href}>
+                  <span className="tool-icon"><Glyph name={t.icon} size={26} /></span>
+                  <span className="tool-badge">{t.badge}</span>
+                  <h3>{t.title}</h3>
+                  <p>{t.text}</p>
+                  <span className="tool-go">Open <span aria-hidden="true">→</span></span>
+                </a>
+              ))}
+            </div>
           </div>
         </section>
 
         <section className="tile tile-light" id="ways">
           <div className="inner">
-            <h2 className="display-lg">Use it your way.</h2>
-            <p className="lead">No code needed. Developers get a CLI and AI integration too.</p>
-            <div className="grid cols-3 ways">
-              <div className="card">
-                <p className="eyebrow">Desktop app</p>
-                <h3 className="tagline">All 10 audits</h3>
-                <p className="caption">Including Lighthouse-style scores, code coverage, iPhone & iPad and memory leaks. Unlimited audits, branded PDF reports, launch-day test plans, 14 languages.</p>
-                <a className="btn btn-primary btn-small" href="#download">Download</a>
+            <SectionHead eyebrow="Use it your way" title="Browser, desktop or AI." lead="No code needed. Developers get a command line and AI integration too." />
+            <div className="way-grid">
+              <div className="way-card">
+                <span className="feat-icon"><Glyph name="globe" /></span>
+                <p className="way-kind">In your browser</p>
+                <h3>Nothing to install</h3>
+                <p>SEO, hreflang, links, website health and Cloudflare. Export PDF, HTML, JSON and the test plan.</p>
+                <a className="btn btn-primary btn-small" href="/app">Open the web app</a>
               </div>
-              <div className="card">
-                <p className="eyebrow">In your browser</p>
-                <h3 className="tagline">Nothing to install</h3>
-                <p className="caption">SEO, hreflang, links, website health and Cloudflare. Export PDF, HTML, JSON and the test plan.</p>
-                <a className="btn btn-secondary btn-small" href="/app">Open web app</a>
+              <div className="way-card featured">
+                <span className="feat-icon"><Glyph name="monitor" /></span>
+                <p className="way-kind">Desktop app</p>
+                <h3>All 10 audits</h3>
+                <p>Adds Lighthouse-style scores, code coverage, iPhone and iPad, and memory leaks. Unlimited audits, branded PDF reports, 14 languages.</p>
+                <a className="btn btn-primary btn-small" href="#download">Download free</a>
               </div>
-              <div className="card">
-                <p className="eyebrow">AI apps & developers</p>
-                <h3 className="tagline">MCP & command line</h3>
-                <p className="caption">Ask Cursor or VS Code to “audit my site”, or run audits in CI with a pass/fail score.</p>
-                <a className="btn btn-secondary btn-small" href="#ai">Set up</a>
+              <div className="way-card">
+                <span className="feat-icon"><Glyph name="terminal" /></span>
+                <p className="way-kind">AI apps and developers</p>
+                <h3>MCP and command line</h3>
+                <p>Ask Cursor, Claude or VS Code to audit your site, or fail a CI build when the score drops.</p>
+                <a className="btn btn-secondary btn-small" href="#ai">Set it up</a>
               </div>
             </div>
           </div>
         </section>
 
+        <section className="tile tile-dark on-dark" id="watch">
+          <div className="inner">
+            <SectionHead eyebrow="Watch" title="See it in 47 seconds." lead="An audit on the web, on Windows and on a Mac." />
+            <figure className="watch">
+              <video controls muted loop playsInline preload="metadata" poster="/assets/how-to-audit-poster.jpg" width={1280} height={720} aria-label="How to audit a website with Sightline on the web, Windows and Mac">
+                <source src="/assets/how-to-audit.mp4" type="video/mp4" />
+                <a href="/assets/how-to-audit.mp4">Watch the how-to-audit video</a>
+              </video>
+            </figure>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }} />
+          </div>
+        </section>
+
         <section className="tile tile-parchment" id="ai">
           <div className="inner narrow">
-            <h2 className="display-lg">Connect your AI apps.</h2>
-            <p className="lead">Sightline speaks MCP (Model Context Protocol), so AI assistants can audit websites for you.</p>
+            <SectionHead eyebrow="AI apps" title="Connect your AI apps." lead="Sightline speaks MCP (Model Context Protocol), so AI assistants can audit websites for you." />
             <ol className="steps">
               <li><strong>Install the desktop app</strong> and open <em>Settings → Connect AI apps</em>.</li>
               <li><strong>Copy the snippet</strong> for your AI app: Cursor (<em>Settings → MCP</em>) or Claude Desktop use the first one, VS Code (<em>.vscode/mcp.json</em>) uses the second.</li>
@@ -118,8 +207,7 @@ export default function Home() {
 
         <section className="tile tile-light" id="testcases">
           <div className="inner">
-            <h2 className="display-lg">Test cases for launch day.</h2>
-            <p className="lead">Every audit becomes a test plan: an id, a priority from P0 to P2, steps and an expected result. Export it as CSV, Markdown or a Playwright file, or fail a CI build when the score drops.</p>
+            <SectionHead eyebrow="Launch day" title="Test cases for launch day." lead="Every audit becomes a test plan: an id, a priority from P0 to P2, steps and an expected result. Export it as CSV, Markdown or a Playwright file, or fail a CI build when the score drops." />
             <p><a className="btn btn-primary btn-small" href="/guides/test-case-format">How to write test cases</a></p>
             <div className="grid cols-3 ways">
               {GUIDES.map((g) => (
@@ -136,24 +224,21 @@ export default function Home() {
 
         <section className="tile tile-parchment" id="community">
           <div className="inner">
-            <p className="eyebrow">Community scenarios</p>
-            <h2 className="display-lg">What people ask before they audit</h2>
-            <p className="lead">Invented examples of the questions and doubts we hear about SEO audits. They are illustrations, not customer reviews.</p>
+            <SectionHead eyebrow="Community scenarios" title="What people ask before they audit" lead="Invented examples of the questions and doubts we hear about SEO audits. They are illustrations, not customer reviews." />
             <Testimonials />
           </div>
         </section>
 
         <section className="tile tile-dark on-dark" id="download">
           <div className="inner">
-            <h2 className="display-lg">Download Sightline.</h2>
-            <p className="lead muted">Free and open source for Windows, macOS and Linux.</p>
+            <SectionHead eyebrow="Download" title="Download Sightline." lead="Free and open source for Windows, macOS and Linux." />
             <Downloads termsVersion={`${readTerms().version}+${readPrivacy().version}`} />
           </div>
         </section>
 
         <section className="tile tile-light" id="faq">
           <div className="inner narrow faq">
-            <h2 className="display-lg">Questions.</h2>
+            <SectionHead eyebrow="FAQ" title="Questions." />
             {FAQ.map((f) => (
               <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>
             ))}
