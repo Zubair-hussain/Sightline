@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
+import { PageHero } from '@/components/PageHero';
 import { blogConfigured, formatDate, getPosts, postPath } from '@/lib/blogger';
 import { SITE_URL } from '@/lib/content';
 
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: 'Blog',
+  title: 'SEO and website performance blog',
   description: 'Guides and news from Sightline: SEO, website performance, accessibility, broken links and launch-day checklists, explained in plain language.',
   alternates: { canonical: '/blogs' },
   openGraph: { type: 'website', url: '/blogs', title: 'Sightline Blog', images: ['/assets/og.png'] },
@@ -22,14 +23,8 @@ export default async function BlogIndex() {
     <>
       <SiteHeader />
       <main>
-        <section className="tile tile-parchment blog-hero">
-          <div className="inner narrow">
-            <p className="eyebrow">Sightline Blog</p>
-            <h1 className="display-lg">Every detail, explained.</h1>
-            <p className="lead">Guides on SEO, speed, accessibility and launching websites that work.</p>
-          </div>
-        </section>
-        <section className="tile tile-light">
+        <PageHero icon="pen" eyebrow="Blog" title="Every detail, explained." lead="Notes on SEO, speed, accessibility and launching websites that work." crumbs={[{ label: 'Blog', href: '/blogs' }]} />
+        <section className="tile tile-light page-body">
           <div className="inner blog-list">
             {posts.length === 0 ? (
               <p className="lead muted blog-empty">{blogConfigured() ? 'No posts yet. Check back soon.' : 'The blog is coming soon.'}</p>
