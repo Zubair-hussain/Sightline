@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/meta';
 import { notFound } from 'next/navigation';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
+import { PageHero } from '@/components/PageHero';
 import { GUIDES, getGuide, guidePath, type Block } from '@/lib/guides';
 import { SITE_URL } from '@/lib/content';
 
@@ -12,21 +14,24 @@ export function generateStaticParams(): Params[] {
   return GUIDES.map(({ slug }) => ({ slug }));
 }
 
+const GUIDE_META: Record<string, [string, string]> = {
+  'how-search-ranking-works': ['How search ranking works: BM25 and re-ranking · Sightline', 'How search engines pick and order results: BM25, re-ranking, and how NDCG, MRR and precision@k measure ranking quality.'],
+  'test-case-format': ['How to write test cases: a JSON format · Sightline', 'A practical JSON test case format: id, split, input, expected facts, forbidden patterns and blocker flags, plus edge cases every suite needs.'],
+  'image-seo': ['Image SEO checklist: alt text, C2PA, SynthID · Sightline', 'Image SEO in practice: alt text, file names, sizes, lazy loading, aspect ratios, C2PA Content Credentials and SynthID watermarks.'],
+  'sitemap-xml': ['How to create a sitemap.xml for a new site · Sightline', 'What a sitemap.xml does, its format and limits, how to build one for a new site, submit it to Google and Bing, and mistakes to avoid.'],
+  'open-graph-tags': ['Open Graph tags: fix shared link previews · Sightline', 'The Open Graph and Twitter card tags behind link previews on Facebook, LinkedIn, WhatsApp, Slack and X: sizes, limits, testing and fixes.'],
+};
+
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const guide = getGuide((await params).slug);
   if (!guide) return { title: 'Guide not found', robots: { index: false } };
   const path = guidePath(guide);
+  const [mt, md] = GUIDE_META[guide.slug] ?? [guide.title, guide.description];
+  const base = pageMeta({ title: mt, description: md, path, type: 'article' });
   return {
-    title: guide.title,
-    description: guide.description,
+    ...base,
     keywords: guide.keywords,
-    alternates: { canonical: path },
-    openGraph: {
-      type: 'article', url: path, title: guide.title, description: guide.description,
-      publishedTime: guide.published, modifiedTime: guide.updated, authors: ['Zubair Hussain'], tags: guide.keywords,
-      images: ['/assets/og.png'],
-    },
-    twitter: { card: 'summary_large_image', title: guide.title, description: guide.description, images: ['/assets/og.png'] },
+    openGraph: { ...base.openGraph, type: 'article', publishedTime: guide.published, modifiedTime: guide.updated, authors: ['Zubair Hussain'], tags: guide.keywords },
   };
 }
 
@@ -72,11 +77,9 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
     <>
       <SiteHeader />
       <main>
-        <article className="tile tile-light post">
-          <div className="inner narrow">
-            <nav className="post-back" aria-label="Breadcrumb"><a href="/guides">← All guides</a></nav>
-            <p className="post-meta">Updated <time dateTime={guide.updated}>{guide.updated}</time> · Zubair Hussain</p>
-            <h1 className="display-lg post-heading">{guide.title}</h1>
+        <PageHero icon="book" eyebrow="Guide" title={guide.title} meta={<>Updated <time dateTime={guide.updated}>{guide.updated}</time> · Zubair Hussain</>} crumbs={[{ label: 'Guides', href: '/guides' }, { label: guide.short, href: guidePath(guide) }]} schema={false} />
+        <article className="tile tile-parchment post page-body">
+          <div className="inner narrow content-card">
             <div className="prose">
               <p className="guide-intro">{guide.intro}</p>
               <nav className="guide-toc" aria-label="On this page">
