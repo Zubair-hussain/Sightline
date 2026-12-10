@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/meta';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
+import { PageHero } from '@/components/PageHero';
 import { Markdown } from '@/components/Markdown';
 import { readTerms } from '@/lib/terms';
 
 export const metadata: Metadata = {
-  title: 'Terms of use',
-  description: 'Terms of use for the Sightline desktop app (Windows, macOS, Linux), web app, CLI and MCP server: new software, what the app can access, no warranty and no liability for losses.',
-  alternates: { canonical: '/terms' },
+  ...pageMeta({ title: "Terms of use · Sightline", description: "Terms for the Sightline desktop app, web app, command line and MCP server: what the app can access, no warranty and no liability for any loss.", path: "/terms" }),
 };
 
 export default function TermsPage() {
@@ -15,11 +15,9 @@ export default function TermsPage() {
     <>
       <SiteHeader />
       <main>
-        <section className="tile tile-light legal-page">
-          <div className="inner narrow">
-            <p className="eyebrow">Sightline</p>
-            <h1 className="display-lg">Terms of use</h1>
-            <p className="caption muted">These terms also appear in the installers and when the desktop app first starts.</p>
+        <PageHero icon="doc" eyebrow="Legal" title="Terms of use" lead={<>These terms also appear in the installers and when the desktop app first starts.</>} crumbs={[{ label: 'Terms of use', href: '/terms' }]} />
+        <section className="tile tile-parchment legal-page page-body">
+          <div className="inner narrow content-card">
             <div className="prose">
               <Markdown source={markdown} skipTitle />
             </div>
