@@ -233,3 +233,12 @@ test('the sitemap tool is routed as a rate-limited POST', async () => {
   const get = await router.fetch(new Request('https://sightline.example/api/sitemap'));
   assert.equal(get.status, 405);
 });
+
+test('the Open Graph checker is routed as a rate-limited POST', async () => {
+  mock(() => Response.json({ ok: true }));
+  const router = create({ RATE_PER_HOUR: '1' });
+  const send = () => router.fetch(new Request('https://sightline.example/api/og', { method: 'POST', headers: { 'cf-connecting-ip': '203.0.113.51', 'content-type': 'application/json' }, body: '{"url":"hello.com"}' }));
+  assert.equal((await send()).status, 200);
+  assert.equal((await send()).status, 429);
+  assert.equal((await router.fetch(new Request('https://sightline.example/api/og'))).status, 405);
+});
