@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/meta';
 import { notFound } from 'next/navigation';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
+import { PageHero } from '@/components/PageHero';
 import { formatDate, getPost, getPosts, postPath } from '@/lib/blogger';
 import { SITE_URL } from '@/lib/content';
 
@@ -19,16 +21,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const post = await getPost(year, month, slug);
   if (!post) return { title: 'Post not found', robots: { index: false } };
   const path = postPath(post);
+  const base = pageMeta({ title: post.title, description: post.excerpt, path, type: 'article', image: post.image });
   return {
-    title: post.title,
-    description: post.excerpt,
-    alternates: { canonical: path },
-    openGraph: {
-      type: 'article', url: path, title: post.title, description: post.excerpt,
-      publishedTime: post.published, modifiedTime: post.updated, authors: [post.author], tags: post.labels,
-      images: [post.image || '/assets/og.png'],
-    },
-    twitter: { card: 'summary_large_image', title: post.title, description: post.excerpt, images: [post.image || '/assets/og.png'] },
+    ...base,
+    openGraph: { ...base.openGraph, type: 'article', publishedTime: post.published, modifiedTime: post.updated, authors: [post.author], tags: post.labels },
   };
 }
 
@@ -46,11 +42,9 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
     <>
       <SiteHeader />
       <main>
-        <article className="tile tile-light post">
-          <div className="inner narrow">
-            <p className="post-back"><a href="/blogs">← All posts</a></p>
-            <p className="post-meta"><time dateTime={post.published}>{formatDate(post.published)}</time> · {post.author}</p>
-            <h1 className="display-lg post-heading">{post.title}</h1>
+        <PageHero eyebrow="Blog" title={post.title} meta={<><time dateTime={post.published}>{formatDate(post.published)}</time> · {post.author}</>} crumbs={[{ label: 'Blog', href: '/blogs' }, { label: post.title, href: postPath(post) }]} />
+        <article className="tile tile-parchment post page-body">
+          <div className="inner narrow content-card">
             {post.labels.length > 0 && <p className="post-labels">{post.labels.map((l) => <span className="badge" key={l}>{l}</span>)}</p>}
             {/* Post HTML comes from the site owner's Blogger blog and is sanitised in lib/blogger.ts. */}
             <div className="prose" dangerouslySetInnerHTML={{ __html: post.html }} />
