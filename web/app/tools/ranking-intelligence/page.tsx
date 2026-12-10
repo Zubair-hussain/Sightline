@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/meta';
 import { integrationStatus } from '@engine/intelligence';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
+import { PageHero } from '@/components/PageHero';
 import { GscPanel } from '@/components/GscPanel';
 
 export const metadata: Metadata = {
-  title: 'Ranking Intelligence (beta)',
-  description: 'Connect Google PageSpeed, Bing Webmaster and IndexNow to Sightline and get a ranking-readiness estimate for your pages.',
-  alternates: { canonical: '/tools/ranking-intelligence' },
+  ...pageMeta({ title: "Ranking Intelligence: free ranking score · Sightline", description: "Connect Google Search Console, PageSpeed, Bing and IndexNow and get a free 0 to 100 ranking-readiness score for each page, with the top fixes.", path: "/tools/ranking-intelligence" }),
 };
 
 export const dynamic = 'force-static';
@@ -18,11 +18,9 @@ export default function RankingIntelligence() {
     <>
       <SiteHeader />
       <main>
-        <section className="tile tile-light legal-page">
-          <div className="inner narrow">
-            <p className="eyebrow">Sightline · Beta</p>
-            <h1 className="display-lg">Ranking Intelligence</h1>
-            <p className="lead">Audits tell you what is wrong. Ranking Intelligence adds search data and a ranking-readiness estimate, so you can see what to fix first.</p>
+        <PageHero icon="chart" eyebrow="Free tool · Beta" title="Ranking Intelligence" lead="Audits tell you what is wrong. Ranking Intelligence adds search data and a ranking-readiness estimate, so you can see what to fix first." crumbs={[{ label: 'Tools', href: '/#tools' }, { label: 'Ranking Intelligence', href: '/tools/ranking-intelligence' }]} />
+        <section className="tile tile-parchment legal-page page-body">
+          <div className="inner narrow content-card">
             <div className="prose">
               <h2>Ranking readiness</h2>
               <p>A 0 to 100 estimate of how well a page is set up to rank, from your audit: content signals, technical SEO, crawlability, speed, and structured data. These weights are Sightline&apos;s own. Nobody outside Google or Bing knows their real ranking systems, so this measures how ready the page is, not where it will rank. Backlinks and content originality cannot be measured from one audit and are left out.</p>
