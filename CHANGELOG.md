@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Unused code finder**: `sightline unused <folder>` finds code that is written but never used in TypeScript, JavaScript, Rust, Java and CSS, and writes a log with the file and line of every item. A name used even once anywhere is not reported. See docs/unused-code
+
+- **Free tools on sightaud.com**: Open Graph checker, sitemap generator, Impression check and Ranking Intelligence, now linked from the web app menu
+- **Package page**: install the command line and the MCP server for your AI editor from sightaud.com/package
+
 - **Open Graph and social preview checks**: text length, image address (absolute https), declared size against 1200x630, alt text, og:url against the canonical, duplicates, type, site name, locale and valid Twitter/X card types
 
 ## 1.1.1 — Linux .rpm and download fixes
