@@ -25,7 +25,7 @@ export function WeeklySignup() {
       if (!box.current || !window.turnstile || widget.current) return;
       widget.current = window.turnstile.render(box.current, {
         sitekey: SITE_KEY, theme: 'light',
-        callback: (t: string) => setToken(t), 'expired-callback': () => setToken(''), 'error-callback': () => setToken(''),
+        callback: (t: string) => setToken(t), 'expired-callback': () => setToken(''), 'error-callback': () => { setToken(''); setError('The security check could not load. Turn off any blocker for this page, reload, and try again.'); },
       });
     };
     if (window.turnstile) { mount(); return; }
