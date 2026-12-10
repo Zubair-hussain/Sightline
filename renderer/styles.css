@@ -490,3 +490,7 @@ dialog.consent::backdrop { background: rgba(0, 0, 0, 0.45); backdrop-filter: blu
 .btn-link { background: none; border: 0; color: var(--primary); cursor: pointer; font-size: 14px; padding: 8px 4px; margin-inline-end: auto; }
 .link-button { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; }
 dialog.update-dialog .consent-actions, dialog.terms-dialog .consent-actions { flex-wrap: wrap; }
+
+.global-nav nav .nav-tools { color: inherit; font: inherit; text-decoration: none; opacity: .85; }
+.global-nav nav .nav-tools:hover { opacity: 1; text-decoration: underline; }
+@media (max-width: 700px) { .global-nav nav .nav-tools { display: none; } }
