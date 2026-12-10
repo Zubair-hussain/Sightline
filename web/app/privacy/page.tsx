@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/meta';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
+import { PageHero } from '@/components/PageHero';
 import { Markdown } from '@/components/Markdown';
 import { readPrivacy } from '@/lib/privacy';
 
 export const metadata: Metadata = {
-  title: 'Privacy policy',
-  description: 'How Sightline handles data: the desktop app stores everything on your computer with no ads or analytics; the website uses Google Analytics, AdSense and a live chat, with consent where required.',
-  alternates: { canonical: '/privacy' },
+  ...pageMeta({ title: "Privacy policy · Sightline", description: "The desktop app keeps everything on your computer, with no ads or analytics. The website uses Google Analytics and ads only with your consent.", path: "/privacy" }),
 };
 
 export default function PrivacyPage() {
@@ -15,11 +15,9 @@ export default function PrivacyPage() {
     <>
       <SiteHeader />
       <main>
-        <section className="tile tile-light legal-page">
-          <div className="inner narrow">
-            <p className="eyebrow">Sightline</p>
-            <h1 className="display-lg">Privacy policy</h1>
-            <p className="caption muted">Also available as a <a className="text-link" href="/Sightline-Privacy-Policy.pdf">PDF</a>.</p>
+        <PageHero icon="lock" eyebrow="Legal" title="Privacy policy" lead={<>Also available as a <a className="text-link" href="/Sightline-Privacy-Policy.pdf">PDF</a>.</>} crumbs={[{ label: 'Privacy policy', href: '/privacy' }]} />
+        <section className="tile tile-parchment legal-page page-body">
+          <div className="inner narrow content-card">
             <div className="prose">
               <Markdown source={markdown} skipTitle />
             </div>
