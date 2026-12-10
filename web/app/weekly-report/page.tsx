@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/meta';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
+import { PageHero } from '@/components/PageHero';
 import { WeeklySignup } from '@/components/WeeklySignup';
 import { SITE_URL } from '@/lib/content';
 
 export const metadata: Metadata = {
-  title: 'Free weekly website audit report by email',
-  description: 'Get a Sightline audit of your website in your inbox every week: your score, what changed since last time and the three issues worth fixing first. Free, with one-click unsubscribe.',
+  ...pageMeta({ title: "Free weekly website audit by email · Sightline", description: "Get your website score, what changed and the three issues to fix first in your inbox every week. Free, with one-click unsubscribe.", path: "/weekly-report" }),
   keywords: ['weekly SEO report', 'website audit email', 'weekly website audit', 'SEO score tracking', 'free SEO report'],
-  alternates: { canonical: '/weekly-report' },
-  openGraph: { type: 'website', url: '/weekly-report', title: 'Free weekly website audit report by email', images: ['/assets/og.png'] },
 };
 export const dynamic = 'force-static';
 
@@ -24,15 +23,9 @@ export default function WeeklyReport() {
     <>
       <SiteHeader />
       <main>
-        <section className="tile tile-parchment blog-hero">
-          <div className="inner narrow">
-            <p className="eyebrow">Sightline · Free</p>
-            <h1 className="display-lg">Your audit, every week.</h1>
-            <p className="lead">Tell us your site. Each week Sightline audits it and emails you the score, what changed since last time and the three issues to fix first.</p>
-          </div>
-        </section>
-        <section className="tile tile-light">
-          <div className="inner narrow">
+        <PageHero icon="mail" eyebrow="Free" title="Your audit, every week." lead="Tell us your site. Each week Sightline audits it and emails you the score, what changed since last time and the three issues to fix first." crumbs={[{ label: 'Weekly report', href: '/weekly-report' }]} />
+        <section className="tile tile-parchment page-body">
+          <div className="inner narrow content-card">
             <WeeklySignup />
             <div className="prose wk-notes">
               <h2>What happens next</h2>
