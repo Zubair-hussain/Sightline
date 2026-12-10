@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/meta';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
+import { PageHero } from '@/components/PageHero';
 import { GUIDES, guidePath } from '@/lib/guides';
 import { SITE_URL } from '@/lib/content';
+import { Glyph } from '@/components/Visuals';
+
+const GUIDE_ICON: Record<string, string> = { 'how-search-ranking-works': 'chart', 'test-case-format': 'code', 'image-seo': 'eye', 'sitemap-xml': 'sitemap', 'open-graph-tags': 'share' };
 
 export const metadata: Metadata = {
-  title: 'Guides: sitemap.xml, Open Graph, search ranking, test cases and image SEO',
-  description: 'In-depth Sightline guides: how to create a sitemap.xml, Open Graph tags for link previews, how search ranking works, test cases in JSON and an image SEO checklist with C2PA and SynthID.',
-  alternates: { canonical: '/guides' },
-  openGraph: { type: 'website', url: '/guides', title: 'Sightline Guides', images: ['/assets/og.png'] },
+  ...pageMeta({ title: "SEO guides: sitemap, Open Graph, ranking · Sightline", description: "Guides to creating a sitemap.xml, Open Graph link previews, how search ranking works, test cases in JSON and an image SEO checklist.", path: "/guides" }),
 };
 
 export default function GuidesIndex() {
@@ -25,20 +27,15 @@ export default function GuidesIndex() {
     <>
       <SiteHeader />
       <main>
-        <section className="tile tile-parchment blog-hero">
-          <div className="inner narrow">
-            <p className="eyebrow">Sightline Guides</p>
-            <h1 className="display-lg">How search, sharing and testing work.</h1>
-            <p className="lead">Plain-language guides to the ideas behind a site that ranks.</p>
-          </div>
-        </section>
-        <section className="tile tile-light">
-          <div className="inner blog-list">
+        <PageHero icon="book" eyebrow="Guides" title="How search, sharing and testing work." lead="Plain-language guides to the ideas behind a site that ranks." crumbs={[{ label: 'Guides', href: '/guides' }]} />
+        <section className="tile tile-light page-body">
+          <div className="inner guide-grid">
             {GUIDES.map((g) => (
-              <article className="post-card" key={g.slug}>
+              <article className="post-card guide-card" key={g.slug}>
                 <a href={guidePath(g)} className="post-link">
+                  <span className="guide-art" aria-hidden="true"><Glyph name={GUIDE_ICON[g.slug] ?? 'book'} size={34} /><em>{g.short}</em></span>
                   <div className="post-body">
-                    <p className="post-meta">Updated <time dateTime={g.updated}>{g.updated}</time></p>
+                    <p className="post-meta">Guide · updated <time dateTime={g.updated}>{g.updated}</time></p>
                     <h2 className="post-title">{g.title}</h2>
                     <p className="post-excerpt">{g.description}</p>
                   </div>
