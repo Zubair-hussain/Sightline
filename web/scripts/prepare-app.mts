@@ -13,9 +13,13 @@ const out = path.join(here, '..', 'public', 'app');
 // Same default as lib/content.ts, so the /app page's canonical URL matches the rest of the site.
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://sightaud.com').replace(/\/$/, '');
 const appMeta = [
-  '<title>Free website audit online — Sightline</title>',
-  '<meta name="description" content="Run a free website audit in your browser: SEO, Lighthouse-style scores, broken links, hreflang, security headers and Cloudflare, each with a plain-language fix.">',
+  '<title>Free website audit online · Sightline</title>',
+  '<meta name="description" content="Run a free website audit in your browser: SEO, speed, broken links, security and Cloudflare, each with a plain-language fix.">',
+  '<meta property="og:title" content="Free website audit online · Sightline">',
+  '<meta property="og:description" content="Run a free website audit in your browser: SEO, speed, broken links, security and Cloudflare, each with a plain-language fix.">',
+  '<meta property="og:image" content="/assets/og.png">',
   `<link rel="canonical" href="${siteUrl}/app">`,
+  `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Sightline web app', url: `${siteUrl}/app`, applicationCategory: 'DeveloperApplication', operatingSystem: 'Any', browserRequirements: 'Requires a modern web browser', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: 'Run a free website audit in your browser: SEO, speed, broken links, security and Cloudflare, each with a plain-language fix.', isPartOf: { '@type': 'WebSite', name: 'Sightline', url: siteUrl } })}</script>`,
 ].join('\n  ');
 
 await fs.rm(out, { recursive: true, force: true });
@@ -41,6 +45,12 @@ const html = (await fs.readFile(path.join(renderer, 'index.html'), 'utf8'))
   .replace("script-src 'self'", `script-src 'self' https://www.googletagmanager.com`)
   .replace("connect-src 'none'", `connect-src 'self' ${GA_HOSTS}`)
   .replace("img-src 'self' data:", `img-src 'self' data: blob: ${GA_HOSTS}`)
+  .replace('<main id="view" tabindex="-1"></main>', '<main id="view" tabindex="-1"><noscript><h1>Free website audit</h1><p>Check SEO, speed, broken links, security and Cloudflare for any public website. Turn on JavaScript to run an audit, or <a href="/">read how Sightline works</a>.</p></noscript></main>')
+  .replace('</nav>', `  <a class="nav-tools" href="/tools/og-checker">Open Graph</a>
+      <a class="nav-tools" href="/tools/sitemap-generator">Sitemap</a>
+      <a class="nav-tools" href="/tools/search-lab">Impression check</a>
+      <a class="nav-tools" href="/package">Package</a>
+    </nav>`)
   .replace('<script type="module" src="dist/app.js"></script>',
     '<script type="module" src="dist/web-bridge.js"></script>\n  <script type="module" src="dist/app.js"></script>');
 if (!html.includes('web-bridge.js')) throw new Error('renderer/index.html changed: could not inject the web bridge');
