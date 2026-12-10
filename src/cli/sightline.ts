@@ -4,6 +4,7 @@ import { runAudit, VERSION, BROWSER_MODULES } from '../engine';
 import { renderHtmlReport, CATEGORY_NAMES } from '../engine/report-html';
 import { testCasesToCsv, testCasesToMarkdown, testCasesToPlaywright } from '../engine/testcases';
 import { formatSecretsText, isGitUrl, scanLocalTarget, type LocalScanResult } from '../engine/secrets/local';
+import { findUnusedCode, formatUnusedLog } from '../engine/unused-code';
 import { describeLocation, type SecretFinding } from '../engine/secrets/scan';
 
 const HELP = `
@@ -12,6 +13,7 @@ Sightline ${VERSION} — website audit from the command line
 Usage
   sightline <url> [options]
   sightline secrets <url | folder | repository | git-url> [secrets options]
+  sightline unused [folder] [--log <file>] [--json <file>] [--ignore <names>] [--skip-exported] [--fail-on-found]
 
 Options
   --modules <list>     Comma list: seo,hreflang,links,website,cloudflare,security  (default: all)
@@ -37,6 +39,8 @@ Environment
 
 Performance, Lighthouse, code coverage, iPhone/iPad and memory-leak audits need a browser
 engine and run in the desktop app (or via its MCP server).
+
+Website and free tools: https://sightaud.com
 `;
 
 const c = {
@@ -56,7 +60,7 @@ function parseArgs(argv: string[]) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') args.help = true;
-    else if (['--quiet', '--verify', '--i-own-this', '--fail-on-found', '--only-verified', '--no-history'].includes(a)) args[a.slice(2)] = true;
+    else if (['--quiet', '--skip-exported', '--verify', '--i-own-this', '--fail-on-found', '--only-verified', '--no-history'].includes(a)) args[a.slice(2)] = true;
     else if (a.startsWith('--')) args[a.slice(2)] = argv[++i] ?? '';
     else positional.push(a);
   }
@@ -67,6 +71,7 @@ async function main(): Promise<void> {
   const { args, positional } = parseArgs(process.argv.slice(2));
   if (args.help || !positional[0]) { console.log(HELP); process.exit(args.help ? 0 : 1); }
   if (positional[0] === 'secrets') return runSecrets(positional[1], args);
+  if (positional[0] === 'unused') return runUnused(positional[1] ?? '.', args);
   const quiet = Boolean(args.quiet);
   const modules = (typeof args.modules === 'string' ? args.modules.split(',') : ['seo', 'hreflang', 'links', 'website', 'cloudflare', 'security'])
     .map((m) => m.trim()).filter((m) => !BROWSER_MODULES.includes(m as SL.CategoryKey)) as SL.CategoryKey[];
@@ -111,6 +116,25 @@ async function main(): Promise<void> {
     await fs.writeFile(f, f.endsWith('.csv') ? testCasesToCsv(cases) : f.endsWith('.ts') ? testCasesToPlaywright(report) : testCasesToMarkdown(cases, report));
   }
   if (args['fail-under'] && (report.score ?? 0) < Number(args['fail-under'])) process.exit(1);
+}
+
+/** sightline unused [folder]: code that is written but never used (TypeScript, JavaScript, Rust, Java, CSS). */
+async function runUnused(folder: string, args: Record<string, string | boolean>): Promise<void> {
+  const report = await findUnusedCode(folder, {
+    ignore: typeof args.ignore === 'string' ? args.ignore.split(',').map((s) => s.trim()).filter(Boolean) : [],
+    skipExported: args['skip-exported'] === true,
+    onProgress: (s) => { if (process.stderr.isTTY) process.stderr.write(`\r\x1b[K  ${c.dim(s)}`.slice(0, (process.stderr.columns || 100) - 1)); },
+  });
+  if (process.stderr.isTTY) process.stderr.write('\r\x1b[K');
+  const logFile = typeof args.log === 'string' && args.log ? args.log : 'sightline-unused.log';
+  await fs.writeFile(logFile, formatUnusedLog(report));
+  if (typeof args.json === 'string' && args.json) await fs.writeFile(args.json, JSON.stringify(report, null, 2));
+  const n = report.findings.length;
+  console.log(`\n  ${c.bold('Unused code')}  ${n ? c.yellow(String(n)) : c.green('0')} found in ${report.scanned.files} files ${c.dim(`(${(report.durationMs / 1000).toFixed(1)} s)`)}`);
+  for (const f of report.findings.slice(0, 15)) console.log(`    ${c.dim(`${f.file}:${f.line}`)}  ${f.kind} ${f.name}${f.exported ? c.dim('  [exported]') : ''}`);
+  if (n > 15) console.log(c.dim(`    … and ${n - 15} more in the log`));
+  console.log(`\n  ${c.dim('Full log:')} ${logFile}\n`);
+  if (args['fail-on-found'] === true && n > 0) process.exit(1);
 }
 
 const SEV = { critical: c.red, high: c.red, medium: c.yellow, low: c.dim } as const;
