@@ -2,6 +2,9 @@ import { HeroForm } from '@/components/HeroForm';
 import { Downloads } from '@/components/Downloads';
 import { McpSnippet } from '@/components/McpSnippet';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
+import { FooterArt } from '@/components/Engraving';
+import { HeroRider } from '@/components/HeroRider';
+import { Reveal } from '@/components/Reveal';
 import { readTerms } from '@/lib/terms';
 import { readPrivacy } from '@/lib/privacy';
 import { Testimonials } from '@/components/Testimonials';
@@ -35,6 +38,7 @@ const STEPS: { n: 1 | 2 | 3; title: string; text: string }[] = [
 ];
 
 const TOOLS = [
+  { href: '/tools/og-checker', icon: 'share', badge: 'New', title: 'Open Graph checker', text: 'See how your link looks on Facebook, LinkedIn, X and WhatsApp, and get the tags that fix a missing image.' },
   { href: '/tools/sitemap-generator', icon: 'sitemap', badge: 'Free', title: 'Sitemap generator', text: 'Enter a domain, get its URL map, a ready sitemap.xml and setup steps for WordPress, Shopify, Next.js and more.' },
   { href: '/tools/search-lab', icon: 'eye', badge: 'Beta', title: 'Impression check', text: 'See how a search engine might rank your pages and how many impressions and clicks each one would get.' },
   { href: '/tools/ranking-intelligence', icon: 'chart', badge: 'Beta', title: 'Ranking Intelligence', text: 'Real numbers from Google Search Console, PageSpeed and Bing, side by side with the audit.' },
@@ -61,13 +65,25 @@ function SectionHead({ eyebrow, title, lead }: { eyebrow?: string; title: string
   );
 }
 
+/** Words people search for; published as structured data (keywords and about), not shown on the page. */
+const TERMS: [string, string][] = [
+  ['Website audit', '/app'], ['Free SEO checker', '/app'], ['Technical SEO audit', '/app'], ['Core Web Vitals', '/glossary'], ['Lighthouse score', '/app'],
+  ['Broken link checker', '/app'], ['Open Graph checker', '/tools/og-checker'], ['OG image test', '/tools/og-checker'], ['Twitter card validator', '/tools/og-checker'], ['Link preview', '/guides/open-graph-tags'],
+  ['sitemap.xml generator', '/tools/sitemap-generator'], ['robots.txt', '/glossary'], ['Hreflang checker', '/app'], ['Canonical tag', '/glossary'], ['Meta description', '/glossary'],
+  ['Schema markup', '/glossary'], ['Page speed test', '/app'], ['Mobile-friendly test', '/app'], ['Cloudflare audit', '/app'], ['Security headers', '/app'],
+  ['Exposed secrets scan', '/app'], ['Accessibility checker', '/app'], ['Memory leak detector', '/app'], ['Code coverage', '/app'], ['Image SEO', '/guides/image-seo'],
+  ['AI Overviews', '/blogs'], ['GEO and AEO', '/glossary'], ['llms.txt', '/llms.txt'], ['E-E-A-T', '/glossary'], ['Crawlability', '/glossary'],
+  ['Indexability', '/glossary'], ['Search ranking', '/guides/how-search-ranking-works'], ['Launch checklist', '/guides/test-case-format'], ['Weekly SEO report', '/weekly-report'], ['MCP server', '#ai'],
+  ['Free website grader', '/app'], ['Site health score', '/app'], ['SEO glossary', '/glossary'], ['Impression check', '/tools/search-lab'], ['Ranking readiness', '/tools/ranking-intelligence'],
+];
+
 export default function Home() {
   return (
     <>
       <SiteHeader base="" />
 
       <div className="sub-nav">
-        <div className="title">Sightline</div>
+        <a className="sn-brand" href="/"><img src="/assets/icon.svg" width={24} height={24} alt="" />Sightline</a>
         <div className="links">
           <a href="#how">How it works</a>
           <a href="#features">10 audits</a>
@@ -77,11 +93,11 @@ export default function Home() {
         <a className="btn btn-primary btn-small" href="/app">Audit a website</a>
       </div>
 
+      <Reveal />
       <main className="home">
         <section className="home-hero">
           <div className="hh-inner">
             <div className="hh-copy">
-              <p className="hh-kicker"><span>Free</span> Open-source website audit</p>
               <h1 className="hero-display">Every detail.<br />Audited.</h1>
               <p className="hh-lead">SEO, broken links, security, speed, Cloudflare, iPhone and memory leaks, checked in one place and explained in plain language.</p>
               <HeroForm />
@@ -93,6 +109,7 @@ export default function Home() {
             </div>
             <div className="hh-visual"><ReportPreview /></div>
           </div>
+          <div className="hh-engrave" aria-hidden="true"><FooterArt cream="#e4e7ec" id="hz" className="eng-horizon" rider={false} /><HeroRider /></div>
         </section>
 
         <section className="stats" aria-label="Sightline in numbers">
@@ -121,13 +138,33 @@ export default function Home() {
           <div className="inner">
             <SectionHead eyebrow="What it checks" title="Ten audits. One report." lead="Every finding says what is wrong, why it matters and how to fix it." />
             <div className="feat-grid">
-              {FEATURES.map((f) => (
-                <article className="feat-card" key={f.name}>
+              {FEATURES.map((f, i) => (
+                <article className="feat-card" key={f.name} tabIndex={0} data-reveal style={{ ['--i' as string]: i }}>
                   <span className="feat-icon"><Glyph name={FEATURE_ICON[f.name] ?? 'spark'} /></span>
                   <h3>{f.name} {f.app && <span className="badge">App</span>}</h3>
-                  <p>{f.desc}</p>
+                  <p className="feat-short">{f.desc.split(/(?<=[.!?])\s/)[0]}</p>
+                  <span className="feat-hint" aria-hidden="true">Hover to read more</span>
+                  <div className="feat-more" role="note">
+                    <strong>{f.name}</strong>
+                    <p>{f.desc}</p>
+                  </div>
                 </article>
               ))}
+            </div>
+            {/* Phones: the same audits as a slow, endless news ticker (the grid above stays in the page for readers and search engines). */}
+            <div className="feat-ticker" aria-hidden="true">
+              <div className="ft-track">
+                {[...FEATURES, ...FEATURES].map((f, i) => (
+                  <div className="ft-row" key={i}>
+                    <span className="feat-icon"><Glyph name={FEATURE_ICON[f.name] ?? 'spark'} /></span>
+                    <div>
+                      <strong>{f.name} {f.app && <span className="badge">App</span>}</strong>
+                      <p>{f.desc.split(/(?<=[.!?])\s/)[0]}</p>
+                    </div>
+                    <span className="ft-no">{String((i % FEATURES.length) + 1).padStart(2, '0')}</span>
+                  </div>
+                ))}
+              </div>
             </div>
             <p className="feat-note">Audits marked <span className="badge">App</span> open your page in a real browser engine, so they run in the free desktop app.</p>
           </div>
@@ -235,6 +272,9 @@ export default function Home() {
             <Downloads termsVersion={`${readTerms().version}+${readPrivacy().version}`} />
           </div>
         </section>
+
+        {/* Search terms for search engines: structured data only, nothing hidden on the page. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Sightline: free website audit', url: SITE_URL, keywords: TERMS.map(([t]) => t).join(', '), about: TERMS.map(([t]) => ({ '@type': 'Thing', name: t })) }) }} />
 
         <section className="tile tile-light" id="faq">
           <div className="inner narrow faq">
