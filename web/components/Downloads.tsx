@@ -8,6 +8,18 @@ const CARDS = [
   { os: 'linux', title: 'Linux', sub: 'Ubuntu, Debian, Fedora and most distributions', href: '/download/linux', cta: 'Download AppImage', note: null },
 ] as const;
 
+function OsIcon({ os }: { os: string }) {
+  return (
+    <span className="dl-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor">
+        {os === 'windows' && <path d="M3 5.5 10.5 4.4v7H3zM11.5 4.3 21 3v8.4h-9.5zM3 12.6h7.5v7L3 18.5zM11.5 12.6H21V21l-9.5-1.400z" />}
+        {os === 'mac' && <path d="M16.400 12.700c0-2.300 1.900-3.400 2-3.500-1.100-1.600-2.800-1.800-3.400-1.800-1.400-.1-2.800.9-3.500.9-.7 0-1.800-.8-3-.8-1.500 0-3 .9-3.800 2.300-1.600 2.800-.4 7 1.200 9.300.8 1.100 1.700 2.400 2.900 2.300 1.200 0 1.600-.7 3-.7s1.800.7 3 .7c1.200 0 2-1.100 2.800-2.200.9-1.300 1.200-2.500 1.200-2.600 0 0-2.400-.9-2.400-3.600zM14.200 5.800c.6-.8 1.100-1.800.9-2.800-.9 0-2 .6-2.600 1.400-.6.700-1.100 1.700-.9 2.700 1 .1 2-.5 2.600-1.300z" />}
+        {os === 'linux' && <path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm2.500 4.200-.9.900 2.900 2.900-2.900 2.900.9.900 3.800-3.800zM12 15v1.500h5.500V15z" />}
+      </svg>
+    </span>
+  );
+}
+
 const ACCEPTED_KEY = 'sl.termsAccepted';
 
 /**
@@ -52,6 +64,7 @@ export function Downloads({ termsVersion }: { termsVersion: string }) {
       <div className="grid cols-3 downloads">
         {CARDS.map((c) => (
           <div key={c.os} className={`card dl${c.os === os ? ' recommended' : ''}`}>
+            <OsIcon os={c.os} />
             <h3 className="tagline">{c.title}</h3>
             <p className="caption muted">{c.sub}</p>
             <a className="btn btn-primary" href={c.href} onClick={onDownload}>{c.cta}</a>
