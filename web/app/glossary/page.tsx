@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/meta';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
+import { PageHero } from '@/components/PageHero';
 import { SEO_TERMS, type SeoStatus, type SeoTerm } from '@/lib/seo-terms';
 import { SITE_URL } from '@/lib/content';
 
 export const metadata: Metadata = {
-  title: 'SEO glossary: 46 kinds of SEO explained',
-  description: 'Plain-English meanings of 46 kinds of SEO, from on-page, technical and local to AEO, GEO and LLM SEO, with the check Sightline runs for each and whether it applies to a normal website.',
+  ...pageMeta({ title: "SEO glossary: 46 kinds of SEO explained · Sightline", description: "Plain-English meanings of 46 kinds of SEO, from on-page and technical to AEO, GEO and LLM SEO, with the check Sightline runs for each.", path: "/glossary", type: 'article' }),
   keywords: ['SEO glossary', 'types of SEO', 'technical SEO', 'on-page SEO', 'local SEO', 'GEO', 'AEO', 'LLM SEO', 'programmatic SEO', 'what is SEO'],
-  alternates: { canonical: '/glossary' },
-  openGraph: { type: 'article', url: '/glossary', title: 'SEO glossary: 46 kinds of SEO explained', images: ['/assets/og.png'] },
 };
 export const dynamic = 'force-static';
 
@@ -54,16 +53,11 @@ export default function Glossary() {
     <>
       <SiteHeader />
       <main>
-        <section className="tile tile-parchment blog-hero">
-          <div className="inner narrow">
-            <p className="eyebrow">Sightline · SEO glossary</p>
-            <h1 className="display-lg">46 kinds of SEO, explained.</h1>
-            <p className="lead">What each one means, how Sightline checks it, and whether it is worth your time. Jump to a group, or read straight through.</p>
-            <nav className="gl-jump" aria-label="Glossary groups">
+        <PageHero icon="search" eyebrow="SEO glossary" title="46 kinds of SEO, explained." lead="What each one means, how Sightline checks it, and whether it is worth your time. Jump to a group, or read straight through." crumbs={[{ label: 'SEO glossary', href: '/glossary' }]} schema={false}>
+          <nav className="gl-jump" aria-label="Glossary groups">
               {GROUPS.map((g) => <a key={g.id} href={`#${g.id}`}>{g.title}</a>)}
             </nav>
-          </div>
-        </section>
+        </PageHero>
         {GROUPS.map((g, gi) => (
           <section key={g.id} id={g.id} className={`tile ${gi % 2 ? 'tile-parchment' : 'tile-light'}`}>
             <div className="inner">
