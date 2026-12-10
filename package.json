@@ -1,5 +1,5 @@
 {
-  "name": "sightline",
+  "name": "@zubair-hussain/sightline",
   "productName": "Sightline",
   "version": "1.1.1",
   "description": "Free open-source website audit tool: SEO audit, Lighthouse-style scores, Core Web Vitals, accessibility (axe-core), broken link checker, hreflang validator, code coverage, memory leak detector, iPhone/iOS Safari mobile test and Cloudflare audit — desktop app, web app, CLI and MCP server.",
@@ -30,7 +30,8 @@
     "mcp": "npm run build && node out/mcp/stdio.js",
     "web:build": "npm --prefix web run build",
     "privacy-pdf": "tsc -p tsconfig.json && electron out/tools/make-privacy-pdf.js",
-    "thumbnail": "tsc -p tsconfig.json && electron out/tools/make-thumbnail.js"
+    "thumbnail": "tsc -p tsconfig.json && electron out/tools/make-thumbnail.js",
+    "prepublishOnly": "npm run build"
   },
   "keywords": [
     "seo",
@@ -156,13 +157,30 @@
       "artifactName": "Sightline-Portable-${arch}.${ext}"
     }
   },
-  "author": "Zubair Hussain (https://github.com/Zubair-hussain)",
-  "homepage": "https://github.com/Zubair-hussain/Sightline#readme",
+  "author": "Zubair Hussain",
+  "homepage": "https://sightaud.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Zubair-hussain/Sightline.git"
   },
   "bugs": {
     "url": "https://github.com/Zubair-hussain/Sightline/issues"
-  }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "out/**",
+    "!out/tools/**",
+    "!out/electron/**",
+    "!out/**/*.map",
+    "README.md",
+    "LICENSE",
+    "TERMS.md",
+    "CHANGELOG.md",
+    "docs/unused-code/**"
+  ]
 }
