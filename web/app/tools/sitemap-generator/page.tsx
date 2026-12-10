@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/meta';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
+import { PageHero } from '@/components/PageHero';
 import { SitemapTool } from '@/components/SitemapTool';
 import { SITE_URL } from '@/lib/content';
 
 export const metadata: Metadata = {
-  title: 'Free sitemap.xml generator: enter a domain, get a sitemap and setup steps',
-  description: 'Enter a domain and Sightline reads the site, shows its URL structure, builds a sitemap.xml, detects WordPress, Shopify, Next.js and other platforms, and gives you setup steps and an AI prompt for your stack. Free, no sign-up.',
+  ...pageMeta({ title: "Free sitemap.xml generator for any domain · Sightline", description: "Enter a domain and get its URL map, a ready sitemap.xml, platform detection and setup steps for WordPress, Shopify or Next.js. Free, no sign-up.", path: "/tools/sitemap-generator" }),
   keywords: ['free sitemap generator', 'sitemap.xml generator', 'create sitemap for website', 'website URL structure', 'detect WordPress', 'what is my website built with', 'submit sitemap to Google'],
-  alternates: { canonical: '/tools/sitemap-generator' },
-  openGraph: { type: 'website', url: '/tools/sitemap-generator', title: 'Free sitemap.xml generator', images: ['/assets/og.png'] },
 };
 export const dynamic = 'force-static';
 
@@ -27,15 +26,9 @@ export default function SitemapGenerator() {
     <>
       <SiteHeader />
       <main>
-        <section className="tile tile-parchment blog-hero">
-          <div className="inner narrow">
-            <p className="eyebrow">Sightline · Free tool</p>
-            <h1 className="display-lg">Sitemap generator.</h1>
-            <p className="lead">Type your domain. Sightline finds your pages, maps the structure, builds the sitemap.xml and tells you how to publish it on whatever your site runs on.</p>
-          </div>
-        </section>
-        <section className="tile tile-light">
-          <div className="inner narrow">
+        <PageHero icon="sitemap" eyebrow="Free tool" title="Sitemap generator." lead="Type your domain. Sightline finds your pages, maps the structure, builds the sitemap.xml and tells you how to publish it on whatever your site runs on." crumbs={[{ label: 'Tools', href: '/#tools' }, { label: 'Sitemap generator', href: '/tools/sitemap-generator' }]} />
+        <section className="tile tile-parchment page-body">
+          <div className="inner narrow content-card">
             <SitemapTool />
             <div className="prose smt-notes">
               <h2>What you get</h2>
