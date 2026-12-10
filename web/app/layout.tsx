@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { SITE_URL, REPO_URL } from '@/lib/content';
 import './globals.css';
+import { BackToTop } from '@/components/BackToTop';
 
 const ADSENSE_CLIENT = 'ca-pub-4022149996537615';
 // GA4 (G-ZYH5HM0HG6) is loaded by this Tag Manager container's own Google tag. Adding gtag('config')
@@ -20,25 +21,25 @@ gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personali
 gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});
 (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`;
 
-const title = 'Sightline — Free website audit: SEO, Lighthouse, Core Web Vitals & more';
+const title = 'Sightline: free website audit for SEO and speed';
 const description =
-  'Free, open-source website audit tool: SEO audit, Lighthouse-style scores, Core Web Vitals, accessibility, broken links, hreflang, code coverage, memory leaks, iPhone Safari and Cloudflare checks. In your browser or as a desktop app for Windows, macOS and Linux.';
+  'Free, open-source website audit: SEO, speed, broken links, security and Open Graph checks with plain fixes. Web app plus Windows, macOS and Linux.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: title, template: '%s · Sightline' },
   description,
   applicationName: 'Sightline',
-  keywords: ['website audit', 'SEO audit', 'Lighthouse', 'Core Web Vitals', 'accessibility checker', 'broken link checker', 'hreflang checker', 'memory leak detector', 'code coverage', 'Cloudflare audit', 'iOS Safari testing', 'launch checklist', 'MCP server'],
+  keywords: ['website audit', 'SEO audit', 'Lighthouse', 'Core Web Vitals', 'accessibility checker', 'broken link checker', 'hreflang checker', 'memory leak detector', 'code coverage', 'Cloudflare audit', 'iOS Safari testing', 'launch checklist', 'MCP server', 'Open Graph checker', 'og image checker', 'Twitter card validator', 'link preview test', 'sitemap generator', 'technical SEO audit', 'free SEO checker', 'site health score', 'AI Overviews', 'GEO', 'llms.txt', 'security headers check', 'exposed secrets scanner', 'weekly SEO report'],
   authors: [{ name: 'Zubair Hussain', url: 'https://github.com/Zubair-hussain' }],
   alternates: { canonical: '/', types: { 'text/plain': '/llms.txt' } },
   icons: { icon: '/assets/icon.svg', apple: '/assets/icon-180.png' },
   openGraph: {
-    type: 'website', url: '/', siteName: 'Sightline', title: 'Sightline — Every detail. Audited.',
-    description: 'SEO, Lighthouse-style scores, links, performance, Cloudflare, iPhone and memory leaks — in one place.',
+    type: 'website', url: '/', siteName: 'Sightline', title: 'Sightline: free website audit',
+    description,
     images: [{ url: '/assets/og.png', width: 1280, height: 640, alt: 'Sightline — Every detail. Audited.' }],
   },
-  twitter: { card: 'summary_large_image', title: 'Sightline — Every detail. Audited.', description, images: ['/assets/og.png'] },
+  twitter: { card: 'summary_large_image', title: 'Sightline: free website audit', description, images: ['/assets/og.png'] },
   robots: { index: true, follow: true },
   // Site ownership for Google Search Console and Bing Webmaster Tools; set at build time (see web/.env.example).
   verification: {
@@ -88,6 +89,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* Google Tag Manager for visitors without JavaScript. */}
         <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: 'none', visibility: 'hidden' }} title="Google Tag Manager" /></noscript>
         {children}
+        <BackToTop />
       </body>
     </html>
   );
