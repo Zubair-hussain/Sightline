@@ -13,6 +13,8 @@ import { generateTestCases } from './testcases';
 import { generateSitemap } from './sitemap-gen';
 export { analyseSite } from './sitemap-site';
 export type { SitemapSiteResult } from './sitemap-site';
+export { analyseOpenGraph } from './og-preview';
+export type { OgPreviewResult } from './og-preview';
 import { ogImageReachCheck } from './social';
 
 export const VERSION = '1.1.1';
@@ -131,3 +133,5 @@ export async function runAudit(
   }
   return result;
 }
+
+export { findUnusedCode, formatUnusedLog, stripComments, type UnusedReport, type UnusedFinding, type UnusedOptions } from './unused-code';
