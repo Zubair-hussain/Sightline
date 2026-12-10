@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/meta';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
+import { PageHero } from '@/components/PageHero';
 import { SITE_URL } from '@/lib/content';
 
 export const metadata: Metadata = {
-  title: 'Impression check (beta): simulate how a search engine ranks and clicks your pages',
-  description: 'Search Lab ranks pages with BM25 and simulates impressions, clicks, CTR and average position for three kinds of searcher. It is a simulation: it never contacts Google or creates traffic.',
+  ...pageMeta({ title: "Impression check: simulate search ranking · Sightline", description: "Search Lab ranks your pages with BM25 and simulates impressions, clicks, CTR and position. It is a simulation: it never contacts Google.", path: "/tools/search-lab" }),
   keywords: ['BM25 search simulator', 'search ranking simulator', 'CTR by position', 'SEO simulation', 'average position', 'search engine crawler simulator'],
-  alternates: { canonical: '/tools/search-lab' },
-  openGraph: { type: 'website', url: '/tools/search-lab', title: 'Sightline Search Lab (beta)', images: ['/assets/og.png'] },
 };
 export const dynamic = 'force-static';
 
@@ -27,12 +26,11 @@ export default function SearchLab() {
     <>
       <SiteHeader />
       <main>
-        <section className="tile tile-light legal-page">
-          <div className="inner narrow">
-            <p className="eyebrow">Sightline · Beta · Free</p>
-            <h1 className="display-lg">Impression check</h1>
-            <p className="lead">Add a few pages and a search phrase, and Search Lab shows how a search engine might rank them, and what would happen next: impressions, clicks, click-through rate and average position, with a plain reason for each page.</p>
-            <p><a className="btn btn-primary" href={TOOL} target="_blank" rel="noopener">Open Search Lab</a></p>
+        <PageHero icon="eye" eyebrow="Free tool · Beta" title="Impression check" lead="Add a few pages and a search phrase, and Search Lab shows how a search engine might rank them, and what would happen next: impressions, clicks, click-through rate and average position, with a plain reason for each page." crumbs={[{ label: 'Tools', href: '/#tools' }, { label: 'Impression check', href: '/tools/search-lab' }]}>
+          <a className="btn btn-primary" href={TOOL} target="_blank" rel="noopener">Open Search Lab</a>
+        </PageHero>
+        <section className="tile tile-parchment legal-page page-body">
+          <div className="inner narrow content-card">
             <div className="prose">
               <h2>It is a simulation</h2>
               <p>Search Lab never contacts Google, Google Analytics or Search Console, and it never creates fake traffic anywhere. Nothing is stored: pages you add live only in your browser and in the request.</p>
