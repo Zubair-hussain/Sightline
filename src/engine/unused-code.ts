@@ -301,9 +301,12 @@ export async function findUnusedCode(root: string, options: UnusedOptions = {}):
     const rel = path.relative(rootAbs, file).split(path.sep).join('/');
     let text: string;
     try {
-      const st = await fs.stat(file);
-      if (st.size > maxBytes) { tooLarge++; continue; }
-      text = await fs.readFile(file, 'utf8');
+      // One open handle for the size check and the read, so the file cannot change in between.
+      const handle = await fs.open(file, 'r');
+      try {
+        if ((await handle.stat()).size > maxBytes) { tooLarge++; continue; }
+        text = await handle.readFile('utf8');
+      } finally { await handle.close(); }
     } catch { continue; }
     if (text.includes('\u0000')) continue;
     bytes += text.length;
