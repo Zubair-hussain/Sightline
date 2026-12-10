@@ -403,6 +403,9 @@ sightline secrets <url | folder | repository | git-url> [--fail-on-found] [--jso
   --test-cases <file>  Test plan: .csv (Excel), .md, or .spec.ts (Playwright)
   --fail-under <n>     Exit with code 1 when the overall score is below n
   --quiet              Only print the final score
+
+sightline unused [folder]   Code that is written but never used (TypeScript, JavaScript, Rust, Java, CSS).
+                            Writes sightline-unused.log. Guide: docs/unused-code/README.md
 ```
 
 **GitHub Actions example**
