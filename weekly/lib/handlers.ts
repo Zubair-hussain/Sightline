@@ -1,6 +1,7 @@
 import type { Env } from './env.js';
 import type { Db } from './db.js';
 import { checkEmail, checkName, checkSite } from './validate.js';
+import { checkDay, checkTime, checkTimezone, describe } from './schedule.js';
 import { verifyTurnstile } from './turnstile.js';
 import { hashValue } from './hash.js';
 import { addSubscriber, type NewSubscriber } from './app.js';
@@ -26,6 +27,9 @@ export async function subscribe(input: { body: unknown; ip: string }, d: Deps): 
   const name = checkName(b.name); if (!name.ok) return { status: 400, body: { error: name.error } };
   const email = checkEmail(b.email); if (!email.ok) return { status: 400, body: { error: email.error } };
   const site = checkSite(b.site); if (!site.ok) return { status: 400, body: { error: site.error } };
+  const day = checkDay(b.day); if (!day.ok) return { status: 400, body: { error: day.error } };
+  const time = checkTime(b.time); if (!time.ok) return { status: 400, body: { error: time.error } };
+  const when = { day: day.value, hour: time.value, timezone: checkTimezone(b.timezone) };
 
   const human = await verifyTurnstile({ secret: d.env.turnstileSecret, token: b.turnstileToken, ip: input.ip, hostname: d.env.turnstileHostname }, d.fetcher);
   if (!human.ok) return { status: 400, body: { error: 'We could not confirm you are a person. Reload the page and try again.' } };
@@ -39,10 +43,10 @@ export async function subscribe(input: { body: unknown; ip: string }, d: Deps): 
   }
   await d.db.recordAttempt(ipHash, emailHash);
 
-  const sub = await d.db.upsertPending(email.value, name.value, site.value);
-  try { await (d.forward ?? ((who) => addSubscriber(d.env, who, d.fetcher)))({ email: sub.email, name: sub.name, site: sub.site_url }); }
+  const sub = await d.db.upsertPending(email.value, name.value, site.value, when);
+  try { await (d.forward ?? ((who) => addSubscriber(d.env, who, d.fetcher)))({ email: sub.email, name: sub.name, site: sub.site_url, when }); }
   catch { return { status: 502, body: { error: 'We could not add you to the weekly report. Please try again in a few minutes.' } }; }
   await d.db.activate(sub.id);
   // Same answer whether or not the address was already known, so the form cannot be used to find out who subscribes.
-  return { status: 200, body: { ok: true, message: 'You are subscribed. Your first report arrives within a week, and every email has an unsubscribe link.' } };
+  return { status: 200, body: { ok: true, message: `You are subscribed. Your report arrives every ${describe(when)}, and every email has an unsubscribe link.` } };
 }
