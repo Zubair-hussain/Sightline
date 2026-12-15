@@ -31,7 +31,7 @@ export default function WeeklyReport() {
               <h2>What happens next</h2>
               <ol>
                 <li>You sign up here with your name, email and site.</li>
-                <li>Within a week the first report arrives, then one more each week.</li>
+                <li>You pick a weekday and a time. Reports arrive on that day only, around that hour (5:20 pm means about 5 pm, 5:45 pm means about 6 pm).</li>
                 <li>Every email has an unsubscribe link. One click and it stops.</li>
               </ol>
               <p>We keep your name, email and site address for this and nothing else. Details are in the <a href="/privacy">privacy policy</a>. Prefer a one-off check? <a href="/app">Run an audit now</a>.</p>
