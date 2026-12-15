@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as cheerio from 'cheerio';
-import { readPreview, suggestTags, shareScore } from '../src/engine/og-preview';
+import { readPreview, suggestTags, shareScore, detectStack, wordpressTheme } from '../src/engine/og-preview';
 
 const page = (head: string) => cheerio.load(`<html><head>${head}</head><body></body></html>`);
 
@@ -34,4 +34,24 @@ test('the share score drops with failures and warnings', () => {
   assert.equal(shareScore([c('pass'), c('fail')]), 50);
   assert.ok(shareScore([c('warn')]) > shareScore([c('fail')]));
   assert.equal(shareScore([]), 0);
+});
+
+test('finds the WordPress theme, its version and common builders', () => {
+  const html = `<html><head><meta name="generator" content="WordPress 6.7">
+    <link rel="stylesheet" href="https://x.com/wp-content/themes/twentytwentyfour/style.css?ver=1.2">
+    <link rel="stylesheet" href="https://x.com/wp-content/plugins/elementor/assets/a.css"></head>
+    <body><img src="https://x.com/wp-content/themes/twentytwentyfour/a.png"></body></html>`;
+  assert.deepEqual(wordpressTheme(html), { name: 'Twentytwentyfour', slug: 'twentytwentyfour', version: '1.2' });
+  const stack = detectStack({ $: cheerio.load(html), html, headers: {} });
+  assert.equal(stack.platform.id, 'wordpress');
+  assert.equal(stack.theme?.slug, 'twentytwentyfour');
+  assert.ok(stack.builtWith.includes('Elementor'));
+  assert.equal(wordpressTheme('<p>no theme</p>'), undefined);
+});
+
+test('names a framework when the page is not WordPress', () => {
+  const html = '<html><body><div id="__next"></div><script src="/_next/static/chunks/a.js"></script></body></html>';
+  const stack = detectStack({ $: cheerio.load(html), html, headers: {} });
+  assert.match(stack.platform.name, /Next/i);
+  assert.equal(stack.theme, undefined);
 });
