@@ -38,3 +38,8 @@ CREATE TABLE IF NOT EXISTS report_history (
   sent_at       timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS report_history_sub ON report_history (subscriber_id, sent_at DESC);
+
+-- When each person asked for their report: weekday (0 = Sunday), rounded hour (0-23) and their time zone.
+ALTER TABLE subscribers ADD COLUMN IF NOT EXISTS send_day integer NOT NULL DEFAULT 1 CHECK (send_day BETWEEN 0 AND 6);
+ALTER TABLE subscribers ADD COLUMN IF NOT EXISTS send_hour integer NOT NULL DEFAULT 9 CHECK (send_hour BETWEEN 0 AND 23);
+ALTER TABLE subscribers ADD COLUMN IF NOT EXISTS timezone text NOT NULL DEFAULT 'UTC';
