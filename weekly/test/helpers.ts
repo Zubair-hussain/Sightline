@@ -21,11 +21,11 @@ export function memoryDb(): Db & { subs: Map<string, Subscriber & { key: string 
       return { ip: rows.filter((a) => a.ip === ip).length, email: rows.filter((a) => a.email === email).length };
     },
     async recordAttempt(ip, email) { attempts.push({ ip, email, at: new Date() }); },
-    async upsertPending(email, name, site) {
+    async upsertPending(email, name, site, when) {
       const key = `${email.toLowerCase()}|${site}`;
       const found = [...subs.values()].find((s) => s.key === key);
-      if (found) { found.name = name; if (found.status === 'unsubscribed') found.status = 'pending'; return found; }
-      const row = { id: id(), email, name, site_url: site, status: 'pending' as const, last_sent_at: null, last_score: null, send_failures: 0, key };
+      if (found) { found.name = name; found.send_day = when.day; found.send_hour = when.hour; found.timezone = when.timezone; if (found.status === 'unsubscribed') found.status = 'pending'; return found; }
+      const row = { id: id(), email, name, site_url: site, status: 'pending' as const, last_sent_at: null, last_score: null, send_failures: 0, send_day: when.day, send_hour: when.hour, timezone: when.timezone, key };
       subs.set(row.id, row);
       return row;
     },
