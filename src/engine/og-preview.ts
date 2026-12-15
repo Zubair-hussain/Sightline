@@ -95,7 +95,7 @@ const BUILDERS: [RegExp, string][] = [
   [/\/wp-content\/plugins\/elementor\//i, 'Elementor'], [/\/wp-content\/plugins\/divi|et-boc|et_pb_/i, 'Divi builder'], [/wpbakery|js_composer/i, 'WPBakery'],
   [/\/wp-content\/plugins\/woocommerce\//i, 'WooCommerce'], [/\/wp-content\/plugins\/wordpress-seo\/|yoast seo/i, 'Yoast SEO'], [/rank-math|rankmath/i, 'Rank Math'],
   [/tailwind/i, 'Tailwind CSS'], [/\/bootstrap(\.min)?\.(css|js)|bootstrap@/i, 'Bootstrap'], [/\/_next\/static\//i, 'Next.js'], [/\/_nuxt\//i, 'Nuxt'],
-  [/data-reactroot|react-dom/i, 'React'], [/ng-version=/i, 'Angular'], [/data-v-[0-9a-f]{6,}/i, 'Vue'], [/cdn\.shopify\.com/i, 'Shopify'],
+  [/data-reactroot|react-dom/i, 'React'], [/ng-version=/i, 'Angular'], [/data-v-[0-9a-f]{6,}/i, 'Vue'],
 ];
 
 export function detectStack(page: { $: CheerioAPI; html: string; headers: Record<string, string> }): SiteStack {
