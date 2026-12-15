@@ -5,6 +5,7 @@ interface Check { id: string; title: string; status: 'pass' | 'warn' | 'fail' | 
 interface Result {
   url: string; title: string; description: string; image: string; imageAlt: string; siteName: string; domain: string; card: string; favicon: string;
   tags: { name: string; value: string }[]; checks: Check[]; score: number; snippet: string;
+  stack?: { platform: { name: string; kind: string; evidence: string[] }; theme?: { name: string; slug: string; version?: string }; builtWith: string[] };
 }
 
 const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
@@ -23,13 +24,23 @@ function Previews({ r }: { r: Result }) {
   return (
     <div className="og-previews">
       <figure className="og-pv">
-        <figcaption>Facebook and LinkedIn</figcaption>
+        <figcaption>Facebook</figcaption>
         <div className="og-fb">
           <Img className="og-fb-img" src={r.image} alt={r.imageAlt} />
           <div className="og-fb-text">
             <span className="og-fb-domain">{r.domain.toUpperCase()}</span>
             <strong>{cut(title, 88)}</strong>
             <span className="og-fb-desc">{cut(r.description, 110)}</span>
+          </div>
+        </div>
+      </figure>
+      <figure className="og-pv">
+        <figcaption>LinkedIn</figcaption>
+        <div className="og-li">
+          <Img className="og-li-img" src={r.image} alt={r.imageAlt} />
+          <div className="og-li-text">
+            <strong>{cut(title, 70)}</strong>
+            <span>{r.domain}</span>
           </div>
         </div>
       </figure>
@@ -105,6 +116,14 @@ export function OgTool() {
             <h2>How your link looks when shared</h2>
             <Previews r={res} />
           </section>
+          {res.stack && (
+            <section className="smt-card og-stack">
+              <h2>What this site is built with</h2>
+              <p className="og-stack-main"><strong>{res.stack.platform.name}</strong>{res.stack.theme && <> · theme <strong>{res.stack.theme.name}</strong> <code>{res.stack.theme.slug}</code>{res.stack.theme.version && <> v{res.stack.theme.version}</>}</>}</p>
+              {res.stack.builtWith.length > 0 && <p className="og-stack-tags">{res.stack.builtWith.map((b) => <span key={b}>{b}</span>)}</p>}
+              <p className="smt-sub">Found from: {res.stack.platform.evidence.slice(0, 2).join('; ')}. Where to paste the tags depends on this: in WordPress use an SEO plugin or the theme's header; in a framework such as Next.js use its metadata settings.</p>
+            </section>
+          )}
           {problems.length > 0 && (
             <section className="smt-card">
               <h2>What to fix</h2>
