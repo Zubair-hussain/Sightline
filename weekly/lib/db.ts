@@ -1,16 +1,18 @@
 import { neon } from '@neondatabase/serverless';
+import type { Schedule } from './schedule.js';
 
 export interface Subscriber {
   id: string; email: string; name: string; site_url: string;
   status: 'pending' | 'active' | 'unsubscribed';
   last_sent_at: string | null; last_score: number | null; send_failures: number;
+  send_day: number; send_hour: number; timezone: string;
 }
 
 /** Everything the feature reads or writes. The real one talks to Postgres; tests use an in-memory copy. */
 export interface Db {
   countAttempts(ipHash: string, emailHash: string, since: Date): Promise<{ ip: number; email: number }>;
   recordAttempt(ipHash: string, emailHash: string): Promise<void>;
-  upsertPending(email: string, name: string, site: string): Promise<Subscriber>;
+  upsertPending(email: string, name: string, site: string, when: Schedule): Promise<Subscriber>;
   get(id: string): Promise<Subscriber | null>;
   activate(id: string): Promise<Subscriber | null>;
   unsubscribe(id: string): Promise<Subscriber | null>;
@@ -21,7 +23,7 @@ export interface Db {
   prune(before: Date): Promise<void>;
 }
 
-const COLS = 'id, email, name, site_url, status, last_sent_at, last_score, send_failures';
+const COLS = 'id, email, name, site_url, status, last_sent_at, last_score, send_failures, send_day, send_hour, timezone';
 
 export function postgresDb(url: string): Db {
   const sql = neon(url);
@@ -36,14 +38,14 @@ export function postgresDb(url: string): Db {
     async recordAttempt(ipHash, emailHash) {
       await rows('INSERT INTO signup_attempts (ip_hash, email_hash) VALUES ($1, $2)', [ipHash, emailHash]);
     },
-    async upsertPending(email, name, site) {
+    async upsertPending(email, name, site, when) {
       // A returning unsubscribed person goes back to pending: they must confirm again. Active stays active.
       const [row] = await rows<Subscriber>(
-        `INSERT INTO subscribers (email, name, site_url) VALUES ($1, $2, $3)
+        `INSERT INTO subscribers (email, name, site_url, send_day, send_hour, timezone) VALUES ($1, $2, $3, $4, $5, $6)
          ON CONFLICT (lower(email), site_url) DO UPDATE
-           SET name = EXCLUDED.name,
+           SET name = EXCLUDED.name, send_day = EXCLUDED.send_day, send_hour = EXCLUDED.send_hour, timezone = EXCLUDED.timezone,
                status = CASE WHEN subscribers.status = 'unsubscribed' THEN 'pending' ELSE subscribers.status END
-         RETURNING ${COLS}`, [email, name, site]);
+         RETURNING ${COLS}`, [email, name, site, when.day, when.hour, when.timezone]);
       return row;
     },
     async get(id) { return (await rows<Subscriber>(`SELECT ${COLS} FROM subscribers WHERE id = $1`, [id]))[0] ?? null; },
