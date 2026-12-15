@@ -5,10 +5,11 @@ import { subscribe } from '../lib/handlers.js';
 import { addSubscriber } from '../lib/app.js';
 import { signToken, verifyToken } from '../lib/jwt.js';
 import { checkEmail, checkName, checkSite } from '../lib/validate.js';
+import { checkDay, checkTime, isScheduledNow } from '../lib/schedule.js';
 import { verifyTurnstile } from '../lib/turnstile.js';
 import { fromEdge } from '../lib/gate.js';
 
-const form = { name: 'Ada Lovelace', email: 'Ada@Example.com', site: 'hello.com/pricing?x=1', turnstileToken: 'tok' };
+const form = { name: 'Ada Lovelace', email: 'Ada@Example.com', site: 'hello.com/pricing?x=1', day: 'Tuesday', time: '5:38 pm', timezone: 'Europe/London', turnstileToken: 'tok' };
 const setup = (ok = true) => { const db = memoryDb(); const ob = outbox(); return { db, ob, deps: { env, db, forward: ob.forward, fetcher: turnstileFetch(ok) } }; };
 
 test('validation cleans input and rejects bad values', () => {
@@ -27,21 +28,23 @@ test('signing up stores the subscriber and hands name, email and site to the ema
   const { db, ob, deps } = setup();
   const out = await subscribe({ body: form, ip: '203.0.113.5' }, deps);
   assert.equal(out.status, 200);
-  assert.deepEqual(ob.sent, [{ email: 'ada@example.com', name: 'Ada Lovelace', site: 'https://hello.com' }]);
+  assert.deepEqual(ob.sent, [{ email: 'ada@example.com', name: 'Ada Lovelace', site: 'https://hello.com', when: { day: 2, hour: 18, timezone: 'Europe/London' } }]);
+  assert.match(String(out.body && (out.body as { message: string }).message), /Tuesday at 6 pm/);
   assert.equal([...db.subs.values()][0].status, 'active');
 });
 
+const when = { day: 3, hour: 6, timezone: 'UTC' };
 test('the real hand-off posts JSON with the bearer key to the app', async () => {
   const seen: { url: string; init: RequestInit }[] = [];
   const fetcher = (async (url: string, init: RequestInit) => { seen.push({ url, init }); return new Response('{}', { status: 201 }); }) as unknown as typeof fetch;
-  await addSubscriber(env, { email: 'a@b.co', name: 'A', site: 'https://b.co' }, fetcher);
+  await addSubscriber(env, { email: 'a@b.co', name: 'A', site: 'https://b.co', when }, fetcher);
   assert.equal(seen[0].url, 'https://mail.example/api/outreach/report-subscribers/');
   assert.equal((seen[0].init.headers as Record<string, string>).authorization, 'Bearer app-key');
-  assert.deepEqual(JSON.parse(String(seen[0].init.body)), { email: 'a@b.co', name: 'A', site: 'https://b.co' });
+  assert.deepEqual(JSON.parse(String(seen[0].init.body)), { email: 'a@b.co', name: 'A', site: 'https://b.co', send_day: 3, send_hour: 6, timezone: 'UTC', send_at: 'Wednesday at 6 am' });
   const dup = (async () => new Response('{}', { status: 409 })) as unknown as typeof fetch;
-  await addSubscriber(env, { email: 'a@b.co', name: 'A', site: 'https://b.co' }, dup);
+  await addSubscriber(env, { email: 'a@b.co', name: 'A', site: 'https://b.co', when }, dup);
   const bad = (async () => new Response('{}', { status: 500 })) as unknown as typeof fetch;
-  await assert.rejects(addSubscriber(env, { email: 'a@b.co', name: 'A', site: 'https://b.co' }, bad));
+  await assert.rejects(addSubscriber(env, { email: 'a@b.co', name: 'A', site: 'https://b.co', when }, bad));
 });
 
 test('when the email app is down the visitor is told to retry', async () => {
@@ -102,3 +105,29 @@ const report = (score: number): SL.Report => ({
   } as SL.Report['categories'],
 });
 
+
+test('times round to the nearest hour and keep the am or pm the visitor chose', () => {
+  const hour = (t: string) => { const r = checkTime(t); return r.ok ? r.value : null; };
+  assert.equal(hour('5:20 am'), 5);
+  assert.equal(hour('5:20 pm'), 17);
+  assert.equal(hour('5:38 pm'), 18);
+  assert.equal(hour('5:45 am'), 6);
+  assert.equal(hour('17:29'), 17);
+  assert.equal(hour('17:30'), 18);
+  assert.equal(hour('11:45 am'), 12);
+  assert.equal(hour('12:10 am'), 0);
+  assert.equal(hour('12:40 pm'), 13);
+  assert.equal(hour('11:50 pm'), 23, 'never rolls into the next day');
+  assert.equal(hour('25:00'), null);
+  assert.equal(hour('soon'), null);
+});
+
+test('the report goes only on the chosen weekday and hour in the visitor\'s own time zone', () => {
+  const tue6pm = { day: 2, hour: 18, timezone: 'Europe/London' };
+  assert.equal(isScheduledNow(tue6pm, new Date('2026-12-15T18:10:00Z')), true);  // Tue 15 Dec, GMT
+  assert.equal(isScheduledNow(tue6pm, new Date('2026-12-16T18:10:00Z')), false); // Wednesday
+  assert.equal(isScheduledNow(tue6pm, new Date('2026-12-15T17:59:00Z')), false); // wrong hour
+  assert.equal(isScheduledNow({ day: 2, hour: 18, timezone: 'Asia/Karachi' }, new Date('2026-12-15T13:10:00Z')), true); // 18:10 PKT
+  assert.equal(checkDay('friday').ok, true);
+  assert.equal(checkDay(9).ok, false);
+});
