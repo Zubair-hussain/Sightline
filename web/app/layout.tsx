@@ -81,7 +81,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           data-color="blue"
           data-name="Zubair"
           data-fullname="Zubair Hussain"
-          data-quick="Is Sightline free?|Which audits does it run?|How do I download it?|I found a bug"
+          data-quick="Is Sightline free?|Which audits does it run?|Is there an npm package?|What free tools are there?|I found a bug"
           defer
         />
       </head>
