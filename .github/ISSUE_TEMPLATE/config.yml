@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: 📋 Issue index and known problems
+    url: https://github.com/Zubair-hussain/Sightline/blob/main/docs/ISSUES.md
+    about: Check here first. Your problem may already be known, with a workaround.
   - name: 💬 Questions & ideas — GitHub Discussions
     url: https://github.com/Zubair-hussain/Sightline/discussions
     about: Ask how to use Sightline, share audits and suggest ideas.
