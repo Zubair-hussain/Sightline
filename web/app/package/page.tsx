@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
 import { PageHero } from '@/components/PageHero';
+import { CopyCode } from '@/components/CopyCode';
 import { SITE_URL } from '@/lib/content';
 
 const TITLE = 'Install Sightline: command line and AI package';
@@ -52,14 +53,14 @@ export default function PackagePage() {
               {STEPS.map((s, i) => (
                 <div className="pk-step" key={s.t}>
                   <span className="pk-n">{i + 1}</span>
-                  <div><h3>{s.t}</h3><pre><code>{s.c}</code></pre></div>
+                  <div><h3>{s.t}</h3><CopyCode code={s.c} /></div>
                 </div>
               ))}
               <h2>Use it in CI</h2>
               <p>Add <code>--fail-under 80</code> to stop a build when the score drops below 80. The command exits with code 1 in that case.</p>
               <h2>Connect your AI editor</h2>
               <p>Add this to your MCP settings (Cursor, Claude Desktop and others). It runs the seven server-side checks; the iPhone, memory and code coverage audits need the desktop app.</p>
-              <pre><code>{MCP}</code></pre>
+              <CopyCode code={MCP} label="MCP settings" />
               <h2>Prefer an app?</h2>
               <p>Everything lives at <a href="https://sightaud.com">sightaud.com</a>. <a href="/#download">Download the desktop app</a> for Windows, macOS or Linux, or <a href="/app">use the web app</a> with nothing to install.</p>
             </div>
