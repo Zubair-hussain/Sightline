@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.1.2 — npm package, unused code finder and new free tools
 
+- **npm package**: `npx @zubair-hussain/sightline` runs the command line and `sightline-mcp` the MCP server, with nothing to clone. This is an early release: if something does not work, check docs/ISSUES.md and report it
+- **Issue index**: docs/ISSUES.md lists where to report each kind of problem, the labels, and known problems with workarounds
+- **Open Graph checker**: a LinkedIn preview, and what the site is built with (platform, WordPress theme and version, builders and plugins)
+- **Weekly report**: choose the weekday and time; reports arrive on that day only, rounded to the nearest hour in your time zone
 - **Unused code finder**: `sightline unused <folder>` finds code that is written but never used in TypeScript, JavaScript, Rust, Java and CSS, and writes a log with the file and line of every item. A name used even once anywhere is not reported. See docs/unused-code
-
 - **Free tools on sightaud.com**: Open Graph checker, sitemap generator, Impression check and Ranking Intelligence, now linked from the web app menu
 - **Package page**: install the command line and the MCP server for your AI editor from sightaud.com/package
-
 - **Open Graph and social preview checks**: text length, image address (absolute https), declared size against 1200x630, alt text, og:url against the canonical, duplicates, type, site name, locale and valid Twitter/X card types
 
 ## 1.1.1 — Linux .rpm and download fixes
