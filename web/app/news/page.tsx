@@ -101,7 +101,7 @@ export default function NewsPage() {
       { '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: 'Sightline', url: SITE_URL, logo: `${SITE_URL}/assets/icon-180.png`, sameAs: [REPO_URL, `https://www.npmjs.com/package/${PKG}`] },
       {
         '@type': 'SoftwareApplication', '@id': `${url}#software`, name: 'Sightline', alternateName: PKG, url,
-        applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, macOS, Linux', softwareVersion: '1.1.1',
+        applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, macOS, Linux', softwareVersion: '1.1.2',
         softwareRequirements: 'Node.js 20 or newer', programmingLanguage: 'TypeScript',
         downloadUrl: `https://www.npmjs.com/package/${PKG}`, codeRepository: REPO_URL, license: 'https://opensource.org/licenses/MIT',
         isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -122,7 +122,7 @@ export default function NewsPage() {
       <main>
         <PageHero icon="news" eyebrow="News" title="Sightline is on npm: a free website audit CLI." lead="Every server-side audit, the secret scanner, the unused code finder and the MCP server for AI editors, free in one command."
           crumbs={[{ label: 'News', href: '/news' }]}
-          meta={<>Published <time dateTime={PUBLISHED}>21 December 2026</time> by <a href="https://zubairhussain.xyz/">Zubair Hussain</a> · Version 1.1.1</>} />
+          meta={<>Published <time dateTime={PUBLISHED}>21 December 2026</time> by <a href="https://zubairhussain.xyz/">Zubair Hussain</a> · Version 1.1.2</>} />
         <section className="tile tile-parchment page-body">
           <div className="inner narrow">
             <div className="content-card news-start">
