@@ -15,14 +15,18 @@ A free, open-source **website audit tool** that runs an SEO audit, Lighthouse-st
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Web-lightgrey)
 ![MCP](https://img.shields.io/badge/MCP-server-6e56cf)
+[![npm](https://img.shields.io/npm/v/@zubair-hussain/sightline?logo=npm&label=npm)](https://www.npmjs.com/package/@zubair-hussain/sightline)
 
-[Download](#-download) · [Features](#-what-sightline-checks) · [Architecture](#-system-architecture) · [MCP](#-ai-apps-mcp-server) · [CLI](#-command-line-interface) · [Discussions](https://github.com/Zubair-hussain/Sightline/discussions)
+[Download](#-download) · [npm](#-npm-package) · [Features](#-what-sightline-checks) · [Architecture](#-system-architecture) · [MCP](#-ai-apps-mcp-server) · [CLI](#-command-line-interface) · [Report a problem](docs/ISSUES.md) · [Discussions](https://github.com/Zubair-hussain/Sightline/discussions)
 
 [Open Sightline online](https://sightaud.com) · [Start a website audit](https://sightaud.com/app)
 
 <img src="web/public/assets/app-report.png" alt="Sightline website audit report showing an overall score and scores for each audit category" width="860">
 
 </div>
+
+> [!NOTE]
+> **The npm package is a new release and may not work correctly everywhere yet.** If something fails or a result looks wrong, check the [issue index](docs/ISSUES.md) first. If someone already reported the same problem, add a 👍 and your details there; if not, [open an npm package issue](https://github.com/Zubair-hussain/Sightline/issues/new?template=npm_package.yml). Every report helps.
 
 ## Watch the intro
 
@@ -47,27 +51,29 @@ See [`video/CREDITS.md`](video/CREDITS.md) for media credits.
 3. [What Sightline checks](#-what-sightline-checks)
 4. [Download](#-download)
 5. [Quick start](#-quick-start)
-6. [How an audit works](#-how-an-audit-works)
-7. [System architecture](#-system-architecture)
-8. [Audit modules in depth](#-audit-modules-in-depth)
-9. [Scoring methodology](#-scoring-methodology)
-10. [Reports](#-reports)
-11. [Launch-day test plan](#-launch-day-test-plan)
-12. [Memory-leak test and safety](#-memory-leak-test-and-safety)
-13. [Exposed-secrets scanner](#-exposed-secrets-scanner)
-14. [AI apps (MCP server)](#-ai-apps-mcp-server)
-15. [Command-line interface](#-command-line-interface)
-16. [Web version and HTTP API](#-web-version-and-http-api)
-17. [Security and privacy model](#-security-and-privacy-model)
-18. [Deployment](#-deployment)
-19. [Configuration reference](#-configuration-reference)
-20. [Project structure](#-project-structure)
-21. [Tech stack](#-tech-stack)
-22. [How Sightline compares](#-how-sightline-compares)
-23. [FAQ](#-faq)
-24. [Roadmap](#-roadmap)
-25. [Contributing](#-contributing)
-26. [License](#license)
+6. [npm package](#-npm-package)
+7. [How an audit works](#-how-an-audit-works)
+8. [System architecture](#-system-architecture)
+9. [Audit modules in depth](#-audit-modules-in-depth)
+10. [Scoring methodology](#-scoring-methodology)
+11. [Reports](#-reports)
+12. [Launch-day test plan](#-launch-day-test-plan)
+13. [Memory-leak test and safety](#-memory-leak-test-and-safety)
+14. [Exposed-secrets scanner](#-exposed-secrets-scanner)
+15. [AI apps (MCP server)](#-ai-apps-mcp-server)
+16. [Command-line interface](#-command-line-interface)
+17. [Web version and HTTP API](#-web-version-and-http-api)
+18. [Security and privacy model](#-security-and-privacy-model)
+19. [Deployment](#-deployment)
+20. [Configuration reference](#-configuration-reference)
+21. [Project structure](#-project-structure)
+22. [Tech stack](#-tech-stack)
+23. [How Sightline compares](#-how-sightline-compares)
+24. [FAQ](#-faq)
+25. [Roadmap](#-roadmap)
+26. [Report a problem](#-report-a-problem)
+27. [Contributing](#-contributing)
+28. [License](#license)
 
 ---
 
@@ -126,6 +132,12 @@ It ships as:
 
 **Desktop app** — install, type a website address, press **Audit**.
 
+**npm (no clone)** — needs Node.js 20 or newer
+
+```bash
+npx @zubair-hussain/sightline example.com --html report.html
+```
+
 **From source**
 
 ```bash
@@ -142,6 +154,30 @@ npm run web        # website + web app (Next.js) on http://localhost:3000
 npm run build
 node out/cli/sightline.js example.com --html report.html --test-cases test-plan.csv
 ```
+
+## 📦 npm package
+
+[`@zubair-hussain/sightline`](https://www.npmjs.com/package/@zubair-hussain/sightline) puts the command line and the MCP server on npm, so you can audit a site without cloning this repository. Feature overview: [sightaud.com/news](https://sightaud.com/news).
+
+```bash
+npx @zubair-hussain/sightline https://your-site.com          # run once
+npm install -g @zubair-hussain/sightline                      # or install the `sightline` command
+```
+
+| Feature | Command |
+|---|---|
+| Website audit: SEO (with the AI slop content check), hreflang, links, website health, Cloudflare, security | `sightline https://your-site.com` |
+| HTML and JSON reports | `--html report.html --json report.json` |
+| Launch-day test cases (CSV, Markdown or Playwright) | `--test-cases tests.csv` |
+| Fail a CI build below a score | `--fail-under 80` |
+| Secret scanner for a site, folder or git history | `sightline secrets ./my-project` |
+| Unused code finder (TypeScript, JavaScript, Rust, Java, CSS) | `sightline unused ./src` |
+| MCP server for AI editors | `npx -y --package=@zubair-hussain/sightline sightline-mcp` |
+
+**Not included:** performance, Lighthouse, iPhone, memory-leak and code coverage audits need a browser engine and run in the [desktop app](#-download).
+
+> [!IMPORTANT]
+> This is an early release and may not work correctly on every system or site. Known problems and workarounds are in the [issue index](docs/ISSUES.md). Found the same problem as someone else? Add a 👍 to their issue. Found a new one? [Report it](https://github.com/Zubair-hussain/Sightline/issues/new?template=npm_package.yml) with the command, the output, and your Node.js version.
 
 ## ⚙️ How an audit works
 
@@ -411,11 +447,9 @@ sightline unused [folder]   Code that is written but never used (TypeScript, Jav
 **GitHub Actions example**
 
 ```yaml
-- uses: actions/checkout@v4
-  with: { repository: Zubair-hussain/Sightline, path: sightline }
-- run: cd sightline && npm ci && npm run build
-  env: { ELECTRON_SKIP_BINARY_DOWNLOAD: '1' }
-- run: node sightline/out/cli/sightline.js https://your-site.com --fail-under 80 --html report.html
+- uses: actions/setup-node@v4
+  with: { node-version: 22 }
+- run: npx -y @zubair-hussain/sightline https://your-site.com --fail-under 80 --html report.html
 ```
 
 ## 🌐 Web version and HTTP API
@@ -562,6 +596,15 @@ Sightline is not a replacement for deep enterprise crawls of very large sites or
 - [Audits behind a login](https://github.com/Zubair-hussain/Sightline/issues/6)
 
 Ideas welcome in [Discussions](https://github.com/Zubair-hussain/Sightline/discussions).
+
+## 🐛 Report a problem
+
+Start with the **[issue index](docs/ISSUES.md)**: it lists which form to use, how issues are labelled, and the problems we already know about with their workarounds.
+
+- npm package: [📦 npm package problem](https://github.com/Zubair-hussain/Sightline/issues/new?template=npm_package.yml) · [open npm issues](https://github.com/Zubair-hussain/Sightline/issues?q=is%3Aissue+is%3Aopen+label%3Anpm-package)
+- Desktop app, web app or free tools: [🐞 Bug report](https://github.com/Zubair-hussain/Sightline/issues/new?template=bug_report.yml)
+- A result that looks wrong: [Wrong result](https://github.com/Zubair-hussain/Sightline/issues/new?template=wrong_result.yml)
+- Security problems: [report privately](https://github.com/Zubair-hussain/Sightline/security/advisories/new)
 
 ## 🤝 Contributing
 
