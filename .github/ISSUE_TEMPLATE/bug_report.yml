@@ -17,14 +17,14 @@ body:
     id: where
     attributes:
       label: Where did it happen?
-      options: [Desktop app — Windows, Desktop app — macOS, Desktop app — Linux, Web app, CLI, MCP / AI app]
+      options: [Desktop app — Windows, Desktop app — macOS, Desktop app — Linux, Web app, npm package (npx or npm install), CLI from source, MCP / AI app, Free tools on sightaud.com]
     validations: { required: true }
   - type: dropdown
     id: module
     attributes:
       label: Which audit?
       multiple: true
-      options: [SEO, Hreflang, Links, Website health, Performance, Lighthouse, Code coverage, iPhone & iPad, Memory leaks, Cloudflare & DNS, Reports / PDF, Test cases, Other]
+      options: [SEO, AI slop content check, Hreflang, Links, Website health, Performance, Lighthouse, Code coverage, iPhone & iPad, Memory leaks, Cloudflare & DNS, Secret scanner, Unused code finder, Open Graph checker, Sitemap generator, Weekly report, Reports / PDF, Test cases, Other]
   - type: input
     id: version
     attributes:
