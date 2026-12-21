@@ -16,6 +16,7 @@ export function SiteHeader({ base = '/' }: { base?: '' | '/' }) {
         { label: 'AI apps', href: `${base}#ai`, icon: 'ai' },
         { label: 'Download', href: `${base}#download`, icon: 'download', badge: 'Free' },
         { label: 'Package (CLI and AI)', href: '/package', icon: 'terminal', badge: 'New' },
+        { label: 'News', href: '/news', icon: 'news', badge: 'New' },
         { label: 'Test cases', href: `${base}#testcases`, icon: 'tests' },
         {
           label: 'Learn', href: '/guides', icon: 'learn',
@@ -52,7 +53,7 @@ export function SiteHeader({ base = '/' }: { base?: '' | '/' }) {
 
 export function SiteFooter({ base = '/' }: { base?: '' | '/' }) {
   const cols: { title: string; links: [string, string][] }[] = [
-    { title: 'Product', links: [['Web app', '/app'], ['Download', `${base}#download`], ['Package', '/package'], ['How it works', `${base}#how`], ['Test cases', '/guides/test-case-format'], ['GitHub', REPO_URL]] },
+    { title: 'Product', links: [['Web app', '/app'], ['Download', `${base}#download`], ['Package', '/package'], ['News', '/news'], ['How it works', `${base}#how`], ['Test cases', '/guides/test-case-format'], ['GitHub', REPO_URL]] },
     { title: 'Free tools', links: [['Open Graph checker', '/tools/og-checker'], ['Sitemap generator', '/tools/sitemap-generator'], ['Impression check', '/tools/search-lab'], ['Ranking Intelligence', '/tools/ranking-intelligence'], ['Weekly report', '/weekly-report']] },
     { title: 'Learn', links: [['Guides', '/guides'], ['Blog', '/blogs'], ['SEO glossary', '/glossary'], ['llms.txt', '/llms.txt']] },
   ];
