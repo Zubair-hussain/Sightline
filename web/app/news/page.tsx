@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
 import { PageHero } from '@/components/PageHero';
+import { CopyCode } from '@/components/CopyCode';
 import { SITE_URL, REPO_URL } from '@/lib/content';
 
 const TITLE = 'Free website audit CLI on npm: Sightline features';
@@ -138,7 +139,7 @@ export default function NewsPage() {
                 <li>Add <code>--html report.html</code> to save a report you can share.</li>
               </ol>
               <h3>Or install it once</h3>
-              <pre><code>{`npm install -g ${PKG}\nsightline https://your-site.com`}</code></pre>
+              <CopyCode code={`npm install -g ${PKG}\nsightline https://your-site.com`} />
               <ul className="news-free">
                 <li>Free and open source (MIT)</li><li>No sign-up</li><li>Runs on your computer</li><li>Reports are not stored</li>
               </ul>
@@ -155,8 +156,8 @@ export default function NewsPage() {
                   <h2>{f.title}</h2>
                   <p className="news-lead">{f.text}</p>
                   <ul>{f.points.map((p) => <li key={p}>{p}</li>)}</ul>
-                  {f.cmd && <pre><code>{f.cmd}</code></pre>}
-                  {f.id === 'mcp' && <pre><code>{MCP}</code></pre>}
+                  {f.cmd && <CopyCode code={f.cmd} />}
+                  {f.id === 'mcp' && <CopyCode code={MCP} label="MCP settings" />}
                 </section>
               ))}
             </div>
