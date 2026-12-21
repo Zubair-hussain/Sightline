@@ -47,7 +47,15 @@ test('with several weekly backends, a down or overloaded one is skipped', async 
     hits.push(new URL(String(url)).host);
     return String(url).includes('a.example') ? new Response('{}', { status: 503 }) : Response.json({ ok: true });
   };
-  for (let i = 0; i < 6; i++) assert.equal((await weeklyProxy(post('{}'), two)).status, 200);
+  // The proxy starts at a random backend; pin the draws so each one is tried first in turn.
+  const random = Math.random;
+  const draws = [0, 0.9, 0, 0.9, 0, 0.9];
+  Math.random = () => draws.shift() ?? 0;
+  try {
+    for (let i = 0; i < 6; i++) assert.equal((await weeklyProxy(post('{}'), two)).status, 200);
+  } finally {
+    Math.random = random;
+  }
   assert.ok(hits.includes('a.example') && hits.includes('b.example'), 'both backends receive traffic');
   assert.equal(hits.at(-1), 'b.example');
 });
