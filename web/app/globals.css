@@ -987,7 +987,7 @@ main.home .downloads .card { position: relative; overflow: hidden; }
 .news-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
 .news-jump a { border: 1px solid rgba(11, 58, 143, .35); color: #0b3a8f; border-radius: 3px; padding: 6px 12px; font-size: 14px; text-decoration: none; background: #fff; }
 .news-jump a:hover { background: #0b3a8f; color: #fff; }
-.news-grid { display: grid; gap: 20px; margin: 0 0 24px; }
+.news-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin: 0 0 24px; }
 .news-feature { scroll-margin-top: 90px; padding: 32px 36px; }
 .news-feature h2 { margin: 0 0 6px; font-size: 24px; }
 .news-lead { margin: 0 0 12px; color: #3a3a3c; font-size: 17px; }
@@ -1006,3 +1006,14 @@ main.home .downloads .card { position: relative; overflow: hidden; }
 .news-faq p { margin: 0; color: #3a3a3c; }
 .news-src { font-size: 14px; color: #6e6e73; margin: 14px 0 0; }
 .news-start code, .news-faq code { font-size: .9em; background: #f1f1f4; padding: 1px 6px; border-radius: 4px; }
+
+/* Code block with a copy button */
+.cc { position: relative; margin: 0 0 12px; }
+.cc pre { margin: 0; padding: 14px 92px 14px 16px; border-radius: 10px; background: #0a0a0c; color: #e8eaf0; overflow-x: auto; font-size: 14px; line-height: 1.55; }
+.cc-btn { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .08); color: #e8eaf0; font: 600 12.5px/1 system-ui, -apple-system, 'Segoe UI', sans-serif; cursor: pointer; transition: background .15s, border-color .15s; }
+.cc-btn:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .32); }
+.cc-btn:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 2px; }
+.cc-btn.copied { background: #1a7f4b; border-color: #1a7f4b; color: #fff; }
+.cc-btn.failed { background: #8a1c1c; border-color: #8a1c1c; color: #fff; }
+@media (max-width: 600px) { .cc pre { padding-right: 16px; padding-top: 46px; } }
+.cc { min-width: 0; max-width: 100%; }
