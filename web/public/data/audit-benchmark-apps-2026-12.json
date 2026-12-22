@@ -1,0 +1,418 @@
+{
+  "date": "2026-12-22",
+  "total": 24,
+  "runs": 3,
+  "apps": [
+    {
+      "id": "go",
+      "name": "Go",
+      "version": "1.27.5",
+      "present": 24,
+      "absent": [],
+      "serverRendered": true,
+      "stable": true,
+      "lighthouse": {
+        "found": 15,
+        "ids": [
+          "description",
+          "robots",
+          "generic",
+          "emptylink",
+          "csp",
+          "contrast",
+          "alt",
+          "label",
+          "viewport",
+          "image",
+          "unusedjs",
+          "blocking",
+          "longtask",
+          "shift",
+          "compression"
+        ],
+        "scores": {
+          "performance": 36,
+          "accessibility": 66,
+          "best-practices": 96,
+          "seo": 69,
+          "agentic-browsing": 43
+        }
+      },
+      "sightline": {
+        "found": 17,
+        "ids": [
+          "description",
+          "h1",
+          "jsonld",
+          "sitemap",
+          "ogimage",
+          "hreflang",
+          "broken",
+          "chain",
+          "generic",
+          "emptylink",
+          "csp",
+          "cookie",
+          "key",
+          "alt",
+          "label",
+          "blocking",
+          "compression"
+        ],
+        "score": 55
+      },
+      "either": 24
+    },
+    {
+      "id": "rust",
+      "name": "Rust (axum)",
+      "version": "1.100.1",
+      "present": 24,
+      "absent": [],
+      "serverRendered": true,
+      "stable": true,
+      "lighthouse": {
+        "found": 15,
+        "ids": [
+          "description",
+          "robots",
+          "generic",
+          "emptylink",
+          "csp",
+          "contrast",
+          "alt",
+          "label",
+          "viewport",
+          "image",
+          "unusedjs",
+          "blocking",
+          "longtask",
+          "shift",
+          "compression"
+        ],
+        "scores": {
+          "performance": 35,
+          "accessibility": 66,
+          "best-practices": 96,
+          "seo": 69,
+          "agentic-browsing": 43
+        }
+      },
+      "sightline": {
+        "found": 17,
+        "ids": [
+          "description",
+          "h1",
+          "jsonld",
+          "sitemap",
+          "ogimage",
+          "hreflang",
+          "broken",
+          "chain",
+          "generic",
+          "emptylink",
+          "csp",
+          "cookie",
+          "key",
+          "alt",
+          "label",
+          "blocking",
+          "compression"
+        ],
+        "score": 55
+      },
+      "either": 24
+    },
+    {
+      "id": "php",
+      "name": "PHP",
+      "version": "8.6.1",
+      "present": 24,
+      "absent": [],
+      "serverRendered": true,
+      "stable": true,
+      "lighthouse": {
+        "found": 15,
+        "ids": [
+          "description",
+          "robots",
+          "generic",
+          "emptylink",
+          "csp",
+          "contrast",
+          "alt",
+          "label",
+          "viewport",
+          "image",
+          "unusedjs",
+          "blocking",
+          "longtask",
+          "shift",
+          "compression"
+        ],
+        "scores": {
+          "performance": 35,
+          "accessibility": 66,
+          "best-practices": 96,
+          "seo": 69,
+          "agentic-browsing": 43
+        }
+      },
+      "sightline": {
+        "found": 17,
+        "ids": [
+          "description",
+          "h1",
+          "jsonld",
+          "sitemap",
+          "ogimage",
+          "hreflang",
+          "broken",
+          "chain",
+          "generic",
+          "emptylink",
+          "csp",
+          "cookie",
+          "key",
+          "alt",
+          "label",
+          "blocking",
+          "compression"
+        ],
+        "score": 54
+      },
+      "either": 24
+    },
+    {
+      "id": "django",
+      "name": "Django",
+      "version": "5.2.20",
+      "present": 24,
+      "absent": [],
+      "serverRendered": true,
+      "stable": true,
+      "lighthouse": {
+        "found": 15,
+        "ids": [
+          "description",
+          "robots",
+          "generic",
+          "emptylink",
+          "csp",
+          "contrast",
+          "alt",
+          "label",
+          "viewport",
+          "image",
+          "unusedjs",
+          "blocking",
+          "longtask",
+          "shift",
+          "compression"
+        ],
+        "scores": {
+          "performance": 44,
+          "accessibility": 66,
+          "best-practices": 96,
+          "seo": 69,
+          "agentic-browsing": 43
+        }
+      },
+      "sightline": {
+        "found": 17,
+        "ids": [
+          "description",
+          "h1",
+          "jsonld",
+          "sitemap",
+          "ogimage",
+          "hreflang",
+          "broken",
+          "chain",
+          "generic",
+          "emptylink",
+          "csp",
+          "cookie",
+          "key",
+          "alt",
+          "label",
+          "blocking",
+          "compression"
+        ],
+        "score": 58
+      },
+      "either": 24
+    },
+    {
+      "id": "nextjs",
+      "name": "Next.js",
+      "version": "16.5.3",
+      "present": 21,
+      "absent": [
+        "viewport",
+        "image",
+        "compression"
+      ],
+      "serverRendered": true,
+      "stable": true,
+      "lighthouse": {
+        "found": 12,
+        "ids": [
+          "description",
+          "robots",
+          "generic",
+          "emptylink",
+          "csp",
+          "contrast",
+          "alt",
+          "label",
+          "unusedjs",
+          "blocking",
+          "longtask",
+          "shift"
+        ],
+        "scores": {
+          "performance": 57,
+          "accessibility": 80,
+          "best-practices": 96,
+          "seo": 69,
+          "agentic-browsing": 20
+        }
+      },
+      "sightline": {
+        "found": 16,
+        "ids": [
+          "description",
+          "h1",
+          "jsonld",
+          "sitemap",
+          "ogimage",
+          "hreflang",
+          "broken",
+          "chain",
+          "generic",
+          "emptylink",
+          "csp",
+          "cookie",
+          "key",
+          "alt",
+          "label",
+          "blocking"
+        ],
+        "score": 56
+      },
+      "either": 21
+    },
+    {
+      "id": "react",
+      "name": "React (Vite)",
+      "version": "19.3.1",
+      "present": 23,
+      "absent": [
+        "viewport"
+      ],
+      "serverRendered": false,
+      "stable": true,
+      "lighthouse": {
+        "found": 13,
+        "ids": [
+          "description",
+          "robots",
+          "generic",
+          "emptylink",
+          "csp",
+          "contrast",
+          "alt",
+          "label",
+          "image",
+          "unusedjs",
+          "blocking",
+          "longtask",
+          "shift"
+        ],
+        "scores": {
+          "performance": 29,
+          "accessibility": 69,
+          "best-practices": 100,
+          "seo": 69,
+          "agentic-browsing": 10
+        }
+      },
+      "sightline": {
+        "found": 7,
+        "ids": [
+          "description",
+          "sitemap",
+          "csp",
+          "cookie",
+          "key",
+          "blocking",
+          "compression"
+        ],
+        "score": 64
+      },
+      "either": 17
+    },
+    {
+      "id": "astro",
+      "name": "Astro",
+      "version": "7.5.3",
+      "present": 23,
+      "absent": [
+        "viewport"
+      ],
+      "serverRendered": true,
+      "stable": true,
+      "lighthouse": {
+        "found": 14,
+        "ids": [
+          "description",
+          "robots",
+          "generic",
+          "emptylink",
+          "csp",
+          "contrast",
+          "alt",
+          "label",
+          "image",
+          "unusedjs",
+          "blocking",
+          "longtask",
+          "shift",
+          "compression"
+        ],
+        "scores": {
+          "performance": 30,
+          "accessibility": 69,
+          "best-practices": 96,
+          "seo": 69,
+          "agentic-browsing": 31
+        }
+      },
+      "sightline": {
+        "found": 17,
+        "ids": [
+          "description",
+          "h1",
+          "jsonld",
+          "sitemap",
+          "ogimage",
+          "hreflang",
+          "broken",
+          "chain",
+          "generic",
+          "emptylink",
+          "csp",
+          "cookie",
+          "key",
+          "alt",
+          "label",
+          "blocking",
+          "compression"
+        ],
+        "score": 55
+      },
+      "either": 23
+    }
+  ]
+}
