@@ -3,8 +3,11 @@ import type { ReactNode } from 'react';
 import { SITE_URL, REPO_URL } from '@/lib/content';
 import './globals.css';
 import { BackToTop } from '@/components/BackToTop';
+import { AD_FREE_KEY } from '@/lib/ad-free';
 
 const ADSENSE_CLIENT = 'ca-pub-4022149996537615';
+/** Loads AdSense, unless the visitor turned ads off with the key button in the sidebar (see AdKey). */
+const ADS = `(function(d){try{if(localStorage.getItem('${AD_FREE_KEY}')==='1')return}catch(e){}var s=d.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}';d.head.appendChild(s);})(document);`;
 // GA4 (G-ZYH5HM0HG6) is loaded by this Tag Manager container's own Google tag. Adding gtag('config')
 // here as well would count every page view twice. The /app page, which cannot use GTM, loads GA4 directly.
 const GTM_ID = 'GTM-MQV8P8VM';
@@ -73,7 +76,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="stylesheet" href="/app/styles.css" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {/* Google AdSense (site pages only; the /app audit tool keeps its strict self-only CSP). */}
-        <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossOrigin="anonymous" />
+        <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
+        <script dangerouslySetInnerHTML={{ __html: ADS }} />
         {/* Zubair Chat (zubair-agent.vercel.app): live chat with an AI assistant; replies come from /admin there.
             Site pages only: the /app audit tool keeps its strict self-only CSP. No cookies are used by the widget. */}
         <script
