@@ -1,0 +1,5 @@
+---
+export const getStaticPaths = () => Object.entries({ starter: 'Our starter', cakes: 'Cakes to order', basket: 'Your basket', fr: 'Boulangerie' }).map(([page, title]) => ({ params: { page }, props: { title } }));
+const { title } = Astro.props;
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{`${title}: Harbour Street Bakery`}</title><meta name="description" content={`${title} at Harbour Street Bakery, open from Tuesday to Sunday on the harbour.`}></head><body><h1>{title}</h1><p>More from the bakery.</p><a href="/">Back to the bakery</a></body></html>
