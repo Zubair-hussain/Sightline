@@ -26,7 +26,7 @@ export function parseBackends(raw = '[]') {
   const rows = JSON.parse(raw);
   if (!Array.isArray(rows) || rows.length > 12) throw new Error('BACKENDS must contain at most 12 replicas');
   const names = new Set();
-  return rows.map((row) => {
+  const backends = rows.map((row) => {
     const url = new URL(row.url);
     if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
       throw new Error('Backend URLs must be HTTPS origins');
@@ -35,13 +35,16 @@ export function parseBackends(raw = '[]') {
       throw new Error('Backend names must be unique, short slugs');
     }
     names.add(row.name);
+    if (row.standby !== undefined && typeof row.standby !== 'boolean') throw new Error('Backend standby must be true or false');
     return {
-      name: row.name, url: url.origin,
+      name: row.name, url: url.origin, standby: row.standby === true,
       weight: number(row.weight, 1, 1, 100),
       maxInFlight: number(row.maxInFlight, 3, 1, 1000),
-      inFlight: 0, lastUsed: 0, healthy: false, checkedAt: 0, retryAt: 0,
+      inFlight: 0, lastUsed: 0, healthy: false, checkedAt: 0, retryAt: 0, probing: null,
     };
   });
+  if (backends.length && backends.every((b) => b.standby)) throw new Error('At least one backend must not be a standby');
+  return backends;
 }
 
 async function boundedBody(request, limit) {
@@ -72,8 +75,9 @@ export class AuditRouter {
     this.state = state;
     this.env = env;
     this.backends = parseBackends(env.BACKENDS);
+    this.primary = this.backends.filter((b) => !b.standby);
+    this.standby = this.backends.filter((b) => b.standby);
     this.sequence = 0;
-    this.probing = null;
     this.rate = number(env.RATE_PER_HOUR, 20, 1, 10_000);
     this.headerTimeout = number(env.HEADER_TIMEOUT_MS, 8000, 100, 60_000);
     this.healthTimeout = number(env.HEALTH_TIMEOUT_MS, 3000, 100, 15_000);
@@ -89,24 +93,31 @@ export class AuditRouter {
     finally { clearTimeout(timer); }
   }
 
-  async probe(force = false) {
-    if (this.probing) return this.probing;
-    this.probing = Promise.all(this.backends.map(async (backend) => {
+  /**
+   * Checks the primary backends unless told otherwise. A probe wakes a sleeping host and keeps it
+   * awake, which spends a free plan's monthly hours, so standbys are probed only when needed.
+   */
+  async probe(force = false, backends = this.primary) {
+    await Promise.all(backends.map((backend) => {
       const now = Date.now();
-      if (!force && (now < backend.retryAt || now - backend.checkedAt < this.healthTtl)) return;
+      if (!backend.probing && !force && (now < backend.retryAt || now - backend.checkedAt < this.healthTtl)) return undefined;
+      backend.probing ??= this.check(backend).finally(() => { backend.probing = null; });
+      return backend.probing;
+    }));
+  }
+
+  async check(backend) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), this.healthTimeout);
       try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), this.healthTimeout);
-        try {
-          const response = await fetch(`${backend.url}/healthz`, { signal: controller.signal, redirect: 'manual', headers: { 'cache-control': 'no-cache' } });
-          const health = response.ok ? await response.json() : null;
-          backend.healthy = health?.status === 'ok' && health?.service === 'sightline-api';
-          backend.retryAt = backend.healthy ? 0 : Date.now() + this.cooldown;
-        } finally { clearTimeout(timer); }
-      } catch { backend.healthy = false; backend.retryAt = Date.now() + this.cooldown; }
-      backend.checkedAt = Date.now();
-    })).finally(() => { this.probing = null; });
-    return this.probing;
+        const response = await fetch(`${backend.url}/healthz`, { signal: controller.signal, redirect: 'manual', headers: { 'cache-control': 'no-cache' } });
+        const health = response.ok ? await response.json() : null;
+        backend.healthy = health?.status === 'ok' && health?.service === 'sightline-api';
+        backend.retryAt = backend.healthy ? 0 : Date.now() + this.cooldown;
+      } finally { clearTimeout(timer); }
+    } catch { backend.healthy = false; backend.retryAt = Date.now() + this.cooldown; }
+    backend.checkedAt = Date.now();
   }
 
   /** Persistent token bucket: a burst of RATE_PER_HOUR, refilled over an hour. */
@@ -133,8 +144,8 @@ export class AuditRouter {
     if (entries.size > expired.length) await this.state.storage.setAlarm(Date.now() + 3_600_000);
   }
 
-  choose(excluded) {
-    return this.backends.filter((b) => b.healthy && b.inFlight < b.maxInFlight && !excluded.has(b.name))
+  choose(excluded, backends = this.primary) {
+    return backends.filter((b) => b.healthy && b.inFlight < b.maxInFlight && !excluded.has(b.name))
       .sort((a, b) => ((a.inFlight + 1) / a.weight - (b.inFlight + 1) / b.weight) || (a.lastUsed - b.lastUsed))[0];
   }
 
@@ -143,8 +154,9 @@ export class AuditRouter {
     const intel = isIntelligence(path);
     if (path === '/__probe' || path === '/healthz') {
       await this.probe(path === '/__probe');
-      const available = this.backends.filter((b) => b.healthy).length;
-      return json({ status: available === this.backends.length && available ? 'ok' : available ? 'degraded' : 'unavailable', available, configured: this.backends.length }, available ? 200 : 503);
+      // Standbys are left out: checking them here would wake them on every visit to this public URL.
+      const available = this.primary.filter((b) => b.healthy).length;
+      return json({ status: available === this.primary.length && available ? 'ok' : available ? 'degraded' : 'unavailable', available, configured: this.primary.length }, available ? 200 : 503);
     }
     if (!API_METHODS.has(path)) return json({ error: 'Not found' }, 404);
     if (request.method !== API_METHODS.get(path)) return json({ error: 'Method not allowed' }, 405, { allow: API_METHODS.get(path) });
@@ -156,7 +168,8 @@ export class AuditRouter {
       catch { return json({ error: 'Request too large' }, 413); }
     }
     await this.probe();
-    if (!this.choose(new Set())) return json({ error: 'All audit servers are busy or unavailable. Please retry shortly.' }, 503, { 'retry-after': '10' });
+    if (!this.choose(new Set())) await this.probe(false, this.standby);
+    if (!this.choose(new Set()) && !this.choose(new Set(), this.standby)) return json({ error: 'All audit servers are busy or unavailable. Please retry shortly.' }, 503, { 'retry-after': '10' });
     const ip = request.headers.get('cf-connecting-ip') || 'unknown';
     // Intelligence POSTs spend third-party API quota, so they share the hourly bucket.
     if ((path === '/api/audit' || path === '/api/sitemap' || path === '/api/og' || (intel && request.method === 'POST')) && !(await this.allow(ip))) {
@@ -165,7 +178,12 @@ export class AuditRouter {
 
     const attempted = new Set();
     for (;;) {
-      const backend = this.choose(attempted);
+      let backend = this.choose(attempted);
+      if (!backend) {
+        await this.probe(false, this.standby);
+        // Nothing may be awaited between choosing a backend and reserving its slot below.
+        backend = this.choose(attempted) ?? this.choose(attempted, this.standby);
+      }
       if (!backend) return json({ error: 'All audit servers are busy or unavailable. Please retry shortly.' }, 503, { 'retry-after': '10' });
       attempted.add(backend.name);
       backend.inFlight++;
