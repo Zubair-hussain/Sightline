@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { AdKey } from './AdKey';
 
 export type SideItem = { label: string; href: string; icon: string; badge?: string; external?: boolean; children?: { label: string; href: string; color: string }[] };
 export type SideSection = { title: string; items: SideItem[] };
@@ -62,6 +63,7 @@ export function Sidebar({ sections }: { sections: SideSection[] }) {
             <img src="/assets/icon.svg" alt="" aria-hidden="true" />
             <span className="sb-label">Sightline</span>
           </a>
+          <AdKey />
           <button type="button" className="sb-toggle" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={collapsed} onClick={() => setCollapsed((c) => !c)}><Icon name="chevron" /></button>
           <button type="button" className="sb-close" aria-label="Close menu" onClick={() => setOpen(false)}><Icon name="close" /></button>
         </div>
