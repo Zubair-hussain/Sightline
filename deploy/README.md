@@ -18,6 +18,7 @@ flowchart LR
 - Weighted least-connections routing with configurable capacity per replica. Full replicas return a short retry response rather than accepting an unlimited queue. Capacity here is per configured deployment, across the entire router, not a promise that the hosting service provisions a particular number of processes.
 - Shared, persistent per-IP token buckets: by default, up to 20 audits in a burst, refilling over an hour. Only a SHA-256 digest of the IP and bucket counters are stored, never URLs or reports. Inactive buckets are removed after an hour. Origin-instance limits remain as a second layer.
 - Readiness probes every five minutes, with on-demand refresh after 30 seconds and a cooldown after failures. Only a successful Sightline `/healthz` response counts as ready. A degraded edge health response remains HTTP 200 if any replica is available; HTTP 503 means none is ready. Overloaded but ready replicas may also produce HTTP 503 on audit requests.
+- Standby replicas for hosts with limited free hours. A replica marked `"standby": true` gets no scheduled probes and is left out of `/healthz`. The router checks it only when a request finds every primary replica busy or down. If the standby is asleep, that check wakes it and the visitor is asked to retry; Render takes about a minute to start.
 - Raw NDJSON streaming. A stream occupies its slot until it finishes, errors or is cancelled. Accepted audits are never cached or replayed. The router retries a busy audit on another origin only when the origin explicitly says the audit has not started; it does not retry ambiguous network failures. Safe configuration GET requests can fail over after network errors or 502/503/504 responses.
 - Immutable caching for Next's hashed JS/CSS, revalidation for HTML and the shared browser UI, and a 60-second cache for public `/api/config`. Audit results and exports are `no-store`.
 - An origin secret injected by the router, along with the Cloudflare-provided client IP. Unauthenticated API calls to replicas fail closed. The secret is not exposed to browser JavaScript. `/healthz` remains public and contains no secrets.
@@ -79,12 +80,14 @@ In `wrangler.jsonc`, replace `BACKENDS: "[]"` with a JSON-encoded array of your 
 [
   { "name": "vercel-1", "url": "https://YOUR-API-1.vercel.app", "weight": 1, "maxInFlight": 3 },
   { "name": "vercel-2", "url": "https://YOUR-API-2.vercel.app", "weight": 1, "maxInFlight": 3 },
-  { "name": "render", "url": "https://YOUR-API.onrender.com", "weight": 1, "maxInFlight": 3 },
+  { "name": "render", "url": "https://YOUR-API.onrender.com", "weight": 1, "maxInFlight": 3, "standby": true },
   { "name": "netlify", "url": "https://YOUR-API.netlify.app", "weight": 1, "maxInFlight": 3 }
 ]
 ```
 
 Only list actual healthy deployments; omit the optional second Vercel project until it exists. Origins must have no path, credentials, query string or fragment. Never put the public Cloudflare hostname into its own backend pool. Higher weights send a larger share of traffic to that replica, subject to its hard capacity limit.
+
+Keep a free Render service as a standby. Render gives each workspace 750 free instance hours a month, shared by all its free web services, and suspends them all when the hours run out. A service stops using hours only after 15 minutes without traffic, so a probe every five minutes keeps it running all month. At least one replica must not be a standby.
 
 `BACKENDS` is a JSON string in Wrangler's `vars` object, not a nested array. An empty array intentionally disables API traffic until real origins are configured. Review `RATE_PER_HOUR`, `HEALTH_TIMEOUT_MS`, `HEADER_TIMEOUT_MS`, `HEALTH_TTL_MS` and `FAILURE_COOLDOWN_MS` in that file. Header timeout ends after the upstream headers arrive; it is not a deadline on a healthy audit stream.
 
@@ -103,7 +106,7 @@ The frontend packager reuses the existing Next.js build's pre-rendered homepage,
 ## 3. Verify the live deployment
 
 - `/` shows the landing page; `/app?url=example.com` opens the browser audit UI.
-- `/healthz` shows the configured/available replica count. `/api/config` works through Cloudflare.
+- `/healthz` shows the configured/available replica count, without standbys. `/api/config` works through Cloudflare.
 - A representative `/api/audit` streams progress and ends with a report; exports still work.
 - Each replica returns HTTP 404 for `/`, `/app/` and frontend asset paths, HTTP 401 for an API request without the origin key, and HTTP 200 readiness at `/healthz`.
 - Take one origin out of the pool or stop it, let the health TTL expire, and confirm new requests use another healthy origin. Do not test by interrupting an accepted audit and expecting it to resume elsewhere.
