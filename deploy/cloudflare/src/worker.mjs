@@ -92,7 +92,7 @@ export default {
     return secure(response, response.ok ? immutable ? 'public, max-age=31536000, immutable' : html || url.pathname.startsWith('/app/') ? 'no-cache' : 'public, max-age=3600' : 'no-store');
   },
   async scheduled(_event, env, context) {
-    // Real HTTP readiness probes also wake idle replicas, subject to each provider's free-tier limits.
+    // Real HTTP readiness probes also keep primary replicas awake. Standby replicas are not probed here.
     context.waitUntil(router(env).fetch(new Request('https://router.internal/__probe', { method: 'POST' })).then(async (response) => {
       if (!response.ok) console.warn('No healthy audit backends');
       await response.body?.cancel();
