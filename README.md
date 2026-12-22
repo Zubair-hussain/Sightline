@@ -497,7 +497,7 @@ Desktop audits run entirely on your computer. The web version fetches the audite
 | **Cloudflare frontend + custom router** (recommended) | Cloudflare serves the frontend and routes API requests to identical Vercel, Render and Netlify replicas. Includes shared audit limits, capacity limits, streaming and health probes. Follow the [deployment guide](deploy/README.md). |
 | Vercel alone | Import the repo, set **Root Directory** to `web`, keep "Include files outside the root directory" on, and set `NEXT_PUBLIC_SITE_URL`. Audits run as Node.js functions (60 s declared duration) |
 | Docker | `docker run -p 8080:8080 ghcr.io/zubair-hussain/sightline:latest` (Next.js standalone image built by the **Website Docker image** workflow) |
-| Render API replica | `render.yaml` enables API-only mode and `/healthz`; enter the shared origin secret. Free services can still sleep or exhaust their monthly allowance. |
+| Render API replica | `render.yaml` enables API-only mode and `/healthz`; enter the shared origin secret. Free services share 750 hours a month, so mark this replica `"standby": true` in the router. |
 | Netlify API replica | `netlify.toml` deploys the same Next.js API from `web`; configure the shared origin secret. |
 | Any VPS / Fly.io / Railway | Use the `Dockerfile`, expose port 8080, set `SIGHTLINE_TRUST_PROXY=1` behind a proxy |
 
