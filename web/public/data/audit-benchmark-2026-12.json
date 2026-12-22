@@ -1,0 +1,194 @@
+{
+  "date": "2026-12-22",
+  "total": 24,
+  "lighthouse": {
+    "version": "13.9.1",
+    "found": 15,
+    "seconds": 19,
+    "scores": {
+      "performance": 35,
+      "accessibility": 66,
+      "best-practices": 96,
+      "seo": 69,
+      "agentic-browsing": 43
+    }
+  },
+  "sightline": {
+    "version": "1.1.2",
+    "found": 17,
+    "seconds": 3,
+    "score": 55
+  },
+  "either": 24,
+  "faults": [
+    {
+      "id": "description",
+      "group": "Search",
+      "fault": "No meta description",
+      "lighthouse": "meta-description",
+      "sightline": "seo.description"
+    },
+    {
+      "id": "h1",
+      "group": "Search",
+      "fault": "Two H1 headings",
+      "lighthouse": null,
+      "sightline": "seo.h1"
+    },
+    {
+      "id": "jsonld",
+      "group": "Search",
+      "fault": "Broken JSON-LD (trailing comma)",
+      "lighthouse": null,
+      "sightline": "seo.schema"
+    },
+    {
+      "id": "robots",
+      "group": "Search",
+      "fault": "Typo in robots.txt",
+      "lighthouse": "robots-txt",
+      "sightline": null
+    },
+    {
+      "id": "sitemap",
+      "group": "Search",
+      "fault": "No XML sitemap",
+      "lighthouse": null,
+      "sightline": "seo.sitemap"
+    },
+    {
+      "id": "ogimage",
+      "group": "Search",
+      "fault": "Share image returns 404",
+      "lighthouse": null,
+      "sightline": "seo.og-image-reach"
+    },
+    {
+      "id": "hreflang",
+      "group": "Search",
+      "fault": "Invalid hreflang code (en-UK)",
+      "lighthouse": null,
+      "sightline": "hreflang.codes"
+    },
+    {
+      "id": "broken",
+      "group": "Links",
+      "fault": "Link to a page that returns 404",
+      "lighthouse": null,
+      "sightline": "links.broken-internal"
+    },
+    {
+      "id": "chain",
+      "group": "Links",
+      "fault": "Two redirects in a row",
+      "lighthouse": null,
+      "sightline": "links.chains"
+    },
+    {
+      "id": "generic",
+      "group": "Links",
+      "fault": "\"Click here\" as link text",
+      "lighthouse": "link-text",
+      "sightline": "links.generic"
+    },
+    {
+      "id": "emptylink",
+      "group": "Links",
+      "fault": "Icon link with no text",
+      "lighthouse": "link-name",
+      "sightline": "links.text"
+    },
+    {
+      "id": "csp",
+      "group": "Security",
+      "fault": "No Content-Security-Policy",
+      "lighthouse": "csp-xss",
+      "sightline": "web.h.content-security-policy"
+    },
+    {
+      "id": "cookie",
+      "group": "Security",
+      "fault": "Session cookie without Secure or SameSite",
+      "lighthouse": null,
+      "sightline": "web.cookies"
+    },
+    {
+      "id": "key",
+      "group": "Security",
+      "fault": "Cloud access key left in a script",
+      "lighthouse": null,
+      "sightline": "secrets"
+    },
+    {
+      "id": "contrast",
+      "group": "Accessibility",
+      "fault": "Pale grey text on white",
+      "lighthouse": "color-contrast",
+      "sightline": null
+    },
+    {
+      "id": "alt",
+      "group": "Accessibility",
+      "fault": "Photo with no alt text",
+      "lighthouse": "image-alt",
+      "sightline": "seo.alt"
+    },
+    {
+      "id": "label",
+      "group": "Accessibility",
+      "fault": "Form field with no label",
+      "lighthouse": "label",
+      "sightline": "web.a11y-labels"
+    },
+    {
+      "id": "viewport",
+      "group": "Accessibility",
+      "fault": "No mobile viewport tag",
+      "lighthouse": "viewport-insight",
+      "sightline": null
+    },
+    {
+      "id": "image",
+      "group": "Speed",
+      "fault": "6.5 MB uncompressed photo",
+      "lighthouse": "image-delivery-insight",
+      "sightline": null
+    },
+    {
+      "id": "unusedjs",
+      "group": "Speed",
+      "fault": "260 KB of JavaScript that never runs",
+      "lighthouse": "unused-javascript",
+      "sightline": null
+    },
+    {
+      "id": "blocking",
+      "group": "Speed",
+      "fault": "Slow script that blocks the first paint",
+      "lighthouse": "render-blocking-insight",
+      "sightline": "web.blocking"
+    },
+    {
+      "id": "longtask",
+      "group": "Speed",
+      "fault": "Script that freezes the page for 400 ms",
+      "lighthouse": "long-tasks",
+      "sightline": null
+    },
+    {
+      "id": "shift",
+      "group": "Speed",
+      "fault": "Banner that pushes the page down",
+      "lighthouse": "cumulative-layout-shift",
+      "sightline": null
+    },
+    {
+      "id": "compression",
+      "group": "Speed",
+      "fault": "Page sent without compression",
+      "lighthouse": "document-latency-insight",
+      "sightline": "web.compression"
+    }
+  ],
+  "runs": 3
+}
