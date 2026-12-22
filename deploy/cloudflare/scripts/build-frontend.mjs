@@ -42,6 +42,11 @@ await mkdir(path.join(output, 'tools'), { recursive: true });
 for (const entry of await readdir(path.join(web, '.next/server/app/tools'))) {
   if (entry.endsWith('.html')) await cp(path.join(web, '.next/server/app/tools', entry), path.join(output, 'tools', entry));
 }
+// News articles: /news/<slug> from news/<slug>.html.
+await mkdir(path.join(output, 'news'), { recursive: true });
+for (const entry of await readdir(path.join(web, '.next/server/app/news'))) {
+  if (entry.endsWith('.html')) await cp(path.join(web, '.next/server/app/news', entry), path.join(output, 'news', entry));
+}
 // Guides: /guides/<slug> from guides/<slug>.html.
 await mkdir(path.join(output, 'guides'), { recursive: true });
 for (const entry of await readdir(path.join(web, '.next/server/app/guides'))) {
