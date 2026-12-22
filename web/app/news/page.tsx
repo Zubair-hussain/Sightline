@@ -145,6 +145,11 @@ export default function NewsPage() {
               </ul>
             </div>
 
+            <a className="content-card news-start news-next" href="/news/website-audit-tools-compared">
+              <img src="/assets/news/audit-tools-compared-og.png" width={1200} height={630} alt="" loading="lazy" decoding="async" />
+              <span><small>Tested 22 December 2026</small><strong>We planted 24 faults on a page. Which audit tool finds them?</strong>Lighthouse found 15 and Sightline found 17. See what each one missed.</span>
+            </a>
+
             <h2 className="news-h">Everything the package can do</h2>
             <nav className="news-jump" aria-label="Features">
               {FEATURES.map((f) => <a key={f.id} href={`#${f.id}`}>{f.title}</a>)}
