@@ -127,6 +127,92 @@ test('health failures cool down instead of probing on every request', async () =
   assert.equal(probes, 2);
 });
 
+const withStandby = (overrides, store) => create({
+  BACKENDS: JSON.stringify([
+    { name: 'vercel-a', url: 'https://a.example', maxInFlight: 1 },
+    { name: 'render', url: 'https://b.example', maxInFlight: 1, standby: true },
+  ]), ...overrides,
+}, store);
+const standbyCalls = () => calls.filter((c) => c.url.startsWith('https://b.'));
+const openStream = () => new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('x')); } }));
+
+test('a standby is never contacted by scheduled probes, health checks or normal traffic', async () => {
+  mock(() => new Response('done'));
+  const router = withStandby();
+  const env = { ROUTER: { idFromName: () => 'id', get: () => router } };
+  let scheduled;
+  await worker.scheduled({}, env, { waitUntil: (promise) => { scheduled = promise; } });
+  await scheduled;
+  assert.ok(calls.some((c) => c.url === 'https://a.example/healthz'), 'the primary is probed');
+  const health = await router.fetch(new Request('https://router.internal/healthz'));
+  assert.deepEqual(await health.json(), { status: 'ok', available: 1, configured: 1 });
+  for (let i = 0; i < 5; i++) assert.equal(await (await router.fetch(request())).text(), 'done');
+  assert.equal(standbyCalls().length, 0);
+});
+
+test('a standby takes over when the primaries are full, then traffic returns to them', async () => {
+  mock(openStream);
+  const router = withStandby();
+  const first = await router.fetch(request());
+  const second = await router.fetch(request());
+  assert.deepEqual(standbyCalls().map((c) => c.url), ['https://b.example/healthz', 'https://b.example/api/audit']);
+  assert.equal((await router.fetch(request())).status, 503, 'the standby keeps its own capacity limit');
+  await first.body.cancel();
+  const before = standbyCalls().length;
+  const third = await router.fetch(request());
+  assert.equal(third.status, 200);
+  assert.equal(standbyCalls().length, before);
+  await second.body.cancel();
+  await third.body.cancel();
+  assert.ok(router.backends.every((b) => b.inFlight === 0));
+});
+
+test('a standby takes over when the primaries are down or report overload', async () => {
+  globalThis.fetch = async (url) => {
+    calls.push({ url: String(url) });
+    if (String(url).startsWith('https://a.')) throw new Error('offline');
+    return String(url).endsWith('/healthz') ? Response.json({ status: 'ok', service: 'sightline-api' }) : new Response('from standby');
+  };
+  assert.equal(await (await withStandby().fetch(request())).text(), 'from standby');
+  mock((url) => url.startsWith('https://a.')
+    ? new Response('busy', { status: 503, headers: { 'x-sightline-retryable': '1' } })
+    : new Response('from standby'));
+  assert.equal(await (await withStandby().fetch(request())).text(), 'from standby');
+});
+
+test('a sleeping standby gives a quick retry answer and serves once it is awake', async () => {
+  let awake = false;
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push({ url: String(url) });
+    if (String(url).startsWith('https://a.')) throw new Error('offline');
+    if (!awake) return new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('timeout'))));
+    return String(url).endsWith('/healthz') ? Response.json({ status: 'ok', service: 'sightline-api' }) : new Response('from standby');
+  };
+  const router = withStandby({ HEALTH_TIMEOUT_MS: '100', FAILURE_COOLDOWN_MS: '100', HEALTH_TTL_MS: '100' });
+  const asleep = await router.fetch(request());
+  assert.equal(asleep.status, 503);
+  assert.ok(asleep.headers.get('retry-after'));
+  assert.equal(calls.filter((c) => c.url.endsWith('/api/audit')).length, 0, 'no audit is sent to a sleeping server');
+  awake = true;
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  assert.equal(await (await router.fetch(request())).text(), 'from standby');
+});
+
+test('simultaneous requests never exceed the capacity of a primary or a standby', async () => {
+  mock(openStream);
+  const router = withStandby();
+  const responses = await Promise.all(Array.from({ length: 6 }, () => router.fetch(request())));
+  assert.equal(responses.filter((r) => r.status === 200).length, 2);
+  assert.ok(router.backends.every((b) => b.inFlight === 1));
+  await Promise.all(responses.filter((r) => r.status === 200).map((r) => r.body.cancel()));
+});
+
+test('standby settings are validated', () => {
+  assert.throws(() => parseBackends('[{"name":"a","url":"https://a.example","standby":"yes"}]'), /true or false/);
+  assert.throws(() => parseBackends('[{"name":"a","url":"https://a.example","standby":true}]'), /At least one/);
+  assert.deepEqual(parseBackends('[]'), []);
+});
+
 test('rejects oversized streaming bodies, unknown routes and unsupported methods', async () => {
   const router = create();
   assert.equal((await router.fetch(request('/api/audit', { body: 'x'.repeat(10_001) }))).status, 413);
