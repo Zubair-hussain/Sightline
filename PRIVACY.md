@@ -27,7 +27,7 @@ When you run an audit in the web app, the address you enter is sent to our serve
 ## 4. The website sightaud.com
 
 - **Google Analytics and Google Tag Manager** measure visits (pages viewed, approximate location, device and browser). They can set cookies. In the EEA, the United Kingdom and Switzerland they stay off until you consent.
-- **Google AdSense** shows ads. Google and its partners can use cookies to show and measure ads. You can manage ad personalization at https://adssettings.google.com and learn how Google uses data at https://policies.google.com/technologies/partner-sites.
+- **Google AdSense** shows ads. Google and its partners can use cookies to show and measure ads. The key button in the sidebar turns ads off: your choice is saved in your browser only, and the ad script is then not loaded. You can manage ad personalization at https://adssettings.google.com and learn how Google uses data at https://policies.google.com/technologies/partner-sites.
 - **Zubair Chat** is a live chat in the bottom-right corner. An AI assistant answers instantly, and Zubair can join the same conversation. The messages you type, and any name or email you choose to give, are stored by the chat service so that replies can reach you. The chat widget does not use cookies.
 - **Blog:** blog posts are fetched from Blogger when the site is built; reading them does not send your data to Blogger from your browser.
 - **Downloads** are served from GitHub releases. GitHub sees your IP address when you download.
