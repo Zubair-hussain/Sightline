@@ -34,7 +34,7 @@ export function HeroForm() {
           </svg>
           <input
             type="text" name="url" inputMode="url" autoComplete="url" spellCheck={false}
-            placeholder="Enter a website, e.g. apple.com" aria-label="Website to audit"
+            placeholder="Website, e.g. apple.com" aria-label="Website to audit"
             value={url} onChange={(e) => setUrl(e.target.value)}
           />
         </label>
