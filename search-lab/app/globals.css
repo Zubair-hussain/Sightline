@@ -1,6 +1,6 @@
 :root { --bg: #050505; --glass: rgba(24,24,26,.72); --line: rgba(255,255,255,.1); --ink: #f5f5f7; --mute: #8e8e93; --green: #30d158; }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, "SF Pro Text", "Segoe UI", Inter, sans-serif; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font-lexend), -apple-system, "SF Pro Text", "Segoe UI", Inter, sans-serif; }
 a { color: var(--green); }
 .backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .stage { overflow-x: clip; position: relative; z-index: 1; min-height: 100vh; display: grid; place-items: center; padding: 28px 16px; }
@@ -69,3 +69,34 @@ th, td { text-align: start; padding: 8px 10px; border-bottom: 1px solid var(--li
 .tag.apply { background: rgba(48,209,88,.16); color: var(--green); }
 .tag.conditional { background: rgba(255,179,64,.16); color: #ffb340; }
 .tag.defensive-only { background: rgba(255,105,97,.16); color: #ff6961; }
+
+/* ---------- live steps ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+.working ol { list-style: none; margin: 22px 0 0; padding: 0; max-height: min(420px, 56vh); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.working li { position: relative; flex: none; padding: 7px 0 7px 26px; animation: rise .3s ease-out; }
+.working li::before { content: ''; position: absolute; left: 3px; top: 14px; width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+.working li strong { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.working li small { display: block; min-height: 1.5em; color: var(--mute); overflow-wrap: anywhere; }
+.working li.now::before { animation: pulse 1s ease-in-out infinite; }
+.working li.now strong { background: linear-gradient(90deg, #8e8e93 30%, #fff 50%, #8e8e93 70%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 1.3s linear infinite; }
+.working li small i { display: inline-block; width: 7px; height: 1em; margin-inline-start: 2px; vertical-align: -2px; background: var(--green); animation: blink .8s steps(2) infinite; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pulse { 50% { transform: scale(1.5); opacity: .5; } }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -20% 0; } }
+@keyframes blink { 50% { opacity: 0; } }
+.next { margin: 22px 0 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(48,209,88,.08); }
+@media (prefers-reduced-motion: reduce) { .working * , .working li::before { animation: none !important; } .working li.now strong { color: var(--ink); background: none; } }
+
+/* ---------- Google indexing ---------- */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-bottom: 20px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.04); }
+.tabs button { background: none; border: 0; border-radius: 11px; padding: 9px; color: var(--mute); font: inherit; font-weight: 600; cursor: pointer; } .tabs small { display: block; font-weight: 400; }
+.tabs button[aria-pressed=true] { background: rgba(48,209,88,.16); color: var(--ink); }
+.tabs button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.field { display: grid; gap: 7px; margin-top: 16px; font-weight: 600; } .field input, .field textarea { font-weight: 400; }
+.field input::file-selector-button { background: rgba(255,255,255,.1); color: var(--ink); border: 0; border-radius: 8px; padding: 6px 14px; margin-inline-end: 12px; font: inherit; cursor: pointer; }
+.fine.left { text-align: start; margin-top: 8px; overflow-wrap: anywhere; }
+.warn { margin: 12px 0; padding: 11px 14px; border-radius: 12px; background: rgba(255,179,64,.12); color: #ffcf8a; font-size: 14px; }
+.check { display: flex; gap: 10px; align-items: center; font-size: 14px; } .check input { width: 18px; height: 18px; accent-color: var(--green); }
+.working ol.all { max-height: 420px; overflow-y: auto; justify-content: flex-start; }
+.working li.failed::before { background: #ff6961; } .working li.failed small { color: #ff9d97; }
+.how { padding-inline-start: 20px; color: var(--mute); } .how li { margin: 8px 0; } .how strong { color: var(--ink); }
