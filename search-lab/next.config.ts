@@ -1,5 +1,15 @@
 import type { NextConfig } from 'next';
 
+/** The Google indexing page handles a private key, so it may only talk to itself and to Google's APIs. */
+const INDEXING_CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "connect-src 'self' https://oauth2.googleapis.com https://indexing.googleapis.com https://www.googleapis.com",
+  "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'", "object-src 'none'",
+].join('; ');
+
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -14,6 +24,9 @@ const config: NextConfig = {
         { key: 'X-Frame-Options', value: 'DENY' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       ],
+    }, {
+      source: '/google-indexing',
+      headers: [{ key: 'Content-Security-Policy', value: INDEXING_CSP }],
     }];
   },
 };
