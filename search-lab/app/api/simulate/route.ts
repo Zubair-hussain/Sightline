@@ -3,6 +3,7 @@ import { explain } from '@/lib/explain';
 import { simulate } from '@/lib/simulate';
 import { buildIndex, search } from '@/lib/bm25';
 import { toSerp } from '@/lib/snippet';
+import { buildTrace } from '@/lib/trace';
 import { parseInput } from '@/lib/validate';
 
 export const dynamic = 'force-dynamic';
@@ -16,5 +17,6 @@ export async function POST(req: Request) {
   const result = simulate(input.docs, input.queries, input.searches, input.seed);
   const index = buildIndex(input.docs);
   const serps = Object.fromEntries(input.queries.map((q) => [q, search(index, q, 10).map((h) => toSerp(h.doc, q, h.position))]));
-  return NextResponse.json({ result, explanations: explain(input.docs, input.queries, result), serps });
+  const explanations = explain(input.docs, input.queries, result);
+  return NextResponse.json({ result, explanations, serps, trace: buildTrace(input.docs, input.queries, result, explanations) });
 }
