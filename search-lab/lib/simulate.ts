@@ -16,7 +16,7 @@ export const PERSONAS: Persona[] = [
 ];
 
 export interface PageStats { id: string; url: string; title: string; impressions: number; clicks: number; ctr: number; avgPosition: number | null; positions: number[] }
-export interface QueryStats { query: string; searches: number; results: number }
+export interface QueryStats { query: string; searches: number; results: number; clicks: number }
 export interface SimResult { seed: number; searches: number; pages: PageStats[]; queries: QueryStats[] }
 
 /** Small seeded random generator, so the same inputs always give the same simulated numbers. */
@@ -39,7 +39,8 @@ export function simulate(docs: Doc[], queries: string[], searchesPerQuery: numbe
   const queryStats: QueryStats[] = [];
   for (const q of queries) {
     const hits = search(index, q, CTR_CURVE.length);
-    queryStats.push({ query: q, searches: searchesPerQuery, results: hits.length });
+    const stat: QueryStats = { query: q, searches: searchesPerQuery, results: hits.length, clicks: 0 };
+    queryStats.push(stat);
     const serps = hits.map((h) => toSerp(h.doc, q, h.position));
     const look = serps.map((s) => clickability(s, q).score);
     for (let n = 0; n < searchesPerQuery; n++) {
@@ -49,7 +50,7 @@ export function simulate(docs: Doc[], queries: string[], searchesPerQuery: numbe
         const st = stats.get(serps[i].doc.id)!;
         st.imp++; st.posSum += i + 1;
         const appeal = 1 + (look[i] - 1) * persona.pickiness;
-        if (rand() < Math.min(0.95, CTR_CURVE[i] * appeal)) st.clk++;
+        if (rand() < Math.min(0.95, CTR_CURVE[i] * appeal)) { st.clk++; stat.clicks++; }
       }
     }
   }
