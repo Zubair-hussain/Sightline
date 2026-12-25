@@ -265,6 +265,13 @@ test('the canonical host, workers.dev and local development are not redirected',
   assert.equal((await worker.fetch(new Request('http://sightaud.com/'), { ASSETS: env.ASSETS }, {})).status, 200, 'no CANONICAL_HOST, no redirect');
 });
 
+test('fonts are cached for a year, the rest of the web app is always revalidated', async () => {
+  const env = { ASSETS: { fetch: async () => new Response('ok') } };
+  const cache = async (path) => (await worker.fetch(new Request(`https://sightaud.com${path}`), env, {})).headers.get('cache-control');
+  assert.equal(await cache('/app/assets/fonts/lexend-latin-v6.woff2'), 'public, max-age=31536000, immutable');
+  assert.equal(await cache('/app/styles.css'), 'no-cache');
+});
+
 test('Cloudflare downloads redirect to a published installer and only to known filenames', async () => {
   globalThis.fetch = async (url, init) => { calls.push([String(url), init?.method]); return new Response(null, { status: 200 }); };
   const response = await worker.fetch(new Request('https://edge.example/download/windows'), {}, {});
