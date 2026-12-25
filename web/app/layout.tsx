@@ -73,6 +73,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* Consent defaults, then Google Tag Manager (which loads GA4) — first, so no tag runs before consent is set. */}
         <script dangerouslySetInnerHTML={{ __html: TAGS }} />
         {/* Design tokens shared with the desktop app (copied to public/app at build time). */}
+        <link rel="preload" href="/app/assets/fonts/lexend-latin-v6.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="stylesheet" href="/app/styles.css" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {/* Google AdSense (site pages only; the /app audit tool keeps its strict self-only CSP). */}
