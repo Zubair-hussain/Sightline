@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/meta';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
 import { PageHero } from '@/components/PageHero';
-import { SITE_URL } from '@/lib/content';
+import { INDEXING_URL, SITE_URL } from '@/lib/content';
 
 export const metadata: Metadata = {
   ...pageMeta({ title: "Impression check: simulate search ranking · Sightline", description: "Search Lab ranks your pages with BM25 and simulates impressions, clicks, CTR and position. It is a simulation: it never contacts Google.", path: "/tools/search-lab" }),
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 export const dynamic = 'force-static';
 
-const TOOL = 'https://sightline-search-lab.vercel.app';
+const TOOL = 'https://search-lab.sightaud.com';
 const REPO = 'https://github.com/Zubair-hussain/Sightline/tree/main/search-lab';
 
 export default function SearchLab() {
@@ -33,7 +33,7 @@ export default function SearchLab() {
           <div className="inner narrow content-card">
             <div className="prose">
               <h2>It is a simulation</h2>
-              <p>Search Lab never contacts Google, Google Analytics or Search Console, and it never creates fake traffic anywhere. Nothing is stored: pages you add live only in your browser and in the request.</p>
+              <p>The simulation never contacts Google, Google Analytics or Search Console, and it never creates fake traffic anywhere. Nothing is stored: pages you add live only in your browser and in the request.</p>
               <h2>How it works</h2>
               <ul>
                 <li><strong>Ranking.</strong> BM25 over the title (weighted three times), the description (twice) and the body, with a small stemmer so &ldquo;audit&rdquo; and &ldquo;audits&rdquo; match.</li>
@@ -41,8 +41,12 @@ export default function SearchLab() {
                 <li><strong>Simulated searchers.</strong> Quick skimmers, careful readers and thorough researchers click at published click-through averages by position. Runs are seeded, so the same input gives the same answer.</li>
                 <li><strong>46 SEO topics.</strong> The <a href="/glossary">SEO glossary</a> explains each one in plain English.</li>
               </ul>
+              <h2>Watch it work</h2>
+              <p>Each run shows its steps with the real numbers: the pages it read, the words in the index, how each phrase was ranked and how many simulated searchers clicked. The maths takes milliseconds, so the steps are slowed down for you to follow, and you can skip them.</p>
+              <h2>Ask Google to index your pages</h2>
+              <p>When your pages are live, the separate <a href={INDEXING_URL}>Google indexing request</a> sends your sitemap to Google from your own browser with your own key. That page does contact Google, and only when you press the button. Google still decides what to index.</p>
               <h2>Run it yourself</h2>
-              <p>The code is open source. To run your own copy, use the Docker image, the Render blueprint, or Vercel with the root directory set to <code>search-lab</code>. No environment variables are needed. The <a href={REPO}>README</a> has the details.</p>
+              <p>The code is open source. To run your own copy, use the Docker image, the Render blueprint, or Vercel with the root directory set to <code>search-lab</code>. Set <code>NEXT_PUBLIC_SITE_URL</code> to your own address. The <a href={REPO}>README</a> has the details.</p>
               <h2>Want real data?</h2>
               <p>Search Lab estimates. <a href="/tools/ranking-intelligence">Ranking Intelligence</a> shows what Google and Bing actually report for your site.</p>
             </div>
