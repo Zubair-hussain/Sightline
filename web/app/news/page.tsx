@@ -2,11 +2,12 @@ import type { Metadata } from 'next';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
 import { PageHero } from '@/components/PageHero';
 import { CopyCode } from '@/components/CopyCode';
-import { SITE_URL, REPO_URL } from '@/lib/content';
+import { INDEXING_URL, SITE_URL, REPO_URL } from '@/lib/content';
 
 const TITLE = 'Free website audit CLI on npm: Sightline features';
 const DESCRIPTION = 'Sightline on npm: a free SEO audit CLI and MCP server. Checks technical SEO, broken links, AI slop content, leaked keys and unused code. No sign-up.';
 const PUBLISHED = '2026-12-21';
+const UPDATED = '2026-12-25';
 const OG_ALT = 'Sightline, the free website audit tool';
 
 export const metadata: Metadata = {
@@ -94,7 +95,7 @@ export default function NewsPage() {
     '@graph': [
       {
         '@type': 'WebPage', '@id': `${url}#page`, url, name: TITLE, description: DESCRIPTION, inLanguage: 'en',
-        datePublished: PUBLISHED, dateModified: PUBLISHED,
+        datePublished: PUBLISHED, dateModified: UPDATED,
         primaryImageOfPage: { '@type': 'ImageObject', url: `${SITE_URL}/assets/og.png`, width: 1200, height: 630 },
         about: { '@id': `${url}#software` }, author: { '@id': `${SITE_URL}/#author` }, publisher: { '@id': `${SITE_URL}/#org` },
       },
@@ -149,6 +150,19 @@ export default function NewsPage() {
               <img src="/assets/news/audit-tools-compared-og.png" width={1200} height={630} alt="" loading="lazy" decoding="async" />
               <span><small>Tested 22 December 2026</small><strong>We planted 24 faults on a page. Which audit tool finds them?</strong>Lighthouse found 15 and Sightline found 17. See what each one missed.</span>
             </a>
+
+            <section className="content-card news-start" id="google-indexing" aria-labelledby="gi-h">
+              <p className="news-src"><time dateTime={UPDATED}>25 December 2026</time> · New in Search Lab</p>
+              <h2 id="gi-h">Ask Google to index your website</h2>
+              <p className="news-answer"><strong>Send your sitemap to Google from your own browser, with your own key.</strong> You see each request and Google&rsquo;s answer as it happens. The key is not uploaded or saved.</p>
+              <ul>
+                <li>Sitemaps work for any website you have verified in Search Console.</li>
+                <li>Single pages use Google&rsquo;s Indexing API, which Google allows only for job postings and livestreams.</li>
+                <li>Google decides whether to index a page. A request does not guarantee it.</li>
+              </ul>
+              <p>Search Lab&rsquo;s <a href="/tools/search-lab">ranking simulation</a> now also shows its work: which pages it read, how each search was ranked and who clicked.</p>
+              <p><a className="btn btn-primary btn-small" href={INDEXING_URL}>Request Google indexing</a></p>
+            </section>
 
             <h2 className="news-h">Everything the package can do</h2>
             <nav className="news-jump" aria-label="Features">
