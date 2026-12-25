@@ -35,6 +35,8 @@ const config: NextConfig = {
       { source: '/:path*', headers: securityHeaders },
       // The browser app is a static bundle that updates with every deploy: always revalidate.
       { source: '/app/:path*', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+      // Font files carry a version in their name, so browsers can keep them.
+      { source: '/app/assets/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     ];
   },
 };
