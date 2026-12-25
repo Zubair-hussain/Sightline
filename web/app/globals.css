@@ -1,6 +1,6 @@
 /* Landing-page additions on top of the app's design tokens (/app/styles.css). */
 html { scroll-behavior: smooth; }
-.hero .hero-sub { margin-top: 18px; font-size: 14px; letter-spacing: -0.224px; color: var(--ink-48); }
+.hero .hero-sub { margin-top: 18px; font-size: 14px; letter-spacing: 0; color: var(--ink-48); }
 .hero .shot { margin: 56px auto 0; max-width: 1100px; }
 .hero .shot { padding: 0; }
 .hero .shot video { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; border-radius: var(--r-lg); box-shadow: var(--product-shadow); background: #070F2E; }
@@ -90,7 +90,7 @@ html { scroll-behavior: smooth; }
 
 html, body { overflow-x: clip; }
 /* ---------- sidebar (replaces the top navigation on the website) ---------- */
-.site { --sb-w: 264px; padding-inline-start: var(--sb-w); transition: padding-inline-start .2s ease; }
+.site { --sb-w: 284px; padding-inline-start: var(--sb-w); transition: padding-inline-start .2s ease; }
 .site.sb-collapsed { --sb-w: 76px; }
 .sidebar { position: fixed; inset-block: 0; inset-inline-start: 0; width: var(--sb-w); z-index: 60; background: #0b0b0d; color: #e5e5ea; border-inline-end: 1px solid #2c2c2e; display: flex; flex-direction: column; padding: 14px 12px; overflow-y: auto; overflow-x: hidden; transition: width .2s ease, transform .2s ease; }
 .sb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 16px; }
@@ -105,13 +105,13 @@ html, body { overflow-x: clip; }
 .sb-section { margin-top: 10px; }
 .sb-title { margin: 14px 10px 8px; font-size: 11px; letter-spacing: .08em; color: #6e6e73; font-weight: 600; }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
-.sb-item { position: relative; width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #c7c7cc; background: none; border: 0; font: inherit; font-size: 15px; cursor: pointer; text-align: start; white-space: nowrap; }
+.sb-item { position: relative; width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; color: #c7c7cc; background: none; border: 0; font: inherit; font-size: 14px; cursor: pointer; text-align: start; white-space: nowrap; }
 .sb-item:hover { background: #1d1d1f; color: #fff; text-decoration: none; }
 .sb-item:focus-visible, .sb-toggle:focus-visible, .sb-sub a:focus-visible { outline: 2px solid var(--primary-on-dark, #2997ff); outline-offset: 1px; }
 .sb-item .si { flex: none; }
 .sb-caret { margin-inline-start: auto; display: grid; transition: transform .2s ease; }
 .sb-caret[data-open="true"] { transform: rotate(180deg); }
-.sb-badge { margin-inline-start: auto; background: #2997ff; color: #fff; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+.sb-badge { flex: none; margin-inline-start: auto; background: #2997ff; color: #fff; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
 .sb-sub { margin: 2px 0 6px 22px !important; padding-inline-start: 14px !important; border-inline-start: 1px solid #2c2c2e; }
 .sb-sub a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: #aeaeb2; font-size: 14px; }
 .sb-sub a:hover { background: #1d1d1f; color: #fff; text-decoration: none; }
@@ -122,7 +122,7 @@ html, body { overflow-x: clip; }
 .sb-collapsed .sb-item { justify-content: center; padding: 10px; width: 44px; }
 .sb-collapsed .sb-item[data-tip]:hover::after, .sb-collapsed .sb-item[data-tip]:focus-visible::after { content: attr(data-tip); position: fixed; inset-inline-start: 84px; background: #2c2c2e; color: #fff; font-size: 13px; padding: 6px 10px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.5); pointer-events: none; }
 @media (max-width: 833px) {
-  .site, .site.sb-collapsed { padding-inline-start: 0; --sb-w: 264px; }
+  .site, .site.sb-collapsed { padding-inline-start: 0; --sb-w: 284px; }
   .sidebar { transform: translateX(-100%); box-shadow: none; }
   [dir="rtl"] .sidebar { transform: translateX(100%); }
   .sb-open .sidebar { transform: none; box-shadow: 0 0 60px rgba(0,0,0,.6); }
@@ -995,6 +995,7 @@ main.home .downloads .card { position: relative; overflow: hidden; }
 .news-feature li { margin: 6px 0; }
 .news-feature pre, .news-start pre { background: #1d1d1f; color: #f5f5f7; padding: 14px 16px; border-radius: 10px; overflow-x: auto; font-size: 14px; margin: 0 0 10px; }
 .news-start a, .news-feature a { color: var(--primary); }
+.news-start a.btn-primary { color: #fff; }
 @media (max-width: 700px) { .news-feature { padding: 24px 20px; } .news-start h2 { font-size: 22px; } }
 .news-answer { font-size: 18px; line-height: 1.65; }
 .news-gif { margin: 18px 0 24px; }
