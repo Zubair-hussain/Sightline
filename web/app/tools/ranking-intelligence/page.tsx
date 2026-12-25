@@ -4,6 +4,7 @@ import { integrationStatus } from '@engine/intelligence';
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
 import { PageHero } from '@/components/PageHero';
 import { GscPanel } from '@/components/GscPanel';
+import { INDEXING_URL } from '@/lib/content';
 
 export const metadata: Metadata = {
   ...pageMeta({ title: "Ranking Intelligence: free ranking score · Sightline", description: "Connect Google Search Console, PageSpeed, Bing and IndexNow and get a free 0 to 100 ranking-readiness score for each page, with the top fixes.", path: "/tools/ranking-intelligence" }),
@@ -32,6 +33,7 @@ export default function RankingIntelligence() {
               </ul>
               <h2>Your search data</h2>
               <GscPanel />
+              <p>Not in Google yet? <a href={INDEXING_URL}>Send your sitemap to Google</a> with your own key, from your own browser.</p>
               <p>Keys are set on the server by whoever runs Sightline and are never sent to your browser. Self-hosting? See <a href="https://github.com/Zubair-hussain/Sightline/blob/main/docs/ranking-intelligence.md">the setup guide</a>.</p>
             </div>
           </div>
