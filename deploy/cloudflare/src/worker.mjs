@@ -87,7 +87,8 @@ export default {
     // Serve the shared browser UI at /app without forwarding any frontend traffic to replicas.
     if (url.pathname === '/app') url.pathname = '/app/';
     const response = await env.ASSETS.fetch(new Request(url, request));
-    const immutable = url.pathname.startsWith('/_next/static/');
+    // Built files and fonts have a hash or version in their name.
+    const immutable = ['/_next/static/', '/app/assets/fonts/'].some((dir) => url.pathname.startsWith(dir));
     const html = (response.headers.get('content-type') || '').includes('text/html');
     return secure(response, response.ok ? immutable ? 'public, max-age=31536000, immutable' : html || url.pathname.startsWith('/app/') ? 'no-cache' : 'public, max-age=3600' : 'no-store');
   },
