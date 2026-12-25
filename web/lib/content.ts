@@ -2,6 +2,8 @@
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://sightaud.com').replace(/\/$/, '');
 export const REPO_URL = 'https://github.com/Zubair-hussain/Sightline';
+/** Search Lab runs on its own subdomain, without analytics or ads, because this page handles a private key. */
+export const INDEXING_URL = 'https://search-lab.sightaud.com/google-indexing';
 
 export interface Feature { name: string; desc: string; app?: boolean }
 
