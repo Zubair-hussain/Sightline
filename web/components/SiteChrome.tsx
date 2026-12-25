@@ -1,4 +1,4 @@
-import { REPO_URL } from '@/lib/content';
+import { INDEXING_URL, REPO_URL } from '@/lib/content';
 import { FooterArt } from './Engraving';
 import { HeroRider } from './HeroRider';
 import { Glyph } from './Visuals';
@@ -34,6 +34,7 @@ export function SiteHeader({ base = '/' }: { base?: '' | '/' }) {
       items: [
         { label: 'Ranking Intelligence', href: '/tools/ranking-intelligence', icon: 'ai', badge: 'Beta' },
         { label: 'Impression check', href: '/tools/search-lab', icon: 'tests', badge: 'Beta' },
+        { label: 'Google indexing', href: INDEXING_URL, icon: 'news', badge: 'New' },
         { label: 'Open Graph checker', href: '/tools/og-checker', icon: 'features', badge: 'New' },
         { label: 'Sitemap generator', href: '/tools/sitemap-generator', icon: 'features', badge: 'Free' },
         { label: 'Weekly report', href: '/weekly-report', icon: 'how', badge: 'Free' },
@@ -54,7 +55,7 @@ export function SiteHeader({ base = '/' }: { base?: '' | '/' }) {
 export function SiteFooter({ base = '/' }: { base?: '' | '/' }) {
   const cols: { title: string; links: [string, string][] }[] = [
     { title: 'Product', links: [['Web app', '/app'], ['Download', `${base}#download`], ['Package', '/package'], ['News', '/news'], ['How it works', `${base}#how`], ['Test cases', '/guides/test-case-format'], ['GitHub', REPO_URL]] },
-    { title: 'Free tools', links: [['Open Graph checker', '/tools/og-checker'], ['Sitemap generator', '/tools/sitemap-generator'], ['Impression check', '/tools/search-lab'], ['Ranking Intelligence', '/tools/ranking-intelligence'], ['Weekly report', '/weekly-report']] },
+    { title: 'Free tools', links: [['Open Graph checker', '/tools/og-checker'], ['Sitemap generator', '/tools/sitemap-generator'], ['Impression check', '/tools/search-lab'], ['Google indexing', INDEXING_URL], ['Ranking Intelligence', '/tools/ranking-intelligence'], ['Weekly report', '/weekly-report']] },
     { title: 'Learn', links: [['Guides', '/guides'], ['Blog', '/blogs'], ['SEO glossary', '/glossary'], ['llms.txt', '/llms.txt']] },
   ];
   return (
