@@ -10,7 +10,7 @@ import { readPrivacy } from '@/lib/privacy';
 import { Testimonials } from '@/components/Testimonials';
 import { FEATURES, FAQ, MCP_TOOLS } from '@/lib/content';
 import { GUIDES, guidePath } from '@/lib/guides';
-import { SITE_URL } from '@/lib/content';
+import { INDEXING_URL, SITE_URL } from '@/lib/content';
 import { Glyph, FEATURE_ICON, ReportPreview, StepArt } from '@/components/Visuals';
 
 const faqJsonLd = {
@@ -42,6 +42,7 @@ const TOOLS = [
   { href: '/tools/sitemap-generator', icon: 'sitemap', badge: 'Free', title: 'Sitemap generator', text: 'Enter a domain, get its URL map, a ready sitemap.xml and setup steps for WordPress, Shopify, Next.js and more.' },
   { href: '/tools/search-lab', icon: 'eye', badge: 'Beta', title: 'Impression check', text: 'See how a search engine might rank your pages and how many impressions and clicks each one would get.' },
   { href: '/tools/ranking-intelligence', icon: 'chart', badge: 'Beta', title: 'Ranking Intelligence', text: 'Real numbers from Google Search Console, PageSpeed and Bing, side by side with the audit.' },
+  { href: INDEXING_URL, icon: 'search', badge: 'New', title: 'Google indexing', text: 'Send your sitemap to Google from your own browser with your own key, and see each answer as it arrives.' },
   { href: '/weekly-report', icon: 'mail', badge: 'Free', title: 'Weekly report', text: 'Your score, what changed and the top three fixes, in your inbox every week.' },
 ];
 
