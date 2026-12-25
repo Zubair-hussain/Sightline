@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { IntroCards } from './IntroCards';
+import { Working } from './Working';
 import type { Doc, Serp } from '@/lib/types';
 import type { SimResult } from '@/lib/simulate';
 import type { Explanation } from '@/lib/explain';
+import type { TraceStep } from '@/lib/trace';
 
 const STEPS = 4;
 const VOLUMES = [
@@ -33,7 +35,7 @@ function Row({ icon, title, sub, onClick, active }: { icon: string; title: strin
   );
 }
 
-interface Api { result: SimResult; explanations: Explanation[]; serps: Record<string, Serp[]> }
+interface Api { result: SimResult; explanations: Explanation[]; serps: Record<string, Serp[]>; trace: TraceStep[] }
 
 export function Lab() {
   const [intro, setIntro] = useState<boolean | null>(null);
@@ -62,20 +64,22 @@ export function Lab() {
   };
 
   const run = async (n = volume) => {
-    setBusy(true); setError('');
+    setBusy(true); setError(''); setData(null);
     try {
       const list = queries.split('\n').map((q) => q.trim()).filter(Boolean);
       const res = await fetch('/api/simulate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pages: own ?? undefined, queries: list, searches: n }) });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Something went wrong.');
-      setData(json); setSerpQuery(list[0] ?? ''); setStep(3);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong.'); }
-    setBusy(false);
+      setData(json); setSerpQuery(list[0] ?? '');
+    } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong.'); setBusy(false); }
   };
 
   if (intro === null) return null;
   if (intro) return <IntroCards onStart={startLab} />;
 
+  if (busy) return <div className="card"><Working steps={data?.trace ?? null} onDone={() => { setStep(3); setBusy(false); }} /></div>;
+
+  const ownUrls = (own ?? []).map((d) => d.url.trim()).filter((u) => /^https?:\/\//.test(u));
   return (
     <div className={`card${step === 3 ? ' wide' : ''}`}>
       <div className="steps" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS} aria-valuenow={step + 1}>
@@ -98,7 +102,7 @@ export function Lab() {
               <button type="button" className="pill primary" disabled={!own.length} onClick={() => setStep(1)}>Continue</button></div>
           </div>
         )}
-        <p className="fine">A simulation only. It never contacts Google, Google Analytics or Search Console.</p>
+        <p className="fine">A simulation only. It never contacts Google, Google Analytics or Search Console.<br />Want the real thing? <a href="/google-indexing">Ask Google to index your pages</a>.</p>
       </>)}
 
       {step === 1 && (<>
@@ -113,7 +117,6 @@ export function Lab() {
         <h1>How many searches?</h1>
         <p className="sub">Simulated people search each phrase this many times.</p>
         {VOLUMES.map((v) => <Row key={v.label} icon={v.icon} title={v.label} sub={v.sub} active={volume === v.n} onClick={() => { setVolume(v.n); void run(v.n); }} />)}
-        {busy && <p className="fine">Running the simulation…</p>}
       </>)}
 
       {step === 3 && data && (<>
@@ -129,13 +132,14 @@ export function Lab() {
         <select aria-label="Search phrase" value={serpQuery} onChange={(e) => setSerpQuery(e.target.value)}>{Object.keys(data.serps).map((q) => <option key={q}>{q}</option>)}</select>
         <ol className="serp">{(data.serps[serpQuery] ?? []).map((s) => (<li key={s.doc.id}><small>{s.displayUrl}</small><a href={s.doc.url} onClick={(e) => e.preventDefault()}>{s.title}</a><p>{s.snippet}</p></li>))}
           {!(data.serps[serpQuery] ?? []).length && <li><p>No page matches these words, so nothing is shown.</p></li>}</ol>
+        {ownUrls.length > 0 && <p className="next"><strong>Are these pages live?</strong> Ask Google to look at them. <a href={`/google-indexing#urls=${encodeURIComponent(ownUrls.join('\n'))}`}>Request Google indexing</a></p>}
         <p className="fine"><button type="button" className="linkish" onClick={() => setIntro(true)}>How it works</button> · Terms explained in the <a href="/glossary">glossary</a>.</p>
       </>)}
 
       {error && <p className="err" role="alert">{error}</p>}
       <div className="foot">
         <button type="button" className="pill" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>Back</button>
-        {step < 2 ? <button type="button" className="pill" disabled={busy} onClick={() => void run()}>Skip</button> : step === 3 ? <button type="button" className="pill" onClick={() => { setData(null); setStep(0); }}>Start over</button> : <span />}
+        {step < 2 ? <button type="button" className="pill" onClick={() => void run()}>Skip</button> : step === 3 ? <button type="button" className="pill" onClick={() => { setData(null); setStep(0); }}>Start over</button> : <span />}
       </div>
     </div>
   );
