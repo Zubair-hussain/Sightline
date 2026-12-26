@@ -1,4 +1,5 @@
-import * as cheerio from 'cheerio';
+import type { CheerioAPI } from 'cheerio';
+import { loadHtml } from './html';
 import { check, category, fetchUrl, pool, sameUrl } from './util';
 import { validateHreflang } from './iso';
 import type { Page } from './page';
@@ -96,10 +97,12 @@ export async function auditHreflang(page: Page, site: SiteInfo, log: (s: string)
   const targets = [...new Map(primary.filter((e) => !sameUrl(e.href, finalUrl)).map((e) => [e.href, e])).values()].slice(0, 30);
   log(`Verifying ${targets.length} alternate URL(s) for return tags`);
   await pool(targets, 5, async (e) => {
-    const r = await fetchUrl(e.href, { timeout: 12000 });
+    // These tags sit in <head>, so the first megabyte is enough.
+    const r = await fetchUrl(e.href, { timeout: 12000, maxBytes: 1024 * 1024 });
     e.status = r.status;
     if (r.status !== 200) return;
-    const $$ = cheerio.load(r.body);
+    let $$: CheerioAPI;
+    try { $$ = loadHtml(r.body); } catch { return; }
     const back: string[] = [];
     $$('link[rel="alternate" i][hreflang]').each((_, el) => { try { back.push(new URL($$(el).attr('href') || '', r.finalUrl).href); } catch { /* skip */ } });
     for (const b of parseLinkHeader(r.headers.link || '', r.finalUrl)) back.push(b.href);
