@@ -15,5 +15,5 @@
       "cheerio": ["./node_modules/cheerio"]
     }
   },
-  "include": ["lib/**/*.ts", "netlify/**/*.mts", "db/**/*.ts", "test/**/*.ts", "../types/**/*.d.ts", "../src/engine/**/*.ts"]
+  "include": ["lib/**/*.ts", "api/**/*.ts", "netlify/**/*.mts", "db/**/*.ts", "test/**/*.ts", "../types/**/*.d.ts", "../src/engine/**/*.ts"]
 }
