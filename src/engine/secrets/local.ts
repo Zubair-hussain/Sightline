@@ -105,7 +105,7 @@ export async function scanGitHistory(target: string, opts: LocalScanOptions = {}
     if (isGitUrl(target)) {
       tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'sightline-secrets-'));
       opts.onProgress?.(`Cloning ${target}`);
-      await run('git', ['clone', '--quiet', '--no-checkout', '--no-tags', target, tmp]);
+      await run('git', ['clone', '--quiet', '--no-checkout', '--no-tags', '--', target, tmp]);
       repo = tmp;
     }
     const raw: RawFinding[] = [];
@@ -120,7 +120,8 @@ export async function scanGitHistory(target: string, opts: LocalScanOptions = {}
       block = [];
     };
     const maxCommits = opts.maxCommits ?? 5000;
-    await run('git', ['-C', repo, 'log', '--all', '-p', '--no-color', '--no-ext-diff', '-U0', `--max-count=${maxCommits}`, '--format=%x00commit %H%x00%an%x00%aI'], (l) => {
+    // A repository's own config can name programs for Git to run (textconv, signature checks): switch those off.
+    await run('git', ['-C', repo, 'log', '--all', '-p', '--no-color', '--no-ext-diff', '--no-textconv', '--no-show-signature', '-U0', `--max-count=${maxCommits}`, '--format=%x00commit %H%x00%an%x00%aI'], (l) => {
       if (l.startsWith('\0commit ')) {
         flush();
         const [, sha, author, date] = l.split('\0');
