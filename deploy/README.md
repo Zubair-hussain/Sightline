@@ -103,11 +103,28 @@ npm run deploy
 
 The frontend packager reuses the existing Next.js build's pre-rendered homepage, not a separate design. It validates the expected output locations before copying. Cloudflare uploads only the static files and the custom router, with no Node audit engine or backend frontend. The initial `workers.dev` address and canonical URL must match. Run `wrangler tail` to inspect deployment errors; never log secrets or audit payloads.
 
+### One subdomain per backend
+
+The Worker also answers on a subdomain for each backend. They share the replicas, failover and limits above.
+
+| Address | Answers |
+| --- | --- |
+| `server.sightaud.com` | audits, sitemap, Open Graph, exports and config |
+| `amazon.sightaud.com` | Amazon listing audit (owner token) |
+| `intelligence.sightaud.com` | Ranking Intelligence, except Google sign-in, which stays on the main domain |
+| `weekly.sightaud.com` | weekly report sign-up |
+| `search-lab.sightaud.com` | Search Lab, on Vercel. Not served by this Worker |
+
+`/` on each lists its endpoints and `/healthz` its state. Anything else is a 404, and none of them serve the website or appear in search. The list is in `src/hosts.ts`; a test checks that `wrangler.jsonc` has the same names.
+
+**Read this before the first deploy with `routes`.** Wrangler makes the Worker's custom domains match that list exactly: it adds missing ones, creates their DNS records and certificates, and removes domains that are not listed. So `sightaud.com` and `www.sightaud.com` must stay in it, and `search-lab.sightaud.com` must never be added. Run the first deploy yourself with `npm run deploy` and watch it. Before relying on the GitHub deploy, check that its `CLOUDFLARE_API_TOKEN` can edit Workers routes and DNS for the zone.
+
 ## 3. Verify the live deployment
 
 - `/` shows the landing page; `/app?url=example.com` opens the browser audit UI.
 - `/healthz` shows the configured/available replica count, without standbys. `/api/config` works through Cloudflare.
 - A representative `/api/audit` streams progress and ends with a report; exports still work.
+- `https://server.sightaud.com/healthz` and the other subdomains answer; `https://server.sightaud.com/app` is a 404.
 - Each replica returns HTTP 404 for `/`, `/app/` and frontend asset paths, HTTP 401 for an API request without the origin key, and HTTP 200 readiness at `/healthz`.
 - Take one origin out of the pool or stop it, let the health TTL expire, and confirm new requests use another healthy origin. Do not test by interrupting an accepted audit and expecting it to resume elsewhere.
 
