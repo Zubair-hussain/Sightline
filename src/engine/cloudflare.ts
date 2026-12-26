@@ -48,9 +48,10 @@ function acceptsLegacyTls(host: string): Promise<boolean | null> {
   const attempt = (opts: tls.ConnectionOptions) => new Promise<boolean | null>((resolve) => {
     let s: tls.TLSSocket;
     try {
-      s = tls.connect({ host, port: 443, servername: host, minVersion: 'TLSv1', maxVersion: 'TLSv1.1', rejectUnauthorized: false, timeout: 8000, lookup: socketLookup(), ...opts }, () => { resolve(true); s.end(); });
+      s = tls.connect({ host, port: 443, servername: host, minVersion: 'TLSv1', maxVersion: 'TLSv1.1', timeout: 8000, lookup: socketLookup(), ...opts }, () => { resolve(true); s.end(); });
     } catch { resolve(null); return; }
-    s.on('error', (e: Error & { code?: string }) => resolve(/NO_PROTOCOLS|UNSUPPORTED_PROTOCOL|INVALID_COMMAND|no protocols available/i.test(`${e.code} ${e.message}`) && !/alert/i.test(e.message) ? null : false));
+    // The certificate is checked after the handshake, so a certificate error means the old version was accepted.
+    s.on('error', (e: Error & { code?: string }) => resolve(/CERT|SELF_SIGNED|UNABLE_TO_/.test(e.code ?? '') ? true : /NO_PROTOCOLS|UNSUPPORTED_PROTOCOL|INVALID_COMMAND|no protocols available/i.test(`${e.code} ${e.message}`) && !/alert/i.test(e.message) ? null : false));
     s.on('timeout', () => { s.destroy(); resolve(false); });
   });
   return isBoring ? attempt({}) : attempt({ ciphers: 'DEFAULT@SECLEVEL=0' });
