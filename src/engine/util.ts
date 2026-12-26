@@ -1,3 +1,5 @@
+import type { LookupFunction } from 'node:net';
+
 export const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 Sightline/1.0';
 
@@ -87,6 +89,14 @@ function headersToObject(h: globalThis.Headers): Headers {
 let requestGuard: ((url: URL) => Promise<void>) | null = null;
 export function setRequestGuard(fn: ((url: URL) => Promise<void>) | null): void { requestGuard = fn; }
 
+export type EngineFetch = (url: string, init: RequestInit) => Promise<Response>;
+/** The public web server swaps in a fetch and a DNS lookup that refuse private addresses when the socket connects. */
+let network: { fetch?: EngineFetch; lookup?: LookupFunction } = {};
+export function setNetwork(n: typeof network): void { network = n; }
+/** DNS lookup for raw sockets (TLS probes); undefined means Node's own. */
+export const socketLookup = (): LookupFunction | undefined => network.lookup;
+const send: EngineFetch = (url, init) => (network.fetch ?? fetch)(url, init);
+
 /** Fetch with manual redirect following so the full chain can be reported. */
 export async function fetchUrl(url: string, opts: FetchOptions = {}): Promise<FetchResult> {
   const {
@@ -111,7 +121,7 @@ export async function fetchUrl(url: string, opts: FetchOptions = {}): Promise<Fe
     const t0 = Date.now();
     let res: Response;
     try {
-      res = await fetch(current, {
+      res = await send(current, {
         method,
         redirect: 'manual',
         signal: ctrl.signal,
@@ -173,13 +183,20 @@ export async function fetchDataUrl(url: string, maxBytes = 400 * 1024): Promise<
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 10000);
     try {
-      const res = await fetch(current, { redirect: 'manual', signal: ctrl.signal, headers: { 'user-agent': UA, accept: 'image/*' } });
+      const res = await send(current, { redirect: 'manual', signal: ctrl.signal, headers: { 'user-agent': UA, accept: 'image/*' } });
       const loc = res.headers.get('location');
       if (res.status >= 300 && res.status < 400 && loc) { await res.body?.cancel().catch(() => undefined); current = new URL(loc, current).href; continue; }
       const type = (res.headers.get('content-type') || '').split(';')[0].trim();
       if (res.status !== 200 || !/^image\/(png|jpe?g|gif|webp|svg\+xml|x-icon|vnd\.microsoft\.icon|avif)$/.test(type)) return null;
-      const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.length > maxBytes) return null;
+      // Stop reading at the limit: the audited site decides how much it sends.
+      const chunks: Buffer[] = [];
+      let size = 0;
+      for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
+        size += chunk.length;
+        if (size > maxBytes) return null;
+        chunks.push(Buffer.from(chunk));
+      }
+      const buf = Buffer.concat(chunks);
       return `data:${type};base64,${buf.toString('base64')}`;
     } catch {
       return null;
