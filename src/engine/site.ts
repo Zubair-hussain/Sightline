@@ -1,11 +1,32 @@
-import * as cheerio from 'cheerio';
 import type { CheerioAPI } from 'cheerio';
+import { loadHtml, withinCpuLimit } from './html';
 import { fetchUrl, sameSite, stripHash, pool, type FetchResult } from './util';
 import { clean, type Page } from './page';
 
 export interface Robots {
   sitemaps: string[];
   isBlocked(path: string): boolean;
+}
+
+/**
+ * Matches a robots.txt path rule, where * is any text and a final $ is the end.
+ * The site writes these rules, so they are never turned into a RegExp: a rule
+ * with many stars would make one take practically forever.
+ */
+export function robotsMatch(rule: string, path: string): boolean {
+  const anchored = rule.endsWith('$');
+  const parts = (anchored ? rule.slice(0, -1) : rule).split('*');
+  const first = parts.shift()!;
+  if (!path.startsWith(first)) return false;
+  let at = first.length;
+  if (!parts.length) return !anchored || at === path.length;
+  const last = anchored ? parts.pop()! : '';
+  for (const part of parts) {
+    const i = path.indexOf(part, at);
+    if (i < 0) return false;
+    at = i + part.length;
+  }
+  return !anchored || (path.length - last.length >= at && path.endsWith(last));
 }
 
 /** Minimal robots.txt parser: groups, Allow/Disallow with longest match, * and $ wildcards. */
@@ -15,7 +36,8 @@ export function parseRobots(body: string): Robots {
   let cur: { agents: string[]; rules: Rule[] } | null = null;
   let lastWasAgent = false;
   const sitemaps: string[] = [];
-  for (const raw of body.split(/\r?\n/)) {
+  // Google reads the first 500 KiB of robots.txt and ignores the rest.
+  for (const raw of body.slice(0, 500 * 1024).split(/\r?\n/)) {
     const m = raw.replace(/#.*$/, '').trim().match(/^([A-Za-z-]+)\s*:\s*(.*)$/);
     if (!m) continue;
     const key = m[1].toLowerCase();
@@ -31,17 +53,12 @@ export function parseRobots(body: string): Robots {
     }
   }
   const rules = groups.filter((g) => g.agents.includes('*')).flatMap((g) => g.rules);
-  const toRe = (p: string) => {
-    const anchored = p.endsWith('$');
-    const core = (anchored ? p.slice(0, -1) : p).replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
-    return new RegExp('^' + core + (anchored ? '$' : ''));
-  };
   return {
     sitemaps,
     isBlocked(path: string) {
       let best: Rule | null = null;
       for (const r of rules) {
-        if (!toRe(r.path).test(path)) continue;
+        if (!robotsMatch(r.path, path)) continue;
         if (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.allow)) best = r;
       }
       return best ? !best.allow : false;
@@ -54,12 +71,12 @@ export interface SitemapAlternate { loc: string; hreflang: string; href: string 
 export function parseSitemapXml(xml: string) {
   const unesc = (s: string) => s.replace(/&amp;/g, '&').trim();
   const isIndex = /<sitemapindex/i.test(xml);
-  const locs = [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)].map((m) => unesc(m[1]));
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/gi)].map((m) => unesc(m[1])).filter(Boolean);
   const alternates: SitemapAlternate[] = [];
   if (!isIndex) {
     for (const block of xml.split(/<\/url>/i)) {
-      const loc = block.match(/<loc>\s*([^<]+?)\s*<\/loc>/i)?.[1];
-      if (!loc) continue;
+      const loc = block.match(/<loc>([^<]+)<\/loc>/i)?.[1];
+      if (!loc?.trim()) continue;
       for (const m of block.matchAll(/<xhtml:link[^>]*>/gi)) {
         const hl = m[0].match(/hreflang=["']([^"']+)/i)?.[1];
         const href = m[0].match(/href=["']([^"']+)/i)?.[1];
@@ -149,13 +166,16 @@ export function extractInternal($: CheerioAPI, base: string): string[] {
   return [...out];
 }
 
+const PAGE_MS = 3000;
+
 /** Breadth-first crawl of internal HTML pages. */
 export async function crawl(start: Page, maxPages: number, log: (s: string) => void): Promise<CrawledPage[]> {
   const pages: CrawledPage[] = [summarizePage(start.finalUrl, start.res, start.$)];
   if (maxPages <= 1) return pages;
   const seen = new Set([stripHash(start.finalUrl)]);
   let frontier = extractInternal(start.$, start.finalUrl);
-  while (frontier.length && pages.length < maxPages) {
+  let tooComplex = 0;
+  while (frontier.length && pages.length < maxPages && tooComplex < 2) {
     const batch: string[] = [];
     for (const u of frontier) {
       if (seen.has(u)) continue;
@@ -169,10 +189,20 @@ export async function crawl(start: Page, maxPages: number, log: (s: string) => v
       const res = await fetchUrl(u, { timeout: 12000 });
       const ct = res.headers['content-type'] || '';
       if (res.status && !ct.includes('html')) return;
-      const $ = cheerio.load(res.body);
-      pages.push(summarizePage(u, res, $));
+      // Two pages built to be slow are enough to stop crawling the site.
+      if (tooComplex >= 2) return;
+      let found: string[];
+      try {
+        const $ = loadHtml(res.body);
+        const summary = withinCpuLimit(PAGE_MS, () => { found = res.status === 200 ? extractInternal($, res.finalUrl) : []; return summarizePage(u, res, $); });
+        pages.push(summary);
+      } catch (err) {
+        tooComplex++;
+        log(`Skipped ${u}: ${(err as Error).message}`);
+        return;
+      }
       log(`Crawled ${pages.length}/${maxPages} pages`);
-      if (res.status === 200) frontier.push(...extractInternal($, res.finalUrl));
+      for (const link of found!) frontier.push(link);
     });
   }
   return pages;
