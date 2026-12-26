@@ -8,9 +8,36 @@ const API_METHODS = new Map([
   ['/api/intelligence/gsc/login', 'GET'], ['/api/intelligence/gsc/callback', 'GET'],
   ['/api/intelligence/gsc/sites', 'GET'], ['/api/intelligence/gsc/performance', 'POST'],
   ['/api/intelligence/gsc/inspect', 'POST'], ['/api/intelligence/gsc/logout', 'POST'],
+  // Amazon listings: owner only. "listing" starts a paid lookup, "result" collects it.
+  ['/api/amazon/listing', 'POST'], ['/api/amazon/result', 'POST'],
+]);
+
+/** Requests that make an outside call or a crawl spend the hourly allowance; everything else has a wider one. */
+const COSTLY = new Set(['/api/audit', '/api/sitemap', '/api/og', '/api/amazon/listing']);
+
+/** An audit streams at once, but these answer only when their work is done, so they may take longer to start. */
+const ANSWER_MS = new Map([
+  ['/api/sitemap', 60_000], ['/api/og', 30_000], ['/api/intelligence/psi', 60_000],
+  ['/api/amazon/listing', 30_000], ['/api/amazon/result', 30_000],
+]);
+
+const BODY_LIMIT = new Map([
+  ['/api/audit', 10_000], ['/api/sitemap', 10_000], ['/api/og', 10_000],
+  ['/api/amazon/listing', 4_000], ['/api/amazon/result', 1_000], ['/api/intelligence/readiness', 2_000_000],
 ]);
 
 const isIntelligence = (path) => path.startsWith('/api/intelligence/');
+const isGoogleSignIn = (path) => path.startsWith('/api/intelligence/gsc/');
+
+/** One home or phone gets a whole /64 of IPv6 addresses, so count the network, not each address in it. */
+export function rateKey(ip) {
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [head, tail] = ip.toLowerCase().split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
 
 export function json(value, status = 200, extra = {}) {
   return Response.json(value, { status, headers: { 'cache-control': 'no-store', ...extra } });
@@ -47,7 +74,7 @@ export function parseBackends(raw = '[]') {
   return backends;
 }
 
-async function boundedBody(request, limit) {
+export async function boundedBody(request, limit) {
   const length = Number(request.headers.get('content-length') || 0);
   if (length > limit) throw new Error('Request too large');
   if (!request.body) return new Uint8Array();
@@ -79,6 +106,7 @@ export class AuditRouter {
     this.standby = this.backends.filter((b) => b.standby);
     this.sequence = 0;
     this.rate = number(env.RATE_PER_HOUR, 20, 1, 10_000);
+    this.lightRate = number(env.LIGHT_RATE_PER_HOUR, 300, 1, 100_000);
     this.headerTimeout = number(env.HEADER_TIMEOUT_MS, 8000, 100, 60_000);
     this.healthTimeout = number(env.HEALTH_TIMEOUT_MS, 3000, 100, 15_000);
     this.healthTtl = number(env.HEALTH_TTL_MS, 30_000, 100, 300_000);
@@ -120,14 +148,14 @@ export class AuditRouter {
     backend.checkedAt = Date.now();
   }
 
-  /** Persistent token bucket: a burst of RATE_PER_HOUR, refilled over an hour. */
-  async allow(ip) {
-    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip));
-    const key = `rate:${Array.from(new Uint8Array(hash), (x) => x.toString(16).padStart(2, '0')).join('')}`;
+  /** Persistent token bucket: a burst of `rate`, refilled over an hour. `bucket` keeps separate allowances apart. */
+  async allow(ip, rate = this.rate, bucket = '') {
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(rateKey(ip)));
+    const key = `rate:${bucket}${Array.from(new Uint8Array(hash), (x) => x.toString(16).padStart(2, '0')).join('')}`;
     const now = Date.now();
     const accepted = await this.state.storage.transaction(async (tx) => {
       const prior = await tx.get(key);
-      const tokens = prior ? Math.min(this.rate, prior.tokens + (now - prior.at) * this.rate / 3_600_000) : this.rate;
+      const tokens = prior ? Math.min(rate, prior.tokens + (now - prior.at) * rate / 3_600_000) : rate;
       if (tokens < 1) return false;
       await tx.put(key, { tokens: tokens - 1, at: now });
       return true;
@@ -164,16 +192,20 @@ export class AuditRouter {
     if (request.headers.has('content-encoding')) return json({ error: 'Encoded request bodies are not supported' }, 415);
     let body;
     if (request.method === 'POST') {
-      try { body = await boundedBody(request, path === '/api/audit' || path === '/api/sitemap' || path === '/api/og' ? 10_000 : intel ? 100_000 : 4_000_000); }
+      try { body = await boundedBody(request, BODY_LIMIT.get(path) ?? (intel ? 100_000 : 4_000_000)); }
       catch { return json({ error: 'Request too large' }, 413); }
+      // The replicas always receive JSON from here, so a form on another website has to be refused at this point.
+      if (body.byteLength && !/^application\/json\b/i.test(request.headers.get('content-type') || '')) return json({ error: 'Send application/json' }, 415);
     }
     await this.probe();
     if (!this.choose(new Set())) await this.probe(false, this.standby);
     if (!this.choose(new Set()) && !this.choose(new Set(), this.standby)) return json({ error: 'All audit servers are busy or unavailable. Please retry shortly.' }, 503, { 'retry-after': '10' });
     const ip = request.headers.get('cf-connecting-ip') || 'unknown';
     // Intelligence POSTs spend third-party API quota, so they share the hourly bucket.
-    if ((path === '/api/audit' || path === '/api/sitemap' || path === '/api/og' || (intel && request.method === 'POST')) && !(await this.allow(ip))) {
-      return json({ error: `Rate limit: ${this.rate} audits per hour.` }, 429, { 'retry-after': String(Math.ceil(3600 / this.rate)) });
+    const costly = COSTLY.has(path) || (intel && request.method === 'POST');
+    if (costly ? !(await this.allow(ip)) : !(await this.allow(ip, this.lightRate, 'light:'))) {
+      const rate = costly ? this.rate : this.lightRate;
+      return json({ error: `Rate limit: ${rate} ${costly ? 'audits' : 'requests'} per hour.` }, 429, { 'retry-after': String(Math.ceil(3600 / rate)) });
     }
 
     const attempted = new Set();
@@ -195,11 +227,10 @@ export class AuditRouter {
         'x-sightline-origin-key': this.env.ORIGIN_SECRET,
         'x-sightline-client-ip': ip,
       });
-      if (intel) {
-        for (const key of ['authorization', 'cookie']) if (request.headers.has(key)) headers.set(key, request.headers.get(key));
-      }
+      if ((intel || path.startsWith('/api/amazon/')) && request.headers.has('authorization')) headers.set('authorization', request.headers.get('authorization'));
+      if (isGoogleSignIn(path) && request.headers.has('cookie')) headers.set('cookie', request.headers.get('cookie'));
       try {
-        const upstream = await this.timedFetch(`${backend.url}${path}${intel ? search : ''}`, { method: request.method, headers, body, signal: request.signal }, this.headerTimeout);
+        const upstream = await this.timedFetch(`${backend.url}${path}${intel ? search : ''}`, { method: request.method, headers, body, signal: request.signal }, Math.max(this.headerTimeout, ANSWER_MS.get(path) ?? (intel ? 25_000 : 0)));
         const safeRetry = upstream.status === 503 && upstream.headers.get('x-sightline-retryable') === '1';
         if (safeRetry || (request.method === 'GET' && [502, 503, 504].includes(upstream.status))) {
           await upstream.body?.cancel();
@@ -211,7 +242,7 @@ export class AuditRouter {
         for (const key of ['content-type', 'content-disposition', 'content-security-policy', 'retry-after']) {
           if (upstream.headers.has(key)) outputHeaders.set(key, upstream.headers.get(key));
         }
-        if (intel) {
+        if (isGoogleSignIn(path)) {
           // Google sign-in redirects and its session cookies must reach the browser.
           if (upstream.headers.has('location')) outputHeaders.set('location', upstream.headers.get('location'));
           for (const cookie of upstream.headers.getSetCookie()) outputHeaders.append('set-cookie', cookie);
