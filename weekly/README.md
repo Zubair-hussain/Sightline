@@ -29,6 +29,15 @@ Only the sightaud.com Worker can reach it. Calls to the `netlify.app` address wi
 5. **Cloudflare Worker.** Set the Worker's `WEEKLY_ORIGIN` variable to the Netlify site address and its `WEEKLY_ORIGIN_SECRET` secret to the same value as above, then redeploy the Worker.
 6. **Website.** Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` in the repository variables used by the Cloudflare deploy.
 
+## A second copy on Vercel
+
+The same code also runs on Vercel, so sign-ups keep working if one host is down.
+
+1. New Vercel project from the same repository with **Root Directory `weekly`**. `vercel.json` has the rest.
+2. Add the same variables, with the **same values**, as on Netlify. Both copies use one database, so limits and duplicates are shared.
+3. Open `/healthz` on the new address. It says `ok` when every variable is set.
+4. Set the Worker's `WEEKLY_ORIGIN` to both addresses with a comma between them, then redeploy the Worker. Sign-ups are shared between them, and when one cannot be reached the other is tried.
+
 ## Develop
 
 ```
