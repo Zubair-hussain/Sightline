@@ -5,6 +5,7 @@ import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
 import { PageHero } from '@/components/PageHero';
 import { formatDate, getPost, getPosts, postPath } from '@/lib/blogger';
 import { SITE_URL } from '@/lib/content';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 600;
 /** Posts published after the last build render on demand where the server supports it (Vercel, Docker). */
@@ -55,7 +56,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
             </div>
           </div>
         </article>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       </main>
       <SiteFooter />
     </>
