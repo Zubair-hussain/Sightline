@@ -4,9 +4,10 @@ import { clean, type Page } from './page';
 
 export interface TlsInfo { protocol: string | null; issuer: string; validTo: string; daysLeft: number; subject: string; altNames: string }
 
+/** Null when the certificate is not trusted. The page itself was loaded with the same check, so an audited site passes it. */
 export function getTlsInfo(host: string): Promise<TlsInfo | null> {
   return new Promise((resolve) => {
-    const socket = tls.connect({ host, port: 443, servername: host, timeout: 10000, rejectUnauthorized: false, lookup: socketLookup() }, () => {
+    const socket = tls.connect({ host, port: 443, servername: host, timeout: 10000, lookup: socketLookup() }, () => {
       const cert = socket.getPeerCertificate();
       const validTo = cert.valid_to;
       resolve({
