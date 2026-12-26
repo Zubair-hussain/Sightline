@@ -1,6 +1,7 @@
 import type { CheerioAPI } from 'cheerio';
 import { check } from './util';
 import { clean } from './page';
+import { copyOf } from './html';
 
 /**
  * Low-value ("AI slop") content signals.
@@ -45,7 +46,7 @@ export interface ContentSignals {
 
 function mainText($: CheerioAPI): { text: string; root: ReturnType<CheerioAPI> } {
   const root = $('article').first().length ? $('article').first() : $('main').first().length ? $('main').first() : $('body');
-  const copy = root.clone();
+  const copy = copyOf($, root);
   copy.find('script,style,noscript,svg,template,nav,header,footer,aside,form,iframe,.ad,.ads,.advert,[class*="cookie"],[id*="cookie"]').remove();
   return { text: clean(copy.text()), root };
 }
@@ -78,10 +79,10 @@ export function measureContent($: CheerioAPI, finalUrl: string): ContentSignals 
   const quotes = (text.match(/[\u201c"][^\u201d"]{8,}[\u201d"]/g) ?? []).length;
   const firstHand = (text.match(FIRST_HAND) ?? []).length;
 
-  const headingEls = $('h2,h3').map((_, el) => clean($(el).text())).get().filter(Boolean);
+  const headingEls = $('h2,h3').toArray().map((el) => clean($(el).text())).filter(Boolean);
   const genericHeadings = headingEls.filter((h) => GENERIC_HEADINGS.test(h)).length;
 
-  const links = root.find('a[href]').map((_, el) => ({ href: $(el).attr('href') ?? '', rel: ($(el).attr('rel') ?? '').toLowerCase() })).get();
+  const links = copyOf($, root).find('a[href]').toArray().map((el) => ({ href: $(el).attr('href') ?? '', rel: ($(el).attr('rel') ?? '').toLowerCase() }));
   let host = '';
   try { host = new URL(finalUrl).hostname.replace(/^www\./, ''); } catch { /* keep empty */ }
   const external = links.filter((l) => { try { const u = new URL(l.href, finalUrl); return /^https?:$/.test(u.protocol) && u.hostname.replace(/^www\./, '') !== host; } catch { return false; } });
@@ -92,7 +93,7 @@ export function measureContent($: CheerioAPI, finalUrl: string): ContentSignals 
   const hasAuthor = !!$('[rel="author"], [itemprop="author"], meta[name="author"][content], meta[property="article:author"][content], .author, .byline, [class*="byline"], [class*="author-name"]').length
     || /\b(by|written by|author)\s+[A-Z][a-z]+/.test(text.slice(0, 600));
   const hasDate = !!$('time[datetime], meta[property="article:published_time"], meta[itemprop="datePublished"], [itemprop="dateModified"]').length;
-  const labels = $('a[href]').map((_, el) => `${$(el).text()} ${$(el).attr('href')}`.toLowerCase()).get().join(' ');
+  const labels = $('a[href]').toArray().map((el) => `${$(el).text()} ${$(el).attr('href')}`.toLowerCase()).join(' ');
   const hasTrustPages = /about/.test(labels) && /(contact|privacy|terms)/.test(labels);
 
   return {
