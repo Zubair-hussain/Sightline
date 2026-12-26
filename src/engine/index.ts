@@ -1,5 +1,6 @@
 import { normalizeInputUrl, failedCategory, fetchUrl } from './util';
 import { loadPage, clean } from './page';
+import { withinCpuLimit } from './html';
 import { discoverSite, crawl, type SiteInfo } from './site';
 import { auditSeo } from './seo';
 import { auditHreflang } from './hreflang';
@@ -89,9 +90,10 @@ export async function runAudit(
         return { status: r.status, headers: r.headers, bytes: r.bytes };
       }).catch(() => null)
     : null;
-  await run('seo', () => auditSeo(page, site, ogReach ? [ogReach] : []));
-  await run('hreflang', (log) => auditHreflang(page, site, log));
-  await run('links', (log) => auditLinks(page, opts.maxLinks, log));
+  await run('seo', () => withinCpuLimit(10_000, () => auditSeo(page, site, ogReach ? [ogReach] : [])));
+  // Both read the whole page before their first request, which is the part this limits.
+  await run('hreflang', (log) => withinCpuLimit(10_000, () => auditHreflang(page, site, log)));
+  await run('links', (log) => withinCpuLimit(10_000, () => auditLinks(page, opts.maxLinks, log)));
   await run('website', (log) => auditWebsite(page, log));
   await run('cloudflare', (log) => auditCloudflare(page, opts.cloudflareToken, log));
   await run('security', (log) => auditSecurity(page, opts.cloudflareToken, log));
