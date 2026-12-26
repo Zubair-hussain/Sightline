@@ -3,6 +3,8 @@
  * The Worker is the only way in: it adds a shared key the backend checks, and the visitor's address,
  * which the backend trusts only because of that key. Anything else is refused here.
  */
+import { boundedBody } from './router.mjs';
+
 const ROUTES = new Map([
   ['/api/weekly/subscribe', ['POST']],
 ]);
@@ -13,6 +15,21 @@ const reply = (body, status, extra = {}) => new Response(JSON.stringify(body), {
 
 export const isWeekly = (pathname) => pathname.startsWith('/api/weekly/');
 
+const originsOf = (env) => String(env.WEEKLY_ORIGIN || '').split(',').map((o) => o.trim()).filter(Boolean);
+
+/** How many weekly backends are ready. Same answer shape as the audit API's /healthz. */
+export async function weeklyHealth(env) {
+  const origins = originsOf(env);
+  const ready = await Promise.all(origins.map(async (origin) => {
+    try {
+      const res = await fetch(new URL('/healthz', origin), { redirect: 'manual', signal: AbortSignal.timeout(5000) });
+      return res.ok && (await res.json()).service === 'sightline-weekly';
+    } catch { return false; }
+  }));
+  const available = ready.filter(Boolean).length;
+  return reply({ status: !available ? 'unavailable' : available === origins.length ? 'ok' : 'degraded', available, configured: origins.length }, available ? 200 : 503);
+}
+
 export async function weeklyProxy(request, env) {
   const url = new URL(request.url);
   const methods = ROUTES.get(url.pathname);
@@ -20,7 +37,7 @@ export async function weeklyProxy(request, env) {
   if (!methods.includes(request.method)) return reply({ error: 'Method not allowed' }, 405, { allow: methods.join(', ') });
   if (!env.WEEKLY_ORIGIN || !env.WEEKLY_ORIGIN_SECRET) return reply({ error: 'Weekly reports are not set up yet.' }, 503);
 
-  const origins = String(env.WEEKLY_ORIGIN).split(',').map((o) => o.trim()).filter(Boolean);
+  const origins = originsOf(env);
   const headers = new Headers();
   const type = request.headers.get('content-type');
   if (type) headers.set('content-type', type);
@@ -29,8 +46,9 @@ export async function weeklyProxy(request, env) {
 
   let body;
   if (request.method === 'POST') {
-    body = await request.text();
-    if (body.length > 4000) return reply({ error: 'Request too large' }, 413);
+    if (!/^application\/json\b/i.test(type || '')) return reply({ error: 'Send application/json' }, 415);
+    try { body = new TextDecoder().decode(await boundedBody(request, 4000)); }
+    catch { return reply({ error: 'Request too large' }, 413); }
   }
   // Spread sign-ups across the weekly backends: start at a random one and move to the next when one is
   // down or overloaded (network error, 502, 503, 504). A sign-up is safe to repeat, the backend upserts.
