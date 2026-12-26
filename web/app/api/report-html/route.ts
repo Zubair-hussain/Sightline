@@ -17,7 +17,7 @@ export async function POST(req: Request): Promise<Response> {
     return new Response(html, {
       headers: {
         'content-type': 'text/html; charset=utf-8',
-        'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-src https: http:",
+        'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-src https: http:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox",
         'cache-control': 'no-store',
       },
     });
