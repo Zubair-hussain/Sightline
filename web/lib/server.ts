@@ -1,8 +1,10 @@
 import 'server-only';
 import { installPublicGuard, createRateLimiter, DOWNLOADS } from '@engine/public-guard';
+import { guardedFetch } from '@/lib/guarded-fetch';
+import { sameSecret } from '@/lib/secret';
 
 // Every outgoing request made by the engine in this server is checked against private/internal addresses.
-installPublicGuard();
+installPublicGuard(guardedFetch);
 
 export { DOWNLOADS };
 export const RATE_PER_HOUR = Number(process.env.SIGHTLINE_RATE_PER_HOUR || 20);
@@ -21,13 +23,13 @@ export const slots = {
 
 /** Client IP: trusted proxy headers on Vercel or when SIGHTLINE_TRUST_PROXY is set. */
 export function clientIp(req: Request): string {
-  const secret = process.env.SIGHTLINE_ORIGIN_SECRET;
-  if (secret && req.headers.get('x-sightline-origin-key') === secret) {
+  if (sameSecret(req.headers.get('x-sightline-origin-key'), process.env.SIGHTLINE_ORIGIN_SECRET)) {
     return req.headers.get('x-sightline-client-ip') || 'router';
   }
   const trust = Boolean(process.env.VERCEL || process.env.SIGHTLINE_TRUST_PROXY);
-  const fwd = trust ? (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() : '';
-  return fwd || req.headers.get('x-real-ip') || 'local';
+  // Without a trusted proxy anyone can send these headers, and a new made-up address would mean a new allowance.
+  if (!trust) return 'local';
+  return (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'local';
 }
 
 export function json(data: unknown, status = 200): Response {
@@ -35,7 +37,15 @@ export function json(data: unknown, status = 200): Response {
 }
 
 export async function readJson<T>(req: Request, limitBytes: number): Promise<T> {
-  const text = await req.text();
-  if (text.length > limitBytes) throw new Error('Request too large');
-  return JSON.parse(text) as T;
+  // A form on another website can only send text/plain or form data, so asking for JSON keeps such posts out.
+  if (!/^application\/json\b/i.test(req.headers.get('content-type') || '')) throw new Error('Send application/json');
+  if (Number(req.headers.get('content-length') || 0) > limitBytes || !req.body) throw new Error('Request too large or empty');
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of req.body as unknown as AsyncIterable<Uint8Array>) {
+    size += chunk.byteLength;
+    if (size > limitBytes) throw new Error('Request too large');
+    chunks.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString('utf8')) as T;
 }
