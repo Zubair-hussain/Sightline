@@ -3,6 +3,7 @@ import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
 import { PageHero } from '@/components/PageHero';
 import { blogConfigured, formatDate, getPosts, postPath } from '@/lib/blogger';
 import { SITE_URL } from '@/lib/content';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export const revalidate = 600;
 
@@ -44,7 +45,7 @@ export default async function BlogIndex() {
             )}
           </div>
         </section>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       </main>
       <SiteFooter />
     </>
