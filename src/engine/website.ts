@@ -1,12 +1,12 @@
 import * as tls from 'node:tls';
-import { check, category, fetchUrl, fmtBytes } from './util';
+import { check, category, fetchUrl, fmtBytes, socketLookup } from './util';
 import { clean, type Page } from './page';
 
 export interface TlsInfo { protocol: string | null; issuer: string; validTo: string; daysLeft: number; subject: string; altNames: string }
 
 export function getTlsInfo(host: string): Promise<TlsInfo | null> {
   return new Promise((resolve) => {
-    const socket = tls.connect({ host, port: 443, servername: host, timeout: 10000, rejectUnauthorized: false }, () => {
+    const socket = tls.connect({ host, port: 443, servername: host, timeout: 10000, rejectUnauthorized: false, lookup: socketLookup() }, () => {
       const cert = socket.getPeerCertificate();
       const validTo = cert.valid_to;
       resolve({
@@ -150,7 +150,7 @@ export async function auditWebsite(page: Page, log: (s: string) => void): Promis
     ? check('web.html-size', 'HTML size', 'pass', fmtBytes(res.bytes))
     : check('web.html-size', 'HTML size', res.bytes < 600 * 1024 ? 'warn' : 'fail', `${fmtBytes(res.bytes)} of HTML (target < 200 KB).`));
 
-  const blocking = $('head script[src]').filter((_, el) => !$(el).attr('async') && !$(el).attr('defer') && $(el).attr('type') !== 'module').map((_, el) => $(el).attr('src') || '').get();
+  const blocking = $('head script[src]').filter((_, el) => !$(el).attr('async') && !$(el).attr('defer') && $(el).attr('type') !== 'module').toArray().map((el) => $(el).attr('src') || '');
   checks.push(blocking.length
     ? check('web.blocking', 'Render-blocking scripts', blocking.length > 2 ? 'fail' : 'warn', `${blocking.length} synchronous script(s) in <head>.`, { items: blocking, fix: 'Add defer or async, or move scripts to the end of <body>.', weight: 1.5 })
     : check('web.blocking', 'Render-blocking scripts', 'pass', 'No synchronous scripts in <head>.', { weight: 1.5 }));
@@ -167,11 +167,11 @@ export async function auditWebsite(page: Page, log: (s: string) => void): Promis
       ? check('web.lazy', 'Lazy-loaded images', 'warn', `${notLazy} below-the-fold candidates are not loading="lazy".`, { weight: 0.5 })
       : check('web.lazy', 'Lazy-loaded images', 'pass', 'Offscreen images use lazy loading.', { weight: 0.5 }));
   }
-  const legacyFormats = imgs.map((_, el) => $(el).attr('src') || '').get().filter((s) => /\.(jpe?g|png|gif|bmp)(\?|$)/i.test(s));
+  const legacyFormats = imgs.toArray().map((el) => $(el).attr('src') || '').filter((s) => /\.(jpe?g|png|gif|bmp)(\?|$)/i.test(s));
   if (legacyFormats.length > 3) checks.push(check('web.img-format', 'Modern image formats', 'warn', `${legacyFormats.length} images use JPEG/PNG/GIF.`, { items: legacyFormats.slice(0, 20), fix: 'Serve WebP or AVIF via <picture> or your CDN.', weight: 0.5 }));
 
   if (u.protocol === 'https:') {
-    const mixed = $('script[src^="http:"], link[href^="http:"][rel="stylesheet"], img[src^="http:"], iframe[src^="http:"]').map((_, el) => $(el).attr('src') || $(el).attr('href') || '').get();
+    const mixed = $('script[src^="http:"], link[href^="http:"][rel="stylesheet"], img[src^="http:"], iframe[src^="http:"]').toArray().map((el) => $(el).attr('src') || $(el).attr('href') || '');
     checks.push(mixed.length
       ? check('web.mixed', 'Mixed content', 'fail', `${mixed.length} resource(s) load over http:// on an https page.`, { items: mixed, weight: 2 })
       : check('web.mixed', 'Mixed content', 'pass', 'No insecure subresources.', { weight: 2 }));
@@ -179,10 +179,12 @@ export async function auditWebsite(page: Page, log: (s: string) => void): Promis
 
   // Accessibility basics
   const inputs = $('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), select, textarea');
+  // Looked up as a set: the page chooses its ids, so they never go into a selector.
+  const labelled = new Set($('label[for]').toArray().map((el) => $(el).attr('for')));
   const unlabeled = inputs.filter((_, el) => {
     const e = $(el);
     const id = e.attr('id');
-    return !e.attr('aria-label') && !e.attr('aria-labelledby') && !e.attr('title') && !(id && $(`label[for="${id}"]`).length) && !e.closest('label').length;
+    return !e.attr('aria-label') && !e.attr('aria-labelledby') && !e.attr('title') && !(id && labelled.has(id)) && !e.closest('label').length;
   }).length;
   if (inputs.length) checks.push(unlabeled
     ? check('web.a11y-labels', 'Form field labels', 'warn', `${unlabeled} of ${inputs.length} form field(s) have no label.`)
