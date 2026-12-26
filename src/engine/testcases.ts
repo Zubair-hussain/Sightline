@@ -116,7 +116,8 @@ export function generateTestCases(report: SL.Report): SL.TestCase[] {
 }
 
 // ---------- exports ----------
-const csvCell = (v: string) => `"${v.replace(/"/g, '""')}"`;
+/** Text from an audited site must not run as a spreadsheet formula, so cells starting with one get a leading apostrophe. */
+const csvCell = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
 
 export function testCasesToCsv(cases: SL.TestCase[]): string {
   const head = ['ID', 'Area', 'Title', 'Priority', 'Type', 'Preconditions', 'Steps', 'Expected result', 'Status', 'Evidence', 'Notes'];
