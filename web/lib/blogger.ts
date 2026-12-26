@@ -78,7 +78,7 @@ export function articleOf(html: string): { body: string; description?: string } 
 /** Removes scripts, styles, comments, inline event handlers, javascript: links and non-video iframes from post HTML. */
 export function sanitize(html: string): string {
   const $ = cheerio.load(html, null, false);
-  $('script, style, noscript, title, head, object, embed, form, base, meta, link').remove();
+  $('script, style, noscript, title, head, object, embed, form, base, meta, link, animate, set').remove();
   // HTML comments stay in the page source, where anyone can read them: drop them.
   $.root().find('*').addBack().contents().filter((_, n) => n.type === 'comment').remove();
   // The page already renders the post title as its only <h1>.
@@ -86,13 +86,14 @@ export function sanitize(html: string): string {
   $('iframe').each((_, el) => {
     const src = $(el).attr('src') || '';
     if (!/^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com|player\.vimeo\.com)\//.test(src)) $(el).remove();
-    else $(el).attr('loading', 'lazy');
+    else $(el).attr('loading', 'lazy').removeAttr('srcdoc');
   });
   $('*').each((_, el) => {
     if (el.type !== 'tag') return;
     for (const name of Object.keys(el.attribs)) {
-      const value = el.attribs[name];
-      if (/^on/i.test(name) || ((name === 'href' || name === 'src') && /^\s*(javascript|data|vbscript):/i.test(value) && !/^data:image\//i.test(value))) {
+      // Browsers ignore spaces and control characters inside a scheme, so drop them before checking.
+      const value = el.attribs[name].replace(/[\u0000-\u0020]/g, '');
+      if (/^on/i.test(name) || (/^(href|src|xlink:href|action|formaction)$/i.test(name) && /^(javascript|data|vbscript):/i.test(value) && !/^data:image\//i.test(value))) {
         $(el).removeAttr(name);
       }
     }
