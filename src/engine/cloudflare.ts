@@ -1,6 +1,6 @@
 import { promises as dns } from 'node:dns';
 import * as tls from 'node:tls';
-import { check, category, fetchUrl } from './util';
+import { check, category, fetchUrl, socketLookup } from './util';
 import type { Page } from './page';
 
 const CF_V4 = [
@@ -48,7 +48,7 @@ function acceptsLegacyTls(host: string): Promise<boolean | null> {
   const attempt = (opts: tls.ConnectionOptions) => new Promise<boolean | null>((resolve) => {
     let s: tls.TLSSocket;
     try {
-      s = tls.connect({ host, port: 443, servername: host, minVersion: 'TLSv1', maxVersion: 'TLSv1.1', rejectUnauthorized: false, timeout: 8000, ...opts }, () => { resolve(true); s.end(); });
+      s = tls.connect({ host, port: 443, servername: host, minVersion: 'TLSv1', maxVersion: 'TLSv1.1', rejectUnauthorized: false, timeout: 8000, lookup: socketLookup(), ...opts }, () => { resolve(true); s.end(); });
     } catch { resolve(null); return; }
     s.on('error', (e: Error & { code?: string }) => resolve(/NO_PROTOCOLS|UNSUPPORTED_PROTOCOL|INVALID_COMMAND|no protocols available/i.test(`${e.code} ${e.message}`) && !/alert/i.test(e.message) ? null : false));
     s.on('timeout', () => { s.destroy(); resolve(false); });
@@ -122,7 +122,7 @@ export async function auditCloudflare(page: Page, token: string | undefined, log
       : check('cf.html-cache', 'HTML edge caching', 'info', `cf-cache-status: ${cs || 'none'} — HTML is fetched from origin on every request.`, { fix: 'For mostly-static pages, a Cache Rule ("Eligible for cache") or APO can cut TTFB dramatically.' }));
 
     // Static asset caching
-    const asset = page.$('link[rel="stylesheet"][href], script[src]').map((_, el) => page.$(el).attr('href') || page.$(el).attr('src') || '').get()
+    const asset = page.$('link[rel="stylesheet"][href], script[src]').toArray().map((el) => page.$(el).attr('href') || page.$(el).attr('src') || '')
       .map((s) => { try { return new URL(s, page.finalUrl).href; } catch { return ''; } })
       .find((s) => s && new URL(s).hostname === host);
     if (asset) {
