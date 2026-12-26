@@ -6,6 +6,8 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  // Scripts are not limited here because AdSense and Tag Manager load them from many hosts; /app has its own strict policy.
+  { key: 'Content-Security-Policy', value: "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" },
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
 ];
 
@@ -20,7 +22,7 @@ const config: NextConfig = {
   experimental: { externalDir: true },
   outputFileTracingRoot: path.join(__dirname, '..'),
   // Loaded by Node at runtime from web/node_modules (not bundled), so engine files outside this folder can use it.
-  serverExternalPackages: ['cheerio'],
+  serverExternalPackages: ['cheerio', 'undici'],
   webpack(cfg) {
     // Engine files in ../src/engine resolve packages normally first, then fall back to web/node_modules
     // (a fresh checkout has no node_modules next to src/).
