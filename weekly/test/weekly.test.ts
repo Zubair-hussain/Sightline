@@ -8,6 +8,7 @@ import { checkEmail, checkName, checkSite } from '../lib/validate.js';
 import { checkDay, checkTime, isScheduledNow } from '../lib/schedule.js';
 import { verifyTurnstile } from '../lib/turnstile.js';
 import { fromEdge } from '../lib/gate.js';
+import { handleHealth, handleSubscribe } from '../lib/http.js';
 
 const form = { name: 'Ada Lovelace', email: 'Ada@Example.com', site: 'hello.com/pricing?x=1', day: 'Tuesday', time: '5:38 pm', timezone: 'Europe/London', turnstileToken: 'tok' };
 const setup = (ok = true) => { const db = memoryDb(); const ob = outbox(); return { db, ob, deps: { env, db, forward: ob.forward, fetcher: turnstileFetch(ok) } }; };
@@ -130,4 +131,20 @@ test('the report goes only on the chosen weekday and hour in the visitor\'s own 
   assert.equal(isScheduledNow({ day: 2, hour: 18, timezone: 'Asia/Karachi' }, new Date('2026-12-15T13:10:00Z')), true); // 18:10 PKT
   assert.equal(checkDay('friday').ok, true);
   assert.equal(checkDay(9).ok, false);
+});
+
+test('both hosts share one entry point: the edge key is required and bodies are limited', async () => {
+  const { deps } = setup();
+  const send = (body: string, key = 'origin-secret') => handleSubscribe(new Request('https://w.example/api/weekly/subscribe', { method: 'POST', headers: { 'content-type': 'application/json', 'x-sightline-origin-key': key }, body }), '203.0.113.5', () => deps);
+  assert.equal((await send(JSON.stringify(form))).status, 200);
+  assert.equal((await send(JSON.stringify(form), 'wrong')).status, 404);
+  assert.equal((await send('x'.repeat(4001))).status, 413);
+  assert.equal((await send('{')).status, 400);
+});
+
+test('health says ready or not, never which setting is missing', async () => {
+  assert.deepEqual(await handleHealth(() => setup().deps).json(), { status: 'ok', service: 'sightline-weekly' });
+  const down = handleHealth(() => { throw new Error('DATABASE_URL is not set'); });
+  assert.equal(down.status, 503);
+  assert.ok(!(await down.text()).includes('DATABASE_URL'));
 });
