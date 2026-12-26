@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { HeroArt } from './Engraving';
 import { SITE_URL } from '@/lib/content';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export interface Crumb { label: string; href: string }
 
@@ -38,7 +39,7 @@ export function PageHero({ eyebrow, title, lead, icon, crumbs = [], meta, childr
       </div>
       <HeroArt icon={icon} />
       </div>
-      {schema && crumbs.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />}
+      {schema && crumbs.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(ld) }} />}
     </section>
   );
 }
