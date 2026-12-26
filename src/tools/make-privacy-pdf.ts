@@ -41,7 +41,7 @@ async function main(): Promise<void> {
   await app.whenReady();
   const win = new BrowserWindow({ show: false, webPreferences: { sandbox: true } });
   await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
-  const pdf = await win.webContents.printToPDF({ pageSize: 'A4', printBackground: true, margins: { marginType: 'default' } });
+  const pdf = await win.webContents.printToPDF({ pageSize: 'A4', printBackground: true });
   await fs.writeFile(path.join(ROOT, 'web', 'public', 'Sightline-Privacy-Policy.pdf'), pdf);
   console.log('Wrote web/public/Sightline-Privacy-Policy.pdf');
   app.quit();
