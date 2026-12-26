@@ -68,8 +68,8 @@ function cleanFont(f: string | undefined): string {
  */
 export async function staticHints(page: Page): Promise<SL.BrandHints & { svgLogo?: string }> {
   const { $, finalUrl } = page;
-  let css = $('style').map((_, el) => $(el).text()).get().join('\n');
-  const sheets = $('link[rel="stylesheet"][href]').map((_, el) => $(el).attr('href') || '').get()
+  let css = $('style').toArray().map((el) => $(el).text()).join('\n');
+  const sheets = $('link[rel="stylesheet"][href]').toArray().map((el) => $(el).attr('href') || '')
     .map((h) => { try { return new URL(h, finalUrl).href; } catch { return ''; } })
     // Brand CSS often lives on a CDN host; skip well-known third-party libraries.
     .filter((h) => /^https?:/.test(h) && !/fonts\.googleapis|cdnjs|jsdelivr|unpkg|bootstrapcdn|fontawesome/i.test(h)).slice(0, 4);
@@ -98,7 +98,7 @@ export async function staticHints(page: Page): Promise<SL.BrandHints & { svgLogo
     out.primary = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
   }
   // Fonts: Google Fonts link, then body / heading rules
-  const gf = $('link[href*="fonts.googleapis.com"]').map((_, el) => $(el).attr('href') || '').get()
+  const gf = $('link[href*="fonts.googleapis.com"]').toArray().map((el) => $(el).attr('href') || '')
     .flatMap((h) => [...h.matchAll(/family=([^:&]+)/g)].map((m) => decodeURIComponent(m[1].replace(/\+/g, ' '))));
   const bodyFont = css.match(/(?:^|[},\s])(?:html|body)\s*\{[^}]*font-family\s*:\s*([^;}]+)/i)?.[1];
   const headFont = css.match(/(?:^|[},\s])h1[^{]*\{[^}]*font-family\s*:\s*([^;}]+)/i)?.[1];
