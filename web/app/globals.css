@@ -1075,3 +1075,16 @@ main.home .downloads .card { position: relative; overflow: hidden; }
 @media (max-width: 833px) { .sidebar .sb-head .sb-key { display: inline-grid; place-items: center; margin-inline: auto 8px; } }
 .sb-collapsed .sb-key svg { transform: none; }
 .sb-key[aria-pressed="true"] { background: #8ab4ff; color: #08265f; border-color: #8ab4ff; }
+
+/* Page not found: the man behind the audits at his belt (components/AuditWorker.tsx) */
+main.nf { display: flex; flex-direction: column; min-height: 100svh; overflow: hidden; text-align: center; background: radial-gradient(700px 380px at 84% 6%, rgba(138, 180, 255, .3), transparent 66%), linear-gradient(180deg, #ffffff 0%, #f1f2f5 70%, #e4e6eb 100%); border-bottom: 1px solid #0a0a0c; }
+.nf-copy { margin: auto; padding: 40px 24px 28px; max-width: 680px; }
+.nf h1 { margin: 0; font-family: var(--font-display); font-size: clamp(36px, 5vw, 60px); line-height: 1.05; letter-spacing: -1.2px; font-weight: 500; color: #08265f; }
+.nf p { margin: 14px auto 0; max-width: 560px; font-size: 18px; line-height: 1.5; color: #1d3f8a; }
+.nf-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+.nf .btn-primary { background: #0b3a8f; color: #fff; border-radius: 3px; }
+.nf .btn-primary:hover { background: #1b2f66; }
+.nf .btn-secondary { color: #0b3a8f; border-color: #0b3a8f; border-radius: 3px; }
+/* The scene is sized by height; the belt is drawn wider than its box, so it reaches both edges. */
+.nf-scene { position: relative; flex: none; height: clamp(210px, 42vw, min(58svh, 560px)); }
+.aw { position: absolute; bottom: 0; left: 50%; height: 100%; aspect-ratio: 12 / 5; transform: translateX(-50%); overflow: visible; font-family: var(--font-display); }
