@@ -83,7 +83,7 @@ jobs:
           curl -fsS localhost:3000/sitemap.xml | grep -q "<urlset"
           curl -fsS localhost:3000/llms.txt | grep -q "Sightline"
           curl -sI localhost:3000/ | grep -qi "x-frame-options: deny"
-          for u in http://127.0.0.1 http://169.254.169.254 http://localhost http://10.0.0.1 "http://[::1]/"; do
+          for u in http://127.0.0.1 http://169.254.169.254 http://localhost http://10.0.0.1 "http://[::1]/" "http://[::ffff:127.0.0.1]/"; do
             curl -s -X POST localhost:3000/api/audit -H 'content-type: application/json' -d "{\"url\":\"$u\"}" | grep -q Blocked || { echo "SSRF not blocked: $u"; exit 1; }
           done
           echo "Website checks OK"
