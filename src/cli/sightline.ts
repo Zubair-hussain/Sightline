@@ -6,6 +6,7 @@ import { testCasesToCsv, testCasesToMarkdown, testCasesToPlaywright } from '../e
 import { formatSecretsText, isGitUrl, scanLocalTarget, type LocalScanResult } from '../engine/secrets/local';
 import { findUnusedCode, formatUnusedLog } from '../engine/unused-code';
 import { describeLocation, type SecretFinding } from '../engine/secrets/scan';
+import { parseAmazonProduct, readAmazonRun, startAmazonRun, type AmazonEnv } from '../engine/intelligence';
 
 const HELP = `
 Sightline ${VERSION} — website audit from the command line
@@ -13,6 +14,7 @@ Sightline ${VERSION} — website audit from the command line
 Usage
   sightline <url> [options]
   sightline secrets <url | folder | repository | git-url> [secrets options]
+  sightline amazon <product link | ASIN> [--marketplace <de>] [--json <file>]
   sightline unused [folder] [--log <file>] [--json <file>] [--ignore <names>] [--skip-exported] [--fail-on-found]
 
 Options
@@ -36,6 +38,7 @@ Secrets options
 
 Environment
   CLOUDFLARE_API_TOKEN Read-only API token to review Cloudflare zone settings
+  APIFY_TOKEN          Your Apify token, for "sightline amazon" (Apify bills your account per product)
 
 Performance, Lighthouse, code coverage, iPhone/iPad and memory-leak audits need a browser
 engine and run in the desktop app (or via its MCP server).
@@ -71,6 +74,7 @@ async function main(): Promise<void> {
   const { args, positional } = parseArgs(process.argv.slice(2));
   if (args.help || !positional[0]) { console.log(HELP); process.exit(args.help ? 0 : 1); }
   if (positional[0] === 'secrets') return runSecrets(positional[1], args);
+  if (positional[0] === 'amazon') return runAmazon(positional[1], args);
   if (positional[0] === 'unused') return runUnused(positional[1] ?? '.', args);
   const quiet = Boolean(args.quiet);
   const modules = (typeof args.modules === 'string' ? args.modules.split(',') : ['seo', 'hreflang', 'links', 'website', 'cloudflare', 'security'])
@@ -135,6 +139,26 @@ async function runUnused(folder: string, args: Record<string, string | boolean>)
   if (n > 15) console.log(c.dim(`    … and ${n - 15} more in the log`));
   console.log(`\n  ${c.dim('Full log:')} ${logFile}\n`);
   if (args['fail-on-found'] === true && n > 0) process.exit(1);
+}
+
+/** sightline amazon <product>: audits one Amazon listing through the caller's own Apify account. */
+async function runAmazon(target: string | undefined, args: Record<string, string | boolean>): Promise<void> {
+  const product = parseAmazonProduct(target ?? '', typeof args.marketplace === 'string' ? args.marketplace : 'com');
+  const env = process.env as AmazonEnv;
+  const runId = await startAmazonRun(product, env);
+  if (!args.quiet) console.error(`  ${c.dim(`Reading ${product.url} through Apify (run ${runId})`)}`);
+  // Apify stops the run itself after three minutes; this only avoids waiting forever.
+  for (let tries = 0; tries < 10; tries++) {
+    const r = await readAmazonRun(runId, env, 25);
+    if (r.status === 'running') continue;
+    const { listing, checks, score, note } = r.report;
+    if (typeof args.json === 'string') await fs.writeFile(args.json, JSON.stringify(r.report, null, 2));
+    console.log(`\n  ${c.bold(listing.title || product.asin)}\n  ${c.dim(product.url)}\n`);
+    for (const ch of checks) console.log(`    ${ICON[ch.status]} ${ch.title} ${c.dim(`— ${ch.detail}`)}${ch.fix ? `\n        ${ch.fix}` : ''}`);
+    console.log(`\n  ${c.bold('Listing score')}  ${color(score)}\n  ${c.dim(note)}\n`);
+    return;
+  }
+  throw new Error(`Apify is still working on run ${runId}. Try again in a few minutes.`);
 }
 
 const SEV = { critical: c.red, high: c.red, medium: c.yellow, low: c.dim } as const;
