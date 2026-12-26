@@ -4,6 +4,18 @@
   "main": "src/worker.mjs",
   "compatibility_date": "2026-11-23",
   "workers_dev": true,
+  // Without this, `wrangler dev` takes the first name below and redirects to the live site.
+  "dev": { "host": "localhost" },
+  // Every custom domain of this Worker must be listed: a deploy removes the ones that are missing, the website included.
+  // Never add search-lab.sightaud.com here. Its DNS points at Vercel, and a deploy would take it over.
+  "routes": [
+    { "pattern": "sightaud.com", "custom_domain": true },
+    { "pattern": "www.sightaud.com", "custom_domain": true },
+    { "pattern": "server.sightaud.com", "custom_domain": true },
+    { "pattern": "amazon.sightaud.com", "custom_domain": true },
+    { "pattern": "intelligence.sightaud.com", "custom_domain": true },
+    { "pattern": "weekly.sightaud.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
@@ -36,6 +48,7 @@
     "CANONICAL_HOST": "sightaud.com",
     "WEEKLY_ORIGIN": "https://sightline-weekly.netlify.app",
     "RATE_PER_HOUR": "20",
+    "LIGHT_RATE_PER_HOUR": "300",
     "HEADER_TIMEOUT_MS": "8000",
     "HEALTH_TIMEOUT_MS": "3000",
     "HEALTH_TTL_MS": "30000",
