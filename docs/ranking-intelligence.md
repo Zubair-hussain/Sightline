@@ -9,9 +9,10 @@ Search data and a ranking-readiness estimate on top of Sightline's audits. Keys 
 | Bing Webmaster | `BING_WEBMASTER_API_KEY` | Works, owner only | Free. The site must be verified in Bing Webmaster Tools. `POST /api/intelligence/bing` |
 | IndexNow | `INDEXNOW_KEY` | Works, owner only | Free. Host the key at `https://yoursite/<key>.txt`. Bing, Yandex and others use it; Google does not. `POST /api/intelligence/indexnow` with `confirm: true` |
 | Google Search Console | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REDIRECT_URI`, `SESSION_SECRET` | Works, per user | Free. Each visitor signs in with Google (read-only) and sees only their own sites. See below. |
+| Amazon product listings | `APIFY_TOKEN` | Works, owner only | Paid per product by your Apify account. Reads one product and says what to improve in the listing. See [amazon.md](amazon.md). `POST /api/amazon/listing` |
 | Google Ads Keyword Planner | `GOOGLE_ADS_DEVELOPER_TOKEN` | Planned | Google must approve the developer token and the use. Ads "competition" is advertiser competition, not organic difficulty. |
 
-`GET /api/intelligence/status` says which keys are set (never their values). The Bing and IndexNow routes use **your** keys, so they stay off until you set `INTELLIGENCE_TOKEN` and then require `Authorization: Bearer <token>`.
+`GET /api/intelligence/status` says which keys are set (never their values). The Bing, IndexNow and Amazon routes use **your** keys, so they stay off until you set `INTELLIGENCE_TOKEN` and then require `Authorization: Bearer <token>`.
 
 ## Verify the site in Google and Bing
 
