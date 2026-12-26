@@ -1,5 +1,6 @@
 import type { CheerioAPI } from 'cheerio';
 import { loadPage } from './page';
+import { copyOf } from './html';
 import { crawl, discoverSite, type CrawledPage } from './site';
 import { generateSitemap, sitemapLoc, type GeneratedSitemap } from './sitemap-gen';
 import { normalizeInputUrl } from './util';
@@ -204,7 +205,7 @@ export function buildTree(urls: string[]): TreeNode[] {
 
 export function behavioursFor(s: Signals, info: { robotsHasSitemap: boolean; existing: boolean; existingCount: number; discovered: number; pages: Pick<CrawledPage, 'noindex' | 'status'>[]; httpsRedirect: boolean }): Behaviour[] {
   const out: Behaviour[] = [];
-  const words = s.$('body').clone().find('script,style,noscript').remove().end().text().split(/\s+/).filter(Boolean).length;
+  const words = copyOf(s.$).find('script,style,noscript').remove().end().text().split(/\s+/).filter(Boolean).length;
   const scripts = s.$('script[src]').length;
   if (words < 40 && scripts > 0) out.push({ id: 'rendering', status: 'warn', text: `The home page has only ${words} words in the HTML but loads ${scripts} script(s), so content is probably drawn by JavaScript. Crawlers that do not run it will see an empty page. Use server-side rendering or prerendering.` });
   else out.push({ id: 'rendering', status: 'pass', text: 'Content is in the HTML the server sends, which crawlers can read without running JavaScript.' });
