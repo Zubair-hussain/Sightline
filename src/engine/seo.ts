@@ -1,5 +1,6 @@
 import { check, category } from './util';
 import { clean, type Page } from './page';
+import { copyOf } from './html';
 import type { SiteInfo } from './site';
 import { socialChecks } from './social';
 import { contentQualityChecks } from './content-quality';
@@ -37,12 +38,12 @@ export function auditSeo(page: Page, site: SiteInfo, extraChecks: SL.Check[] = [
   else checks.push(check('seo.description', 'Meta description', 'pass', `${desc.length} characters.`, { weight: 2 }));
 
   // H1 and heading hierarchy
-  const h1s = $('h1').map((_, el) => clean($(el).text())).get().filter(Boolean);
+  const h1s = $('h1').toArray().map((el) => clean($(el).text())).filter(Boolean);
   if (h1s.length === 0) checks.push(check('seo.h1', 'H1 heading', 'fail', 'No <h1> on the page.', { weight: 2, fix: 'Add one <h1> describing the main topic.' }));
   else if (h1s.length > 1) checks.push(check('seo.h1', 'H1 heading', 'warn', `${h1s.length} <h1> elements.`, { weight: 2, items: h1s.slice(0, 10), fix: 'Use a single <h1>; demote the rest to <h2>.' }));
   else checks.push(check('seo.h1', 'H1 heading', 'pass', `"${h1s[0].slice(0, 90)}"`, { weight: 2 }));
 
-  const levels = $('h1,h2,h3,h4,h5,h6').map((_, el) => Number((el as { tagName: string }).tagName.slice(1))).get();
+  const levels = $('h1,h2,h3,h4,h5,h6').toArray().map((el) => Number((el as { tagName: string }).tagName.slice(1)));
   const skips = new Set<string>();
   for (let i = 1; i < levels.length; i++) if (levels[i] - levels[i - 1] > 1) skips.add(`h${levels[i - 1]} → h${levels[i]}`);
   checks.push(skips.size
@@ -50,7 +51,7 @@ export function auditSeo(page: Page, site: SiteInfo, extraChecks: SL.Check[] = [
     : check('seo.headings', 'Heading hierarchy', 'pass', `${levels.length} headings in logical order.`));
 
   // Canonical
-  const canonicals = $('link[rel="canonical" i]').map((_, el) => $(el).attr('href') || '').get();
+  const canonicals = $('link[rel="canonical" i]').toArray().map((el) => $(el).attr('href') || '');
   if (canonicals.length === 0) {
     checks.push(check('seo.canonical', 'Canonical URL', 'warn', 'No canonical link.', { weight: 2, fix: 'Add <link rel="canonical" href="…"> pointing to the preferred URL.' }));
   } else if (canonicals.length > 1) {
@@ -82,14 +83,14 @@ export function auditSeo(page: Page, site: SiteInfo, extraChecks: SL.Check[] = [
 
   // Image alt text
   const imgs = $('img');
-  const noAlt = imgs.filter((_, el) => $(el).attr('alt') === undefined).map((_, el) => $(el).attr('src') || '(inline)').get();
+  const noAlt = imgs.filter((_, el) => $(el).attr('alt') === undefined).toArray().map((el) => $(el).attr('src') || '(inline)');
   if (imgs.length === 0) checks.push(check('seo.alt', 'Image alt text', 'info', 'No <img> elements in the HTML.'));
   else checks.push(noAlt.length
     ? check('seo.alt', 'Image alt text', noAlt.length / imgs.length > 0.2 ? 'fail' : 'warn', `${noAlt.length} of ${imgs.length} images missing alt.`, { items: noAlt.slice(0, 25), fix: 'Add descriptive alt text (alt="" for decorative images).' })
     : check('seo.alt', 'Image alt text', 'pass', `All ${imgs.length} images have alt attributes.`));
 
   // Content depth
-  const body = $('body').clone();
+  const body = copyOf($);
   body.find('script,style,noscript,svg,template').remove();
   const words = clean(body.text()).split(' ').filter((w) => /\p{L}/u.test(w)).length;
   checks.push(words < 300
