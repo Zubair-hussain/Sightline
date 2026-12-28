@@ -158,6 +158,21 @@ declare namespace SL {
     device?: 'iphone' | 'ipad';
   }
 
+  /** Read from the public page only, so it is a good guess and not a fact about the source code. */
+  interface SiteProfile {
+    root: string;
+    /** languages the site is written for, from html lang and hreflang */
+    languages: string[];
+    /** programming and markup languages */
+    code: string[];
+    /** platform or framework, empty when none was recognised */
+    platform: string;
+    evidence: string[];
+    theme: string;
+    builtWith: string[];
+    hosting: string[];
+  }
+
   interface Report {
     version: string;
     url: string;
@@ -166,7 +181,7 @@ declare namespace SL {
     durationMs: number;
     score: number | null;
     categories: Partial<Record<CategoryKey, Category<any>>>;
-    meta: { status: number; title: string; server: string; redirects: { url: string; status: number }[]; brand?: Brand };
+    meta: { status: number; title: string; server: string; redirects: { url: string; status: number }[]; brand?: Brand; site?: SiteProfile };
     /** launch-day test plan generated from this audit */
     testCases?: TestCase[];
     /** a ready-to-publish sitemap.xml built from the pages the crawl reached */
