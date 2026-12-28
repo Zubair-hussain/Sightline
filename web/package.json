@@ -7,6 +7,7 @@
     "prepare-app": "tsc -p ../tsconfig.renderer.json && node --experimental-strip-types scripts/prepare-app.mts",
     "dev": "npm run prepare-app && next dev -p 3000",
     "build": "npm run prepare-app && next build",
+    "icons": "node --experimental-strip-types scripts/make-icons.mts",
     "start": "next start",
     "typecheck": "tsc --noEmit"
   },
