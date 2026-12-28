@@ -120,16 +120,44 @@ The Worker also answers on a subdomain for each backend. They share the replicas
 | `weekly.sightaud.com` | weekly report sign-up |
 | `search-lab.sightaud.com` | Search Lab, on Vercel. Not served by this Worker |
 
-`/` on each lists its endpoints and `/healthz` its state. Anything else is a 404, and none of them serve the website or appear in search. The list is in `src/hosts.ts`; a test checks that `wrangler.jsonc` has the same names.
+`/` on each lists its endpoints and `/healthz` its state. The endpoints answer only requests signed with `IMAM_KEY` (see below). Anything else is a 404, and none of them serve the website or appear in search. The list is in `src/hosts.ts`; a test checks that `wrangler.jsonc` has the same names.
 
 **Read this before the first deploy with `routes`.** Wrangler makes the Worker's custom domains match that list exactly: it adds missing ones, creates their DNS records and certificates, and removes domains that are not listed. So `sightaud.com` and `www.sightaud.com` must stay in it, and `search-lab.sightaud.com` must never be added. Run the first deploy yourself with `npm run deploy` and watch it. Before relying on the GitHub deploy, check that its `CLOUDFLARE_API_TOKEN` can edit Workers routes and DNS for the zone.
+
+### The imam lock
+
+"imam" is the name of the lock, not its key. The key is a long random secret in each host's settings. Every request carries a hash made with it (HMAC-SHA256), so the key itself is never sent.
+
+| Way in | What is checked |
+| --- | --- |
+| Visitor on one of our pages | The browser says the request comes from our own page, and it carries the pass (cookie `imam`, one day) our pages hand out |
+| Your own script on a subdomain | A signature made with `IMAM_KEY` |
+| Worker to a replica or the weekly backend | A signature made with `ORIGIN_SECRET` or `WEEKLY_ORIGIN_SECRET`, tied to the time (5 minutes), method, path, visitor address and body |
+
+Everyone else gets 401. `/healthz`, icons and the web pages stay public. A program that opens a page first and copies its pass can still act like a visitor; the hourly limits stop it from doing much.
+
+The subdomains stay closed until you set their key. Search Lab always refuses other websites; with the key set it also asks for the pass:
+
+```powershell
+npx wrangler secret put IMAM_KEY      # the subdomains
+npx vercel env add IMAM_KEY production # Search Lab, run in search-lab/; use a different value
+```
+
+Call a subdomain with a signed request:
+
+```powershell
+$env:IMAM_KEY = Read-Host 'IMAM_KEY'
+node scripts/call-api.ts server /api/og '{\"url\":\"hello.com\"}'
+```
+
+Deploy order does not matter. A replica that checks signatures says so in `/healthz` (`"imam":1`), and only then does the Worker stop sending it the old plain key.
 
 ## 3. Verify the live deployment
 
 - `/` shows the landing page; `/app?url=example.com` opens the browser audit UI.
 - `/healthz` shows the configured/available replica count, without standbys. `/api/config` works through Cloudflare.
 - A representative `/api/audit` streams progress and ends with a report; exports still work.
-- `https://server.sightaud.com/healthz` and the other subdomains answer; `https://server.sightaud.com/app` is a 404.
+- `https://server.sightaud.com/healthz` and the other subdomains answer; `https://server.sightaud.com/api/config` is a 401; `https://server.sightaud.com/app` is a 404.
 - Each replica returns HTTP 404 for `/`, `/app/` and frontend asset paths, HTTP 401 for an API request without the origin key, and HTTP 200 readiness at `/healthz`.
 - Take one origin out of the pool or stop it, let the health TTL expire, and confirm new requests use another healthy origin. Do not test by interrupting an accepted audit and expecting it to resume elsewhere.
 
