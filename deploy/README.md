@@ -11,6 +11,7 @@ flowchart LR
   Coordinator --> V2[Vercel API 2, optional]
   Coordinator --> Render[Render API]
   Coordinator --> Netlify[Netlify API]
+  Coordinator -. standby .-> AWS[AWS Lambda API, optional]
 ```
 
 ## What the router does
@@ -18,7 +19,7 @@ flowchart LR
 - Weighted least-connections routing with configurable capacity per replica. Full replicas return a short retry response rather than accepting an unlimited queue. Capacity here is per configured deployment, across the entire router, not a promise that the hosting service provisions a particular number of processes.
 - Shared, persistent per-IP token buckets: by default, up to 20 audits in a burst, refilling over an hour. Only a SHA-256 digest of the IP and bucket counters are stored, never URLs or reports. Inactive buckets are removed after an hour. Origin-instance limits remain as a second layer.
 - Readiness probes every five minutes, with on-demand refresh after 30 seconds and a cooldown after failures. Only a successful Sightline `/healthz` response counts as ready. A degraded edge health response remains HTTP 200 if any replica is available; HTTP 503 means none is ready. Overloaded but ready replicas may also produce HTTP 503 on audit requests.
-- Standby replicas for hosts with limited free hours. A replica marked `"standby": true` gets no scheduled probes and is left out of `/healthz`. The router checks it only when a request finds every primary replica busy or down. If the standby is asleep, that check wakes it and the visitor is asked to retry; Render takes about a minute to start.
+- Standby replicas for hosts with limited free hours. A replica marked `"standby": true` gets no scheduled probes and is left out of `/healthz`. The router checks it only when a request finds every primary replica busy or down. A standby gets 10 seconds to answer (`STANDBY_HEALTH_TIMEOUT_MS`), enough for AWS Lambda to start. If it takes longer, the visitor is asked to retry; Render takes about a minute to start.
 - Raw NDJSON streaming. A stream occupies its slot until it finishes, errors or is cancelled. Accepted audits are never cached or replayed. The router retries a busy audit on another origin only when the origin explicitly says the audit has not started; it does not retry ambiguous network failures. Safe configuration GET requests can fail over after network errors or 502/503/504 responses.
 - Immutable caching for Next's hashed JS/CSS, revalidation for HTML and the shared browser UI, and a 60-second cache for public `/api/config`. Audit results and exports are `no-store`.
 - An origin secret injected by the router, along with the Cloudflare-provided client IP. Unauthenticated API calls to replicas fail closed. The secret is not exposed to browser JavaScript. `/healthz` remains public and contains no secrets.
@@ -57,6 +58,10 @@ The Blueprint retains the existing **free** plan; this change does not purchase 
 Import the repository with root-level `netlify.toml`. It builds `web` from the repository root and publishes `web/.next`, avoiding legacy base-directory resolution differences. The pinned Next.js adapter is installed from the root package. Set **all variables in the table above** in Netlify's environment settings: configuration-file environment variables alone do not reach deployed functions. On the free plan use default scopes; granular scopes and some secret flags require plan features. Confirm the published `/healthz` endpoint and direct-API rejection before adding this replica.
 
 Audits use the same five server-side modules everywhere. The desktop-only browser modules remain desktop-only. Serverless execution time and request-size limits still apply: the audit route declares a 60-second Vercel duration; check your provider's actual limits and test a representative public-site audit before launch. Slow third-party sites can exceed serverless limits; prefer Render for those workloads. The router does not migrate a partially completed audit between hosts.
+
+### AWS (optional standby)
+
+The same container on AWS Lambda, deployed from GitHub without stored AWS keys. See [aws/README.md](aws/README.md).
 
 ## 2. Configure Cloudflare
 
