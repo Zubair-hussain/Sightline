@@ -44,6 +44,7 @@ export function SiteHeader({ base = '/' }: { base?: '' | '/' }) {
       title: 'OTHER',
       items: [
         { label: 'Web app', href: '/app', icon: 'home' },
+        { label: 'Feedback', href: '/feedback', icon: 'pen', badge: 'New' },
         { label: 'Privacy', href: '/privacy', icon: 'help' },
         { label: 'GitHub', href: REPO_URL, icon: 'github', external: true },
       ],
@@ -54,7 +55,7 @@ export function SiteHeader({ base = '/' }: { base?: '' | '/' }) {
 
 export function SiteFooter({ base = '/' }: { base?: '' | '/' }) {
   const cols: { title: string; links: [string, string][] }[] = [
-    { title: 'Product', links: [['Web app', '/app'], ['Download', `${base}#download`], ['Package', '/package'], ['News', '/news'], ['How it works', `${base}#how`], ['Test cases', '/guides/test-case-format'], ['GitHub', REPO_URL]] },
+    { title: 'Product', links: [['Web app', '/app'], ['Download', `${base}#download`], ['Package', '/package'], ['News', '/news'], ['How it works', `${base}#how`], ['Test cases', '/guides/test-case-format'], ['Feedback', '/feedback'], ['GitHub', REPO_URL]] },
     { title: 'Free tools', links: [['Open Graph checker', '/tools/og-checker'], ['Sitemap generator', '/tools/sitemap-generator'], ['Impression check', '/tools/search-lab'], ['Google indexing', INDEXING_URL], ['Ranking Intelligence', '/tools/ranking-intelligence'], ['Weekly report', '/weekly-report']] },
     { title: 'Learn', links: [['Guides', '/guides'], ['Blog', '/blogs'], ['SEO glossary', '/glossary'], ['llms.txt', '/llms.txt']] },
   ];
