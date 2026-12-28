@@ -12,6 +12,7 @@ import { auditSecrets } from './secrets/website';
 import { resolveBrand } from './brand';
 import { generateTestCases } from './testcases';
 import { generateSitemap } from './sitemap-gen';
+import { siteProfile } from './site-profile';
 export { analyseSite } from './sitemap-site';
 export type { SitemapSiteResult } from './sitemap-site';
 export { analyseOpenGraph } from './og-preview';
@@ -117,6 +118,8 @@ export async function runAudit(
   report('Reading the site’s brand for the report');
   const hints = (categories.performance?.data as SL.PerformanceData | undefined)?.brandHints;
   const brand = await resolveBrand(page, hints).catch(() => undefined);
+  let profile: SL.SiteProfile | undefined;
+  try { profile = withinCpuLimit(5_000, () => siteProfile(page)); } catch { /* the report is complete without it */ }
   onProgress({ step: 'Done', pct: 100 });
   const result: SL.Report = {
     version: VERSION,
@@ -126,7 +129,7 @@ export async function runAudit(
     durationMs: Date.now() - started,
     score: total ? Math.round(weighted / total) : null,
     categories,
-    meta: { status: page.res.status, title: clean(page.$('title').first().text()), server: page.headers.server || '', redirects: page.res.chain, brand },
+    meta: { status: page.res.status, title: clean(page.$('title').first().text()), server: page.headers.server || '', redirects: page.res.chain, brand, site: profile },
   };
   result.testCases = generateTestCases(result);
   if (pages.length) {
