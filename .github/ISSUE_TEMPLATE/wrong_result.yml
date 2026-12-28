@@ -5,8 +5,7 @@ body:
   - type: input
     id: url
     attributes:
-      label: Audited URL
-    validations: { required: true }
+      label: Audited URL (if you can share it)
   - type: input
     id: check
     attributes:
