@@ -1,3 +1,5 @@
+import { IMAM_HEADER, signRequest } from './imam.ts';
+
 const API_METHODS = new Map([
   ['/api/config', 'GET'], ['/api/audit', 'POST'],
   ['/api/report-html', 'POST'], ['/api/testcases', 'POST'], ['/api/sitemap', 'POST'], ['/api/og', 'POST'],
@@ -67,7 +69,7 @@ export function parseBackends(raw = '[]') {
       name: row.name, url: url.origin, standby: row.standby === true,
       weight: number(row.weight, 1, 1, 100),
       maxInFlight: number(row.maxInFlight, 3, 1, 1000),
-      inFlight: 0, lastUsed: 0, healthy: false, checkedAt: 0, retryAt: 0, probing: null,
+      inFlight: 0, lastUsed: 0, healthy: false, signed: false, checkedAt: 0, retryAt: 0, probing: null,
     };
   });
   if (backends.length && backends.every((b) => b.standby)) throw new Error('At least one backend must not be a standby');
@@ -144,6 +146,8 @@ export class AuditRouter {
         const response = await fetch(`${backend.url}/healthz`, { signal: controller.signal, redirect: 'manual', headers: { 'cache-control': 'no-cache' } });
         const health = response.ok ? await response.json() : null;
         backend.healthy = health?.status === 'ok' && health?.service === 'sightline-api';
+        // Replicas update one by one. Until this one says it checks signatures, it still needs the plain key.
+        backend.signed = health?.imam === 1;
         backend.retryAt = backend.healthy ? 0 : Date.now() + this.cooldown;
       } finally { clearTimeout(timer); }
     } catch { backend.healthy = false; backend.retryAt = Date.now() + this.cooldown; }
@@ -226,12 +230,13 @@ export class AuditRouter {
       const release = () => { if (!released) { released = true; backend.inFlight--; } };
       const headers = new Headers({
         'content-type': 'application/json',
-        'x-sightline-origin-key': this.env.ORIGIN_SECRET,
         'x-sightline-client-ip': ip,
       });
+      if (!backend.signed) headers.set('x-sightline-origin-key', this.env.ORIGIN_SECRET);
       if ((intel || path.startsWith('/api/amazon/')) && request.headers.has('authorization')) headers.set('authorization', request.headers.get('authorization'));
       if (isGoogleSignIn(path) && request.headers.has('cookie')) headers.set('cookie', request.headers.get('cookie'));
       try {
+        headers.set(IMAM_HEADER, await signRequest(this.env.ORIGIN_SECRET, { method: request.method, path, ip, body }));
         const upstream = await this.timedFetch(`${backend.url}${path}${intel ? search : ''}`, { method: request.method, headers, body, signal: request.signal }, Math.max(this.headerTimeout, ANSWER_MS.get(path) ?? (intel ? 25_000 : 0)));
         const safeRetry = upstream.status === 503 && upstream.headers.get('x-sightline-retryable') === '1';
         if (safeRetry || (request.method === 'GET' && [502, 503, 504].includes(upstream.status))) {
