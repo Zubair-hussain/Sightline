@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   title: 'Sightline Search Lab: simulate how search ranks and clicks your pages',
   description: 'A beta search index that ranks pages with BM25 and simulates impressions, clicks, CTR and average position, with plain-language reasons. A simulation: it never contacts Google.',
   robots: { index: true, follow: true },
+  icons: { icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/icon.svg', type: 'image/svg+xml' }], apple: { url: '/apple-touch-icon.png', sizes: '180x180' } },
+  manifest: '/manifest.webmanifest',
+  appleWebApp: { title: 'Search Lab', statusBarStyle: 'black' },
 };
 export const viewport: Viewport = { themeColor: '#050505', width: 'device-width', initialScale: 1 };
 
