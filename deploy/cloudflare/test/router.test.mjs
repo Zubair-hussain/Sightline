@@ -188,13 +188,27 @@ test('a sleeping standby gives a quick retry answer and serves once it is awake'
     if (!awake) return new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('timeout'))));
     return String(url).endsWith('/healthz') ? Response.json({ status: 'ok', service: 'sightline-api' }) : new Response('from standby');
   };
-  const router = withStandby({ HEALTH_TIMEOUT_MS: '100', FAILURE_COOLDOWN_MS: '100', HEALTH_TTL_MS: '100' });
+  const router = withStandby({ STANDBY_HEALTH_TIMEOUT_MS: '100', FAILURE_COOLDOWN_MS: '100', HEALTH_TTL_MS: '100' });
   const asleep = await router.fetch(request());
   assert.equal(asleep.status, 503);
   assert.ok(asleep.headers.get('retry-after'));
   assert.equal(calls.filter((c) => c.url.endsWith('/api/audit')).length, 0, 'no audit is sent to a sleeping server');
   awake = true;
   await new Promise((resolve) => setTimeout(resolve, 150));
+  assert.equal(await (await router.fetch(request())).text(), 'from standby');
+});
+
+test('a standby that needs a few seconds to start serves the first request, while a slow primary is skipped', async () => {
+  const slow = (init) => new Promise((resolve, reject) => {
+    setTimeout(() => resolve(Response.json({ status: 'ok', service: 'sightline-api' })), 300);
+    init.signal.addEventListener('abort', () => reject(new Error('timeout')));
+  });
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push({ url: String(url) });
+    if (String(url).endsWith('/healthz')) return slow(init);
+    return new Response(String(url).startsWith('https://b.') ? 'from standby' : 'from primary');
+  };
+  const router = withStandby({ HEALTH_TIMEOUT_MS: '100', STANDBY_HEALTH_TIMEOUT_MS: '2000' });
   assert.equal(await (await router.fetch(request())).text(), 'from standby');
 });
 
