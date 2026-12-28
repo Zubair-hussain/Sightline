@@ -2,12 +2,16 @@ import { MORE_EN, MORE } from './i18n-more.js';
 import { SECURITY_EN, SECURITY } from './i18n-security.js';
 import { APP_EN, APP } from './i18n-app.js';
 import { AI_EN, AI } from './i18n-ai.js';
+import { FEEDBACK_EN, FEEDBACK } from './i18n-feedback.js';
+import { TOOLS_EN, TOOLS } from './i18n-tools.js';
 
 const en = {
   ...MORE_EN,
   ...SECURITY_EN,
   ...APP_EN,
   ...AI_EN,
+  ...FEEDBACK_EN,
+  ...TOOLS_EN,
   'nav.audit': 'Audit', 'nav.history': 'History', 'nav.settings': 'Settings',
   'hero.eyebrow': 'Sightline', 'hero.title': 'Every detail. Audited.',
   'hero.lead': 'SEO, hreflang, links, performance, Cloudflare, iPhone and memory leaks — in one place.',
@@ -385,7 +389,9 @@ export function t(key: Key): string {
   return active.dict[key] ?? EXTRA[active.code]?.[key] ?? (MORE[active.code] as Partial<Record<Key, string>> | undefined)?.[key]
     ?? (SECURITY[active.code] as Partial<Record<Key, string>> | undefined)?.[key]
     ?? (APP[active.code] as Partial<Record<Key, string>> | undefined)?.[key]
-    ?? (AI[active.code] as Partial<Record<Key, string>> | undefined)?.[key] ?? en[key];
+    ?? (AI[active.code] as Partial<Record<Key, string>> | undefined)?.[key]
+    ?? (TOOLS[active.code] as Partial<Record<Key, string>> | undefined)?.[key]
+    ?? (FEEDBACK[active.code] as Partial<Record<Key, string>> | undefined)?.[key] ?? en[key];
 }
 
 export function currentLocale(): string { return active.code; }
