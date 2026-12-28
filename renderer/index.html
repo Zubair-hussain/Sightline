@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'">
   <title>Sightline</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -16,9 +16,11 @@
     </a>
     <nav aria-label="Main">
       <button data-go="home" data-i18n="nav.audit">Audit</button>
+      <button data-go="tools" data-i18n="nav.tools">Free tools</button>
       <button data-go="history" data-i18n="nav.history">History</button>
       <button data-go="settings" data-i18n="nav.settings">Settings</button>
       <button data-go="whatsnew" data-i18n="nav.whatsnew">What's new</button>
+      <button class="nav-feedback" data-go="feedback" data-i18n="fb.title">Feedback</button>
     </nav>
   </header>
   <div class="sub-nav" id="subnav" hidden>
@@ -33,9 +35,11 @@
         <div>
           <h4>Sightline</h4>
           <button data-go="home" data-i18n="nav.audit">Audit</button>
-          <button data-go="history" data-i18n="nav.history">History</button>
+          <button data-go="tools" data-i18n="nav.tools">Free tools</button>
+      <button data-go="history" data-i18n="nav.history">History</button>
           <button data-go="settings" data-i18n="nav.settings">Settings</button>
       <button data-go="whatsnew" data-i18n="nav.whatsnew">What's new</button>
+      <button data-go="feedback" data-i18n="fb.title">Feedback</button>
         </div>
         <div id="footer-cats"></div>
         <div>
