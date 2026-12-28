@@ -420,6 +420,7 @@ VS Code reads a different shape from `.vscode/mcp.json`: use `"servers"` instead
 | `check_secrets` | Leaked keys on a website, in a folder or in Git history (`verify` requires `i_have_permission`) |
 | `check_performance` | Core Web Vitals |
 | `check_coverage` | Unused JavaScript and CSS |
+| `send_feedback` | Prepares a GitHub issue about Sightline for you to read and post. It sends nothing itself |
 | `check_mobile_ios` | iPhone/iPad Safari audit |
 | `check_memory_leaks` | Memory-leak test (requires `i_have_permission`) |
 
@@ -473,6 +474,8 @@ npm run web:build    # production build
 | `GET /download/:platform` | `windows`, `mac`, `linux`, `linux-deb`, `linux-rpm` |
 | `GET /healthz` | Health check |
 
+On your own server these routes are open unless you set `SIGHTLINE_ORIGIN_SECRET`. On sightaud.com they answer only its own pages and signed requests; see [deploy/README.md](deploy/README.md#the-imam-lock).
+
 ## 🔒 Security and privacy model
 
 | Risk | Protection |
@@ -515,7 +518,7 @@ Desktop audits run entirely on your computer. The web version fetches the audite
 | `SIGHTLINE_MAX_PAGES` · `SIGHTLINE_MAX_LINKS` | `6` · `60` | Crawl and link-check limits on the website |
 | `SIGHTLINE_TRUST_PROXY` | auto on Vercel | Use `X-Forwarded-For` for client IPs behind a proxy |
 | `SIGHTLINE_API_ONLY` | `0` | Set `1` on API replicas to reject frontend routes and require the router secret |
-| `SIGHTLINE_ORIGIN_SECRET` | unset | Secret shared by all API replicas and the router's `ORIGIN_SECRET`; never expose in client code |
+| `SIGHTLINE_ORIGIN_SECRET` | unset | Key that signs every request from the router (its `ORIGIN_SECRET`) to the API replicas; never expose in client code |
 | `CLOUDFLARE_API_TOKEN` | — | CLI/MCP: read-only token for zone-settings review |
 
 Desktop settings (language, appearance, report style, crawl and link limits, Lighthouse device, iPhone/iPad, memory steps, allowed sites, Cloudflare token) are in the app's **Settings**.
