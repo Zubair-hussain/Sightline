@@ -109,6 +109,8 @@ export class AuditRouter {
     this.lightRate = number(env.LIGHT_RATE_PER_HOUR, 300, 1, 100_000);
     this.headerTimeout = number(env.HEADER_TIMEOUT_MS, 8000, 100, 60_000);
     this.healthTimeout = number(env.HEALTH_TIMEOUT_MS, 3000, 100, 15_000);
+    // A standby may have to start first (AWS Lambda takes a few seconds), so it gets longer to answer.
+    this.standbyTimeout = number(env.STANDBY_HEALTH_TIMEOUT_MS, 10_000, 100, 15_000);
     this.healthTtl = number(env.HEALTH_TTL_MS, 30_000, 100, 300_000);
     this.cooldown = number(env.FAILURE_COOLDOWN_MS, 30_000, 100, 300_000);
   }
@@ -137,7 +139,7 @@ export class AuditRouter {
   async check(backend) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), this.healthTimeout);
+      const timer = setTimeout(() => controller.abort(), backend.standby ? this.standbyTimeout : this.healthTimeout);
       try {
         const response = await fetch(`${backend.url}/healthz`, { signal: controller.signal, redirect: 'manual', headers: { 'cache-control': 'no-cache' } });
         const health = response.ok ? await response.json() : null;
