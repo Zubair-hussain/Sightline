@@ -22,4 +22,4 @@ npm test
 
 - **Docker:** `docker build -t search-lab search-lab && docker run -p 3020:3020 search-lab`
 - **Render:** `render.yaml` in the repository root has a `search-lab` Docker service (health check `/healthz`).
-- **Vercel:** import the repository and set **Root Directory** to `search-lab`. Set `NEXT_PUBLIC_SITE_URL` to your own address so canonical links, `robots.txt` and `sitemap.xml` use it.
+- **Vercel:** import the repository and set **Root Directory** to `search-lab`. Set `IMAM_KEY` to a long random value to lock the API to this site's own pages (see `middleware.ts`), and `NEXT_PUBLIC_SITE_URL` to your own address so canonical links, `robots.txt` and `sitemap.xml` use it.
