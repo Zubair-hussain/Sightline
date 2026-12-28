@@ -82,6 +82,7 @@ jobs:
           curl -fsS localhost:3000/robots.txt | grep -q "Disallow: /api/"
           curl -fsS localhost:3000/sitemap.xml | grep -q "<urlset"
           curl -fsS localhost:3000/llms.txt | grep -q "Sightline"
+          for f in favicon.ico apple-touch-icon.png manifest.webmanifest icon-192.png icon-512.png; do curl -fsS -o /dev/null localhost:3000/$f; done
           curl -sI localhost:3000/ | grep -qi "x-frame-options: deny"
           for u in http://127.0.0.1 http://169.254.169.254 http://localhost http://10.0.0.1 "http://[::1]/" "http://[::ffff:127.0.0.1]/"; do
             curl -s -X POST localhost:3000/api/audit -H 'content-type: application/json' -d "{\"url\":\"$u\"}" | grep -q Blocked || { echo "SSRF not blocked: $u"; exit 1; }
@@ -116,6 +117,7 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/)" = 404
           test "$(curl -sL -o /dev/null -w '%{http_code}' localhost:3000/app/)" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/api/config)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/favicon.ico)" = 200
           curl -fsS localhost:3000/healthz | grep -q sightline-api
           curl -s -X POST localhost:3000/api/audit -H 'content-type: application/json' -H 'x-sightline-origin-key: ci-test-key' -d '{"url":"http://127.0.0.1"}' | grep -q Blocked
 
