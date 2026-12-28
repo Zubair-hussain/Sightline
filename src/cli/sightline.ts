@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import * as fs from 'node:fs/promises';
 import { runAudit, VERSION, BROWSER_MODULES } from '../engine';
+import { FEEDBACK_KINDS, feedbackUrl, type FeedbackKind } from '../engine/feedback';
 import { renderHtmlReport, CATEGORY_NAMES } from '../engine/report-html';
 import { testCasesToCsv, testCasesToMarkdown, testCasesToPlaywright } from '../engine/testcases';
 import { formatSecretsText, isGitUrl, scanLocalTarget, type LocalScanResult } from '../engine/secrets/local';
@@ -15,6 +16,7 @@ Usage
   sightline <url> [options]
   sightline secrets <url | folder | repository | git-url> [secrets options]
   sightline amazon <product link | ASIN> [--marketplace <de>] [--json <file>]
+  sightline feedback "<message>" [--kind bug|wrong|idea|question] [--check <name>] [--site <url>]
   sightline unused [folder] [--log <file>] [--json <file>] [--ignore <names>] [--skip-exported] [--fail-on-found]
 
 Options
@@ -57,6 +59,17 @@ const c = {
 const ICON: Record<SL.Status, string> = { pass: c.green('✓'), warn: c.yellow('!'), fail: c.red('✗'), info: c.dim('i') };
 const color = (n: number | null) => (n == null ? c.dim('—') : n >= 90 ? c.green(String(n)) : n >= 50 ? c.yellow(String(n)) : c.red(String(n)));
 
+/** Prints a filled-in GitHub issue link. The user opens and posts it, so nothing is sent from here. */
+function runFeedback(message: string, args: Record<string, string | boolean>): void {
+  const kind = (typeof args.kind === 'string' ? args.kind : 'bug') as FeedbackKind;
+  if (!message.trim()) throw new Error('Write your message in quotes, for example: sightline feedback "The links check stops halfway"');
+  if (!FEEDBACK_KINDS.includes(kind)) throw new Error(`--kind must be one of: ${FEEDBACK_KINDS.join(', ')}`);
+  const text = (v: string | boolean | undefined) => (typeof v === 'string' ? v : undefined);
+  const url = feedbackUrl({ kind, message, source: 'Command line', version: VERSION, check: text(args.check), site: text(args.site) });
+  if (!url) throw new Error('This message is too long to pass on. Please shorten it.');
+  console.log(`\n  Open this link to check your feedback and post it on GitHub. It will be public:\n\n  ${url}\n`);
+}
+
 function parseArgs(argv: string[]) {
   const args: Record<string, string | boolean> = {};
   const positional: string[] = [];
@@ -73,6 +86,7 @@ function parseArgs(argv: string[]) {
 async function main(): Promise<void> {
   const { args, positional } = parseArgs(process.argv.slice(2));
   if (args.help || !positional[0]) { console.log(HELP); process.exit(args.help ? 0 : 1); }
+  if (positional[0] === 'feedback') return runFeedback(positional.slice(1).join(' '), args);
   if (positional[0] === 'secrets') return runSecrets(positional[1], args);
   if (positional[0] === 'amazon') return runAmazon(positional[1], args);
   if (positional[0] === 'unused') return runUnused(positional[1] ?? '.', args);
