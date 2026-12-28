@@ -4,6 +4,7 @@ import { t, setLanguage, resolveLanguage, LANGUAGES, currentLocale, type Key } f
 import { describe, DETAIL, DESKTOP_ONLY } from './about.js';
 import { confirmMemoryTest, stepRisk } from './consent.js';
 import { renderTestCases } from './testcases-view.js';
+import { renderAiReport } from './ai-report-view.js';
 import { ensureTermsAccepted, maybeShowUpdate, termsView, whatsNewView } from './updates-ui.js';
 
 type View = 'home' | 'running' | 'report' | 'history' | 'settings' | 'whatsnew' | 'terms';
@@ -101,10 +102,13 @@ function renderHome(): void {
       const on = s.modules.includes(k);
       const chip = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(on), title: describe(currentLocale(), k) }, icon(k), catName(k));
       chip.addEventListener('click', async () => {
-        const next = s.modules.includes(k) ? s.modules.filter((m) => m !== k) : [...s.modules, k];
+        // Read the current choice, not the one from when the page was drawn, or earlier clicks are lost.
+        const now = state.settings!.modules;
+        const next = now.includes(k) ? now.filter((m) => m !== k) : [...now, k];
         if (!next.length) return;
-        state.settings = await api.setSettings({ modules: next });
+        state.settings = { ...state.settings!, modules: next };
         chip.setAttribute('aria-pressed', String(next.includes(k)));
+        await api.setSettings({ modules: next });
       });
       return chip;
     }),
@@ -299,6 +303,8 @@ function renderReport(): void {
       ),
     ),
   ));
+
+  $view.append(renderAiReport(r));
 
   $view.append(h('section', { class: 'tile tile-parchment' },
     h('div', { class: 'inner' },
