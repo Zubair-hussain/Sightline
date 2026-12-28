@@ -1,6 +1,8 @@
 import { app, BrowserWindow, ipcMain, dialog, shell, safeStorage, nativeTheme, Menu } from 'electron';
 import * as path from 'node:path';
 import * as fs from 'node:fs/promises';
+import { analyseOpenGraph } from '../engine/og-preview';
+import { analyseSite } from '../engine/sitemap-site';
 import { runAudit, ALL_MODULES, VERSION } from '../engine';
 import { renderHtmlReport } from '../engine/report-html';
 import { auditPerformance } from './audits/performance';
@@ -217,6 +219,13 @@ ipcMain.handle('history:delete', async (_e, id: string) => {
   const index = await readJson<SL.HistoryItem[]>(path.join(historyDir(), 'index.json'), []);
   await writeJson(path.join(historyDir(), 'index.json'), index.filter((h) => h.id !== safeId));
 });
+/** The free tools run here, on this computer; nothing goes through Sightline's servers. */
+async function runTool<T>(url: unknown, tool: (url: string) => Promise<T>): Promise<SL.ToolAnswer<T>> {
+  if (typeof url !== 'string' || !url.trim() || url.length > 300) return { ok: false, error: 'Enter a website address, for example hello.com.' };
+  try { return { ok: true, result: await tool(url.trim()) }; } catch (err) { return { ok: false, error: (err as Error).message }; }
+}
+ipcMain.handle('tools:preview', (_e, url: unknown): Promise<SL.ToolAnswer<SL.LinkPreview>> => runTool(url, analyseOpenGraph));
+ipcMain.handle('tools:sitemap', (_e, url: unknown): Promise<SL.ToolAnswer<SL.SiteMap>> => runTool(url, (u) => analyseSite(u)));
 ipcMain.handle('app:open-external', (_e, url: string) => { if (/^https?:\/\//.test(url)) return shell.openExternal(url); });
 ipcMain.handle('app:terms', async () => {
   const markdown = await fs.readFile(path.join(ROOT, 'TERMS.md'), 'utf8').catch(() => '');
