@@ -1,0 +1,61 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Sightline backup backend. GitHub Actions deploys this; run setup.yaml once first.
+
+Parameters:
+  ImageUri: { Type: String, Description: Digest address of the image to run }
+  RunRoleArn: { Type: String }
+  OriginSecret: { Type: String, NoEcho: true, MinLength: 16, Description: The same secret the Cloudflare Worker sends }
+  # Optional. Without them the owner-only tools answer 403 or 503 on this server; public audits work.
+  IntelligenceToken: { Type: String, NoEcho: true, Default: '' }
+  ApifyToken: { Type: String, NoEcho: true, Default: '' }
+  PageSpeedKey: { Type: String, NoEcho: true, Default: '' }
+
+Resources:
+  Backend:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: sightline-backend
+      PackageType: Image
+      Code: { ImageUri: !Ref ImageUri }
+      Role: !Ref RunRoleArn
+      Architectures: [x86_64]
+      MemorySize: 1769 # one full processor core
+      Timeout: 90
+      Environment:
+        Variables:
+          SIGHTLINE_API_ONLY: '1'
+          SIGHTLINE_TRUST_PROXY: '1'
+          SIGHTLINE_MAX_CONCURRENT: '3'
+          SIGHTLINE_MAX_PAGES: '6'
+          SIGHTLINE_MAX_LINKS: '60'
+          SIGHTLINE_ORIGIN_SECRET: !Ref OriginSecret
+          INTELLIGENCE_TOKEN: !Ref IntelligenceToken
+          APIFY_TOKEN: !Ref ApifyToken
+          GOOGLE_PSI_API_KEY: !Ref PageSpeedKey
+
+  # Public like the other replicas: only /healthz answers without the origin secret.
+  Address:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Backend.Arn
+      AuthType: NONE
+      InvokeMode: RESPONSE_STREAM
+  AllowUrl:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Backend
+      Action: lambda:InvokeFunctionUrl
+      Principal: '*'
+      FunctionUrlAuthType: NONE
+  AllowInvokeThroughUrl:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Backend
+      Action: lambda:InvokeFunction
+      Principal: '*'
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  Url:
+    Description: Add this address, without the final slash, to BACKENDS in deploy/cloudflare/wrangler.jsonc.
+    Value: !GetAtt Address.FunctionUrl
