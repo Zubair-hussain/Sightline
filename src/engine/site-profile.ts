@@ -5,7 +5,8 @@ import { detectStack } from './og-preview';
 const PLATFORM_CODE: Record<string, string[]> = {
   wordpress: ['PHP'], drupal: ['PHP'], joomla: ['PHP'], magento: ['PHP'], shopify: ['Liquid'], ghost: ['Handlebars'], angular: ['TypeScript'],
 };
-const POWERED_BY: [RegExp, string][] = [[/\bphp\b/i, 'PHP'], [/asp\.net/i, 'C# (ASP.NET)'], [/express/i, 'Node.js (Express)'], [/phusion|passenger/i, 'Ruby']];
+/** Names servers send in X-Powered-By, compared as whole words. */
+const POWERED_BY = new Map([['php', 'PHP'], ['asp.net', 'C# (ASP.NET)'], ['express', 'Node.js (Express)'], ['phusion', 'Ruby']]);
 
 /** Response headers that only one host or CDN sends. */
 const HOSTS: [string, string][] = [
@@ -28,7 +29,10 @@ export function siteProfile(page: { $: CheerioAPI; html: string; headers: Record
   if ($('link[rel="stylesheet" i], style, [style]').length) code.add('CSS');
   if ($('script').not('[type="application/ld+json"]').length) code.add('JavaScript');
   for (const c of PLATFORM_CODE[platform.id] ?? []) code.add(c);
-  for (const [re, name] of POWERED_BY) if (re.test(headers['x-powered-by'] || '')) code.add(name);
+  for (const word of (headers['x-powered-by'] || '').toLowerCase().split(/[\s,;/]+/)) {
+    const name = POWERED_BY.get(word);
+    if (name) code.add(name);
+  }
 
   return {
     root: new URL(page.finalUrl).origin,
