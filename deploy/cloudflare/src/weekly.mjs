@@ -1,9 +1,10 @@
 /**
  * /api/weekly/* belongs to the separate weekly-report backend (its own Netlify site and database).
- * The Worker is the only way in: it adds a shared key the backend checks, and the visitor's address,
+ * The Worker is the only way in: it signs each request with a shared key the backend checks, and the visitor's address,
  * which the backend trusts only because of that key. Anything else is refused here.
  */
 import { boundedBody } from './router.mjs';
+import { IMAM_HEADER, signRequest } from './imam.ts';
 
 const ROUTES = new Map([
   ['/api/weekly/subscribe', ['POST']],
@@ -42,14 +43,16 @@ export async function weeklyProxy(request, env) {
   const type = request.headers.get('content-type');
   if (type) headers.set('content-type', type);
   headers.set('x-sightline-origin-key', env.WEEKLY_ORIGIN_SECRET);
-  headers.set('x-sightline-client-ip', request.headers.get('cf-connecting-ip') || 'unknown');
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  headers.set('x-sightline-client-ip', ip);
 
   let body;
   if (request.method === 'POST') {
     if (!/^application\/json\b/i.test(type || '')) return reply({ error: 'Send application/json' }, 415);
-    try { body = new TextDecoder().decode(await boundedBody(request, 4000)); }
+    try { body = await boundedBody(request, 4000); }
     catch { return reply({ error: 'Request too large' }, 413); }
   }
+  headers.set(IMAM_HEADER, await signRequest(env.WEEKLY_ORIGIN_SECRET, { method: request.method, path: url.pathname, ip, body }));
   // Spread sign-ups across the weekly backends: start at a random one and move to the next when one is
   // down or overloaded (network error, 502, 503, 504). A sign-up is safe to repeat, the backend upserts.
   const start = Math.floor(Math.random() * origins.length);
