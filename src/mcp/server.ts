@@ -6,6 +6,7 @@ import * as readline from 'node:readline';
 import * as fs from 'node:fs';
 import { runAudit, VERSION, ALL_MODULES, BROWSER_MODULES } from '../engine';
 import { CATEGORY_NAMES } from '../engine/report-html';
+import { FEEDBACK_KINDS, feedbackUrl, type FeedbackKind } from '../engine/feedback';
 import { testCasesToCsv, testCasesToMarkdown, testCasesToPlaywright } from '../engine/testcases';
 import { formatSecretsText, isGitUrl, scanLocalTarget } from '../engine/secrets/local';
 
@@ -71,6 +72,21 @@ function toolDefs(browser: boolean) {
     { name: 'check_secrets', title: 'Exposed secrets scan', description: 'Find leaked API keys, tokens, passwords and private keys (about 50 kinds). target can be a website (scans the page, its scripts, public source maps and commonly leaked files such as /.env and /.git/config), a local folder, a local Git repository (every commit on every branch, so deleted secrets are found too) or a Git URL (cloned to a temporary folder). Secrets are returned masked. verify: true asks each provider with one read-only request whether a key still works; only do that after the user confirms they own the site or code, and pass i_have_permission: true.', inputSchema: { type: 'object', properties: { target: { type: 'string', description: 'Website URL, folder path, local repository path or Git URL' }, verify: { type: 'boolean', description: 'Check with each provider whether found keys are live (read-only). Requires i_have_permission.' }, i_have_permission: { type: 'boolean', description: 'true only after the user confirmed they own the site or code' } }, required: ['target'] } },
     { name: 'check_security', title: 'Website security & health', description: 'Check HTTPS, certificate, security headers, cookies, compression, caching and accessibility basics.', inputSchema: { type: 'object', properties: { url: urlProp }, required: ['url'] } },
   ];
+  tools.push({
+    name: 'send_feedback',
+    title: 'Feedback on Sightline',
+    description: 'Prepare feedback about Sightline itself (a bug, a wrong audit result, an idea or a question) as a filled-in GitHub issue. Returns a link and sends nothing: give the link to the user, who reads it and posts it. Use it when the user is unhappy with a result or asks to report something. Issues are public: never include passwords, keys, private addresses or code, and pass site only when the user agrees to share it.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        kind: { type: 'string', enum: FEEDBACK_KINDS, description: 'bug, wrong (an audit result is wrong), idea or question' },
+        message: { type: 'string', description: 'What happened and what was expected, in plain words' },
+        check: { type: 'string', description: 'For a wrong result: the name of the check' },
+        site: { type: 'string', description: 'Audited website, only with the user\'s agreement' },
+      },
+      required: ['kind', 'message'],
+    },
+  });
   if (browser) {
     tools.push(
       { name: 'check_performance', title: 'Core Web Vitals', description: 'Load the page in Chromium and measure LCP, FCP, CLS, TBT, page weight and console errors.', inputSchema: { type: 'object', properties: { url: urlProp }, required: ['url'] } },
@@ -103,6 +119,15 @@ export function startMcpServer(browser: SL.BrowserRunner | null, onClose: () => 
   const fail = (id: RpcRequest['id'], code: number, message: string) => send({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
   async function callTool(name: string, args: Json) {
+    if (name === 'send_feedback') {
+      const kind = String(args.kind ?? '') as FeedbackKind;
+      const message = String(args.message ?? '').trim();
+      if (!FEEDBACK_KINDS.includes(kind)) throw new Error(`kind must be one of: ${FEEDBACK_KINDS.join(', ')}`);
+      if (!message) throw new Error('"message" is required');
+      const link = feedbackUrl({ kind, message, source: 'MCP / AI app', version: VERSION, check: args.check ? String(args.check) : undefined, site: args.site ? String(args.site) : undefined });
+      if (!link) throw new Error('The message is too long for a link. Shorten it and call again.');
+      return { content: [{ type: 'text', text: `Nothing has been sent yet. Ask the user to open this link, check the text and post it on GitHub, where it will be public:\n${link}` }] };
+    }
     if (name === 'check_secrets') {
       const target = String(args.target ?? args.url ?? '').trim();
       if (!target) throw new Error('Pass target: a website URL, folder, repository path or Git URL.');
@@ -169,7 +194,7 @@ export function startMcpServer(browser: SL.BrowserRunner | null, onClose: () => 
             protocolVersion: (msg.params?.protocolVersion as string) || '2025-06-18',
             capabilities: { tools: { listChanged: false } },
             serverInfo: { name: 'sightline', title: 'Sightline website audit', version: VERSION },
-            instructions: 'Use audit_website for a full report, or the check_* tools for a single area. Pass a domain or URL.',
+            instructions: 'Use audit_website for a full report, or the check_* tools for a single area. Pass a domain or URL. If a result looks wrong or the user wants to report something about Sightline, use send_feedback.',
           });
           break;
         case 'notifications/initialized':
