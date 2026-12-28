@@ -40,6 +40,14 @@ async function reportHtml(r: SL.Report, target: 'html' | 'pdf'): Promise<string>
   return res.text();
 }
 
+async function runTool<T>(path: string, url: string): Promise<SL.ToolAnswer<T>> {
+  try {
+    const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) });
+    const data = await res.json().catch(() => ({}));
+    return res.ok ? { ok: true, result: data as T } : { ok: false, error: data.error || `HTTP ${res.status}` };
+  } catch (err) { return { ok: false, error: (err as Error).message }; }
+}
+
 const bridge: SL.Bridge = {
   async startAudit(opts) {
     controller = new AbortController();
@@ -130,6 +138,8 @@ const bridge: SL.Bridge = {
     try { localStorage.removeItem(`sl.report.${id}`); } catch { /* ignore */ }
     store.set('sl.history', store.get<SL.HistoryItem[]>('sl.history', []).filter((h) => h.id !== id));
   },
+  checkPreview: (url) => runTool('/api/og', url),
+  makeSitemap: (url) => runTool('/api/sitemap', url),
   async openExternal(url) { window.open(url, '_blank', 'noopener'); },
   // The website shows the terms at /terms before download; the web app itself has no terms gate.
   async terms() { return { version: '', markdown: '' }; },
