@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { GLOSSARY } from '@/lib/glossary';
 import { SEO_TERMS } from '@/lib/seo-terms';
+import { FEEDBACK_URL } from '@/lib/site';
 
 export const metadata: Metadata = { title: 'Search terms explained', description: 'Plain meanings of index, query, SERP, impression, CTR, average position, BM25 and more.', alternates: { canonical: '/glossary' } };
 
@@ -19,6 +20,7 @@ export default function Glossary() {
           <dd>{t.meaning}{t.note ? <><br /><small>{t.note}</small></> : null}</dd>
         </div>
       ))}</dl>
+      <p className="fine">Something wrong or missing? <a href={FEEDBACK_URL}>Give feedback</a>.</p>
     </div></main>
   );
 }
