@@ -48,6 +48,10 @@ declare namespace SL {
     listHistory(): Promise<HistoryItem[]>;
     loadHistory(id: string): Promise<Report | null>;
     deleteHistory(id: string): Promise<void>;
+    /** Open Graph checker: what a link to the page looks like when shared. */
+    checkPreview(url: string): Promise<ToolAnswer<LinkPreview>>;
+    /** Sitemap generator: reads the public pages and writes sitemap.xml. */
+    makeSitemap(url: string): Promise<ToolAnswer<SiteMap>>;
     openExternal(url: string): Promise<void>;
     info(): Promise<AppInfo>;
     /** TERMS.md and its version (desktop app). */
