@@ -1,6 +1,7 @@
 import { json } from './router.mjs';
 import { isWeekly, weeklyHealth, weeklyProxy } from './weekly.mjs';
-import { serviceFor } from './hosts.ts';
+import { ICONS, serviceFor } from './hosts.ts';
+import { unlock, withPass } from './lock.ts';
 export { AuditRouter } from './router.mjs';
 
 const DOWNLOADS = {
@@ -58,7 +59,9 @@ async function assetPublished(asset, context) {
 }
 
 /** A backend's own subdomain: a short description at "/", its health, and its own endpoints. Never the website. */
-function serviceGate(service, url, env) {
+function serviceGate(service, request, url, env) {
+  // Each backend has its own icon, so its browser tab is easy to tell apart.
+  if (Object.hasOwn(ICONS, url.pathname) && ['GET', 'HEAD'].includes(request.method)) return env.ASSETS.fetch(new Request(new URL(`/servers/${service.id}${ICONS[url.pathname]}`, url), { method: request.method }));
   if (url.pathname === '/') return json({ service: service.name, endpoints: service.endpoints, health: '/healthz' });
   if (url.pathname === '/healthz') return service.id === 'weekly' ? weeklyHealth(env) : null;
   return service.endpoints.includes(url.pathname) ? null : json({ error: 'Not found' }, 404);
@@ -70,8 +73,8 @@ export default {
     const service = serviceFor(url.hostname, env.CANONICAL_HOST);
     const redirect = canonicalRedirect(request, url, env, service);
     if (redirect) return redirect;
-    if (!service) return handle(request, url, env, context);
-    const response = await serviceGate(service, url, env) ?? await handle(request, url, env, context);
+    if (!service) return withPass(request, url, env, await locked(request, url, env, context, false));
+    const response = await serviceGate(service, request, url, env) ?? await locked(request, url, env, context, true);
     const out = secure(response);
     // API addresses do not belong in search results.
     out.headers.set('x-robots-tag', 'noindex');
@@ -85,6 +88,13 @@ export default {
     }));
   },
 };
+
+/** Every API call passes the lock first; pages, files and /healthz are public. */
+async function locked(request, url, env, context, subdomain) {
+  if (!url.pathname.startsWith('/api/')) return handle(request, url, env, context);
+  const allowed = await unlock(request, url, env, subdomain);
+  return allowed instanceof Response ? secure(allowed) : handle(allowed, url, env, context);
+}
 
 /** The website and its API on the main domain, workers.dev and local development. */
 async function handle(request, url, env, context) {
