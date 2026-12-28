@@ -18,7 +18,7 @@ services:
       - key: SIGHTLINE_RATE_PER_HOUR
         value: "20"
 
-  # Search Lab: simulated search index (BM25) with impressions, clicks and CTR. Stateless; no secrets.
+  # Search Lab: simulated search index (BM25) with impressions, clicks and CTR. Stateless; IMAM_KEY locks its API.
   - type: web
     name: search-lab
     runtime: docker
@@ -26,3 +26,6 @@ services:
     dockerfilePath: ./search-lab/Dockerfile
     dockerContext: ./search-lab
     healthCheckPath: /healthz
+    envVars:
+      - key: IMAM_KEY
+        sync: false
