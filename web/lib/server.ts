@@ -1,7 +1,7 @@
 import 'server-only';
 import { installPublicGuard, createRateLimiter, DOWNLOADS } from '@engine/public-guard';
 import { guardedFetch } from '@/lib/guarded-fetch';
-import { sameSecret } from '@/lib/secret';
+import { bodyHash, IMAM_HEADER, signedBody } from '@/lib/imam';
 
 // Every outgoing request made by the engine in this server is checked against private/internal addresses.
 installPublicGuard(guardedFetch);
@@ -23,7 +23,8 @@ export const slots = {
 
 /** Client IP: trusted proxy headers on Vercel or when SIGHTLINE_TRUST_PROXY is set. */
 export function clientIp(req: Request): string {
-  if (sameSecret(req.headers.get('x-sightline-origin-key'), process.env.SIGHTLINE_ORIGIN_SECRET)) {
+  // With a key set, middleware.ts has already refused everything that did not come from our router.
+  if (process.env.SIGHTLINE_ORIGIN_SECRET) {
     return req.headers.get('x-sightline-client-ip') || 'router';
   }
   const trust = Boolean(process.env.VERCEL || process.env.SIGHTLINE_TRUST_PROXY);
@@ -47,5 +48,9 @@ export async function readJson<T>(req: Request, limitBytes: number): Promise<T> 
     if (size > limitBytes) throw new Error('Request too large');
     chunks.push(chunk);
   }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8')) as T;
+  const body = Buffer.concat(chunks);
+  // The signature covers the body too, so a changed body is refused.
+  const signed = process.env.SIGHTLINE_ORIGIN_SECRET ? signedBody(req.headers.get(IMAM_HEADER)) : null;
+  if (signed && signed !== await bodyHash(body)) throw new Error('The request was changed on the way');
+  return JSON.parse(body.toString('utf8')) as T;
 }
