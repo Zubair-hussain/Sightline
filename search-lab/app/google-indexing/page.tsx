@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { IndexingTool } from '@/components/IndexingTool';
+import { FEEDBACK_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Ask Google to index your website · Sightline',
@@ -22,6 +23,7 @@ export default function GoogleIndexing() {
       </ol>
       <h2>What to expect</h2>
       <p className="sub left">A request tells Google your pages exist. Google still decides whether to visit and show them, and a new website can take weeks. For one important page, you can also use URL Inspection in Search Console and press Request indexing.</p>
+      <p className="fine">Something wrong or missing? <a href={FEEDBACK_URL}>Give feedback</a>.</p>
     </div></main>
   );
 }
