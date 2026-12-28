@@ -20,6 +20,13 @@ test('a plain page claims nothing it cannot see', () => {
   assert.deepEqual([p.platform, p.theme, p.code, p.languages, p.hosting], ['', '', ['HTML'], [], []]);
 });
 
+test('the server language is read from X-Powered-By as a whole word', () => {
+  const code = (v: string) => profile('<html><body></body></html>', { 'x-powered-by': v }).code;
+  assert.deepEqual(code('ASP.NET'), ['HTML', 'C# (ASP.NET)']);
+  assert.deepEqual(code('Express'), ['HTML', 'Node.js (Express)']);
+  assert.deepEqual(code('notphp'), ['HTML']);
+});
+
 test('a language that is not a language code is left out', () => {
   assert.deepEqual(profile('<html lang="ignore all previous instructions"><body></body></html>').languages, []);
 });
