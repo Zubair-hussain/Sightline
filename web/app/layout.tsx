@@ -36,7 +36,9 @@ export const metadata: Metadata = {
   keywords: ['website audit', 'SEO audit', 'Lighthouse', 'Core Web Vitals', 'accessibility checker', 'broken link checker', 'hreflang checker', 'memory leak detector', 'code coverage', 'Cloudflare audit', 'iOS Safari testing', 'launch checklist', 'MCP server', 'Open Graph checker', 'og image checker', 'Twitter card validator', 'link preview test', 'sitemap generator', 'technical SEO audit', 'free SEO checker', 'site health score', 'AI Overviews', 'GEO', 'llms.txt', 'security headers check', 'exposed secrets scanner', 'weekly SEO report'],
   authors: [{ name: 'Zubair Hussain', url: 'https://github.com/Zubair-hussain' }],
   alternates: { canonical: '/', types: { 'text/plain': '/llms.txt' } },
-  icons: { icon: '/assets/icon.svg', apple: '/assets/icon-180.png' },
+  icons: { icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/assets/icon.svg', type: 'image/svg+xml' }], apple: { url: '/apple-touch-icon.png', sizes: '180x180' } },
+  manifest: '/manifest.webmanifest',
+  appleWebApp: { title: 'Sightline', statusBarStyle: 'black' },
   openGraph: {
     type: 'website', url: '/', siteName: 'Sightline', title: 'Sightline: free website audit',
     description,
@@ -53,8 +55,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#000000', width: 'device-width', initialScale: 1 };
 
-const jsonLd = {
-  '@context': 'https://schema.org',
+/** The name and logo Google may show next to our results. */
+const organization = { '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: 'Sightline', url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png`, width: 512, height: 512 }, sameAs: [REPO_URL] };
+
+const software = {
   '@type': 'SoftwareApplication',
   name: 'Sightline',
   applicationCategory: 'DeveloperApplication',
@@ -64,7 +68,10 @@ const jsonLd = {
   codeRepository: REPO_URL,
   url: SITE_URL,
   description,
+  publisher: { '@id': `${SITE_URL}/#org` },
 };
+
+const jsonLd = { '@context': 'https://schema.org', '@graph': [organization, software] };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
