@@ -1,12 +1,15 @@
 /**
  * One subdomain per backend, for scripts and servers that call the API directly. All of them reach this Worker, and
- * each answers only its own paths, so a mistake or an attack on one address cannot use another backend.
+ * each answers only its own paths, and only to requests signed with IMAM_KEY (see lock.ts), so a mistake or an attack on one address cannot use another backend.
  *
  * The website itself keeps calling /api/… on sightaud.com: same-origin requests need no CORS, and the pages keep
  * their strict connect-src. No subdomain sends CORS headers, so other websites cannot read these APIs from a browser.
  *
  * search-lab.<domain> is not here. It is a separate app whose DNS points straight at its own host.
  */
+/** Icon addresses browsers ask for, and the ending of the file that answers them (web/public/servers/<id>…). */
+export const ICONS: Record<string, string> = { '/favicon.ico': '.ico', '/icon.svg': '.svg', '/apple-touch-icon.png': '.png' };
+
 export interface Service { name: string; endpoints: string[] }
 
 export const SERVICES: Record<string, Service> = {
