@@ -1,0 +1,96 @@
+name: Deploy AWS backup API
+
+# Runs the audit API on AWS Lambda as a standby. See deploy/aws/README.md.
+# It does nothing until the AWS_DEPLOY_ROLE_ARN repository variable exists.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'src/engine/**'
+      - 'renderer/**'
+      - 'types/**'
+      - 'Dockerfile'
+      - 'deploy/aws/**'
+      - '.github/workflows/aws.yml'
+  pull_request:
+    paths:
+      - 'Dockerfile'
+      - 'deploy/aws/**'
+      - '.github/workflows/aws.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aws-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Build and check the AWS image
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx run cfn-lint==1.60.1 deploy/aws/setup.yaml deploy/aws/backend.yaml
+      - run: docker build -t sightline . && docker build -t sightline-aws --build-arg BASE=sightline deploy/aws
+      - name: API replica isolation and readiness
+        run: |
+          docker run -d --rm --name api -p 8080:8080 --read-only --tmpfs /tmp -e SIGHTLINE_API_ONLY=1 -e SIGHTLINE_ORIGIN_SECRET=ci-test-key sightline-aws
+          for i in {1..30}; do curl -fsS localhost:8080/healthz && break; sleep 1; done
+          curl -fsS localhost:8080/healthz | grep -q sightline-api
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/)" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/api/config)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/api/config -H 'x-sightline-origin-key: ci-test-key')" = 200
+          docker run --rm --entrypoint test sightline-aws -x /opt/extensions/lambda-adapter
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # a short-lived AWS login; no access keys are stored
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push the image
+        id: image
+        env:
+          REPO: ${{ steps.ecr.outputs.registry }}/sightline-backend
+        run: |
+          docker build -t sightline .
+          # Lambda does not accept the extra build records Docker adds by default.
+          docker build --provenance=false --sbom=false -t "$REPO:$GITHUB_SHA" --build-arg BASE=sightline deploy/aws
+          docker push "$REPO:$GITHUB_SHA"
+          echo "uri=$(docker inspect --format '{{index .RepoDigests 0}}' "$REPO:$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+      - name: Deploy
+        id: stack
+        env:
+          IMAGE: ${{ steps.image.outputs.uri }}
+          RUN_ROLE: ${{ vars.AWS_RUN_ROLE_ARN }}
+          ORIGIN_SECRET: ${{ secrets.SIGHTLINE_ORIGIN_SECRET }}
+          INTELLIGENCE_TOKEN: ${{ secrets.INTELLIGENCE_TOKEN }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          PSI_KEY: ${{ secrets.GOOGLE_PSI_API_KEY }}
+        run: |
+          if [ -z "$ORIGIN_SECRET" ]; then echo "::error::Add the SIGHTLINE_ORIGIN_SECRET repository secret."; exit 1; fi
+          aws cloudformation deploy --stack-name sightline-backend --template-file deploy/aws/backend.yaml --no-fail-on-empty-changeset \
+            --parameter-overrides "ImageUri=$IMAGE" "RunRoleArn=$RUN_ROLE" "OriginSecret=$ORIGIN_SECRET" "IntelligenceToken=$INTELLIGENCE_TOKEN" "ApifyToken=$APIFY_TOKEN" "PageSpeedKey=$PSI_KEY"
+          url=$(aws cloudformation describe-stacks --stack-name sightline-backend --query "Stacks[0].Outputs[?OutputKey=='Url'].OutputValue" --output text)
+          echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+      - name: Verify API readiness and isolation
+        env:
+          URL: ${{ steps.stack.outputs.url }}
+          ORIGIN_SECRET: ${{ secrets.SIGHTLINE_ORIGIN_SECRET }}
+        run: |
+          curl --fail --retry 5 --retry-all-errors --retry-delay 5 -s "$URL/healthz" | grep -q sightline-api
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$URL/api/config")" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$URL/api/config" -H "x-sightline-origin-key: $ORIGIN_SECRET")" = 200
+          echo "Backup backend is ready: $URL" >> "$GITHUB_STEP_SUMMARY"
