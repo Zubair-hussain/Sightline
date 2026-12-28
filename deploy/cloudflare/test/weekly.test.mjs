@@ -24,7 +24,7 @@ test('subscribe is forwarded with the edge key and the visitor address, and a fo
   assert.equal(seen.url, 'https://weekly.example/api/weekly/subscribe');
   assert.equal(seen.init.headers.get('x-sightline-origin-key'), 'edge-key');
   assert.equal(seen.init.headers.get('x-sightline-client-ip'), '203.0.113.9');
-  assert.equal(seen.init.body, '{"name":"A"}');
+  assert.equal(new TextDecoder().decode(seen.init.body), '{"name":"A"}');
 });
 
 test('wrong methods, unknown paths and oversized bodies never reach the backend', async () => {
