@@ -8,6 +8,7 @@ import { checkEmail, checkName, checkSite } from '../lib/validate.js';
 import { checkDay, checkTime, isScheduledNow } from '../lib/schedule.js';
 import { verifyTurnstile } from '../lib/turnstile.js';
 import { fromEdge } from '../lib/gate.js';
+import { IMAM_HEADER, signRequest } from '../lib/imam.js';
 import { handleHealth, handleSubscribe } from '../lib/http.js';
 
 const form = { name: 'Ada Lovelace', email: 'Ada@Example.com', site: 'hello.com/pricing?x=1', day: 'Tuesday', time: '5:38 pm', timezone: 'Europe/London', turnstileToken: 'tok' };
@@ -87,11 +88,25 @@ test('tokens only work for their own purpose and fail when edited or expired', a
   assert.equal(await verifyToken(env.jwtSecret, 'confirm', 'garbage'), null);
 });
 
-test('the origin gate accepts only the matching secret', () => {
+test('the origin gate accepts only the matching secret', async () => {
   const req = (v?: string) => new Request('https://x.example', { headers: v ? { 'x-sightline-origin-key': v } : {} });
-  assert.equal(fromEdge(req('origin-secret'), 'origin-secret'), true);
-  assert.equal(fromEdge(req('wrong'), 'origin-secret'), false);
-  assert.equal(fromEdge(req(), 'origin-secret'), false);
+  assert.equal(await fromEdge(req('origin-secret'), 'origin-secret'), '');
+  assert.equal(await fromEdge(req('wrong'), 'origin-secret'), null);
+  assert.equal(await fromEdge(req(), 'origin-secret'), null);
+});
+
+test('a signed sign-up is accepted once it matches its key, visitor and body', async () => {
+  const { deps } = setup();
+  const good = JSON.stringify(form);
+  const send = async (key: string, ip = '203.0.113.5', body = good, extra: Record<string, string> = {}) => handleSubscribe(new Request('https://w.example/api/weekly/subscribe', { method: 'POST', headers: {
+    'content-type': 'application/json', 'x-sightline-client-ip': ip, ...extra,
+    [IMAM_HEADER]: await signRequest(key, { method: 'POST', path: '/api/weekly/subscribe', ip: '203.0.113.5', body: new TextEncoder().encode(good) }),
+  }, body }), '203.0.113.5', () => deps);
+  assert.equal((await send('origin-secret')).status, 200);
+  assert.equal((await send('wrong')).status, 404);
+  assert.equal((await send('wrong', undefined, undefined, { 'x-sightline-origin-key': 'origin-secret' })).status, 404, 'a bad signature is not rescued by the plain key');
+  assert.equal((await send('origin-secret', '198.51.100.1')).status, 404);
+  assert.equal((await send('origin-secret', undefined, good.replace('Ada', 'Eve'))).status, 400);
 });
 
 const report = (score: number): SL.Report => ({
