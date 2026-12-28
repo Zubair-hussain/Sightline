@@ -19,6 +19,12 @@ const appMeta = [
   '<meta property="og:description" content="Run a free website audit in your browser: SEO, speed, broken links, security and Cloudflare, each with a plain-language fix.">',
   '<meta property="og:image" content="/assets/og.png">',
   `<link rel="canonical" href="${siteUrl}/app">`,
+  '<link rel="manifest" href="/manifest.webmanifest">',
+  '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
+  '<meta name="mobile-web-app-capable" content="yes">',
+  '<meta name="apple-mobile-web-app-title" content="Sightline">',
+  '<meta name="apple-mobile-web-app-status-bar-style" content="black">',
+  '<meta name="theme-color" content="#000000">',
   `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Sightline web app', url: `${siteUrl}/app`, applicationCategory: 'DeveloperApplication', operatingSystem: 'Any', browserRequirements: 'Requires a modern web browser', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: 'Run a free website audit in your browser: SEO, speed, broken links, security and Cloudflare, each with a plain-language fix.', isPartOf: { '@type': 'WebSite', name: 'Sightline', url: siteUrl } })}</script>`,
 ].join('\n  ');
 
@@ -46,13 +52,20 @@ const html = (await fs.readFile(path.join(renderer, 'index.html'), 'utf8'))
   .replace("connect-src 'none'", `connect-src 'self' ${GA_HOSTS}`)
   .replace("img-src 'self' data:", `img-src 'self' data: blob: ${GA_HOSTS}`)
   .replace('<main id="view" tabindex="-1"></main>', '<main id="view" tabindex="-1"><noscript><h1>Free website audit</h1><p>Check SEO, speed, broken links, security and Cloudflare for any public website. Turn on JavaScript to run an audit, or <a href="/">read how Sightline works</a>.</p></noscript></main>')
-  .replace('</nav>', `  <a class="nav-tools" href="/tools/og-checker">Open Graph</a>
-      <a class="nav-tools" href="/tools/sitemap-generator">Sitemap</a>
-      <a class="nav-tools" href="/tools/search-lab">Impression check</a>
-      <a class="nav-tools" href="/package">Package</a>
+  .replace('<body>', '<body class="platform-web">')
+  // Plain links so search engines can follow them; the app moves them into its sidebar (renderer/src/menu.ts).
+  // Links with data-go open the same tool inside the app.
+  .replace('</nav>', `  <a class="nav-tools" data-icon="image" data-go="og" href="/tools/og-checker">Open Graph checker</a>
+      <a class="nav-tools" data-icon="sitemap" data-go="sitemap" href="/tools/sitemap-generator">Sitemap generator</a>
+      <a class="nav-tools" data-icon="chart" href="/tools/search-lab">Impression check</a>
+      <a class="nav-tools" data-icon="news" href="/tools/ranking-intelligence">Ranking Intelligence</a>
+      <a class="nav-tools" data-icon="search" href="https://search-lab.sightaud.com/google-indexing">Google indexing</a>
+      <a class="nav-tools" data-icon="mail" href="/weekly-report">Weekly report</a>
+      <a class="nav-tools" data-icon="package" href="/package">Package</a>
     </nav>`)
   .replace('<script type="module" src="dist/app.js"></script>',
     '<script type="module" src="dist/web-bridge.js"></script>\n  <script type="module" src="dist/app.js"></script>');
+if (!html.includes('class="platform-web"') || !html.includes('class="nav-tools"')) throw new Error('renderer/index.html changed: could not inject the menu links');
 if (!html.includes('web-bridge.js')) throw new Error('renderer/index.html changed: could not inject the web bridge');
 if (!html.includes('rel="canonical"')) throw new Error('renderer/index.html changed: could not inject the /app title and canonical');
 if (!html.includes(`connect-src 'self' ${GA_HOSTS}`) || !html.includes("script-src 'self' https://www.googletagmanager.com")) throw new Error('renderer/index.html changed: could not allow Google Analytics in the CSP');
