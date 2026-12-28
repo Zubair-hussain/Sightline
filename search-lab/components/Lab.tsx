@@ -6,6 +6,7 @@ import type { Doc, Serp } from '@/lib/types';
 import type { SimResult } from '@/lib/simulate';
 import type { Explanation } from '@/lib/explain';
 import type { TraceStep } from '@/lib/trace';
+import { FEEDBACK_URL } from '@/lib/site';
 
 const STEPS = 4;
 const VOLUMES = [
@@ -102,7 +103,7 @@ export function Lab() {
               <button type="button" className="pill primary" disabled={!own.length} onClick={() => setStep(1)}>Continue</button></div>
           </div>
         )}
-        <p className="fine">A simulation only. It never contacts Google, Google Analytics or Search Console.<br />Want the real thing? <a href="/google-indexing">Ask Google to index your pages</a>.</p>
+        <p className="fine">A simulation only. It never contacts Google, Google Analytics or Search Console.<br />Want the real thing? <a href="/google-indexing">Ask Google to index your pages</a>. Something wrong? <a href={FEEDBACK_URL}>Give feedback</a>.</p>
       </>)}
 
       {step === 1 && (<>
@@ -133,7 +134,7 @@ export function Lab() {
         <ol className="serp">{(data.serps[serpQuery] ?? []).map((s) => (<li key={s.doc.id}><small>{s.displayUrl}</small><a href={s.doc.url} onClick={(e) => e.preventDefault()}>{s.title}</a><p>{s.snippet}</p></li>))}
           {!(data.serps[serpQuery] ?? []).length && <li><p>No page matches these words, so nothing is shown.</p></li>}</ol>
         {ownUrls.length > 0 && <p className="next"><strong>Are these pages live?</strong> Ask Google to look at them. <a href={`/google-indexing#urls=${encodeURIComponent(ownUrls.join('\n'))}`}>Request Google indexing</a></p>}
-        <p className="fine"><button type="button" className="linkish" onClick={() => setIntro(true)}>How it works</button> · Terms explained in the <a href="/glossary">glossary</a>.</p>
+        <p className="fine"><button type="button" className="linkish" onClick={() => setIntro(true)}>How it works</button> · Terms explained in the <a href="/glossary">glossary</a> · <a href={FEEDBACK_URL}>Give feedback</a></p>
       </>)}
 
       {error && <p className="err" role="alert">{error}</p>}
