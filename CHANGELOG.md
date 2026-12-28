@@ -2,11 +2,13 @@
 
 ## Unreleased
 
+- **Copy the report for your AI agent**: every finished audit is also written as instructions for Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Windsurf, ChatGPT or Claude, ready to paste
 - **Amazon listing audit**: `sightline amazon <link or ASIN>` reads a product through Apify and says what to improve. Needs your own Apify token. See docs/amazon.md
 - **A subdomain for each backend**: server, amazon, intelligence and weekly on sightaud.com
 - **Security**: the web audit refuses every form of a private address and checks it again when it connects; pages, robots.txt files and sitemaps written to hang the audit are stopped; exported CSV files cannot run formulas; forms on other websites cannot call the API
 - Desktop app updated to Electron 45
 - Fixed: the form label check failed on pages with unusual ids
+- Fixed: when several checks were switched on or off, only the last click was remembered
 
 ## 1.1.2 — npm package, unused code finder and new free tools
 
