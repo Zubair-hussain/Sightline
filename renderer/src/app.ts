@@ -5,9 +5,12 @@ import { describe, DETAIL, DESKTOP_ONLY } from './about.js';
 import { confirmMemoryTest, stepRisk } from './consent.js';
 import { renderTestCases } from './testcases-view.js';
 import { renderAiReport } from './ai-report-view.js';
+import { initMenu } from './menu.js';
+import { ogView, sitemapView, toolsView } from './tools-view.js';
+import { feedbackView, type FeedbackStart } from './feedback-view.js';
 import { ensureTermsAccepted, maybeShowUpdate, termsView, whatsNewView } from './updates-ui.js';
 
-type View = 'home' | 'running' | 'report' | 'history' | 'settings' | 'whatsnew' | 'terms';
+type View = 'home' | 'running' | 'report' | 'history' | 'settings' | 'whatsnew' | 'terms' | 'feedback' | 'tools' | 'og' | 'sitemap';
 type Filter = 'all' | 'issues' | 'pass';
 
 const ORDER: SL.CategoryKey[] = ['lighthouse', 'seo', 'performance', 'coverage', 'mobile', 'memory', 'website', 'links', 'hreflang', 'cloudflare', 'security', 'secrets'];
@@ -29,6 +32,7 @@ const state = {
   done: new Set<SL.CategoryKey>(),
   history: [] as SL.HistoryItem[],
   filters: {} as Partial<Record<SL.CategoryKey, Filter>>,
+  feedback: {} as FeedbackStart,
 };
 
 const $view = document.getElementById('view')!;
@@ -67,19 +71,22 @@ function go(view: View): void {
 
 document.addEventListener('click', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-go]');
-  if (el) { e.preventDefault(); go(el.dataset.go as View); }
+  if (el) { e.preventDefault(); state.feedback = {}; go(el.dataset.go as View); }
 });
 
 function render(): void {
   clear($view);
   $subnav.hidden = true;
-  document.querySelectorAll<HTMLElement>('.global-nav nav button').forEach((b) => {
-    const cur = b.dataset.go === state.view || (b.dataset.go === 'home' && (state.view === 'report' || state.view === 'running'));
+  document.querySelectorAll<HTMLElement>('.global-nav nav button, .app-menu [data-go]').forEach((b) => {
+    const cur = b.dataset.go === state.view || (b.dataset.go === 'home' && (state.view === 'report' || state.view === 'running'))
+      || (b.dataset.go === 'tools' && (state.view === 'og' || state.view === 'sitemap'));
     if (cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   ({
     home: renderHome, running: renderRunning, report: renderReport, history: renderHistory, settings: renderSettings,
     whatsnew: () => $view.append(whatsNewView(api, state.info!)), terms: () => $view.append(termsView(api)),
+    feedback: () => $view.append(feedbackView(api, state.info!, state.feedback)),
+    tools: () => $view.append(toolsView()), og: () => $view.append(ogView(api)), sitemap: () => $view.append(sitemapView(api)),
   })[state.view]();
 }
 
@@ -493,16 +500,25 @@ function extras(k: SL.CategoryKey, c: SL.Category): HTMLElement | null {
   }
 }
 
+/** Opens the Feedback page with this check filled in. */
+function wrongResultBtn(c: SL.Check): HTMLElement {
+  const b = h('button', { class: 'text-link caption fb-report', type: 'button' }, t('fb.report'));
+  b.addEventListener('click', () => { state.feedback = { kind: 'wrong', check: c.title, site: state.report?.finalUrl.split(/[?#]/)[0] }; go('feedback'); });
+  return b;
+}
+
 function checkList(checks: SL.Check[], filter: Filter): HTMLElement {
   const shown = [...checks]
     .filter((c) => filter === 'all' || (filter === 'issues' ? c.status === 'fail' || c.status === 'warn' : c.status === 'pass'))
     .sort((a, b) => RANK[a.status] - RANK[b.status]);
   if (!shown.length) return h('div', { class: 'checks' }, h('div', { class: 'empty-filter' }, '—'));
   return h('ul', { class: 'checks' }, shown.map((c) => {
-    const hasBody = (c.fix && c.status !== 'pass') || c.items.length > 0;
+    const isProblem = c.status === 'fail' || c.status === 'warn';
+    const hasBody = isProblem || (c.fix && c.status !== 'pass') || c.items.length > 0;
     const body = hasBody ? h('div', { class: 'body', hidden: true },
       c.fix && c.status !== 'pass' ? h('div', { class: 'fix' }, h('strong', {}, t('check.fix')), c.fix) : null,
       c.items.length ? h('ul', { class: 'items' }, c.items.slice(0, 100).map((i) => h('li', {}, i)), c.items.length > 100 ? h('li', {}, `+${c.items.length - 100} ${t('check.more')}`) : null) : null,
+      isProblem ? wrongResultBtn(c) : null,
     ) : null;
     const btn = h('button', { type: 'button', ...(hasBody ? { 'aria-expanded': 'false' } : { disabled: true, style: 'cursor:default' }) },
       icon(c.status, `status-icon ${c.status}`),
@@ -714,6 +730,7 @@ async function boot(): Promise<void> {
   if (state.info.web) {
     const nav = document.querySelector('.global-nav nav')!;
     nav.append(h('a', { href: '/#download', class: 'nav-link', 'data-i18n': 'nav.download', target: '_top' }, t('nav.download')));
+    initMenu();
   }
   document.getElementById('footer-version')!.textContent = `Sightline ${state.info.version} · ${state.info.platform}`;
   (document.getElementById('footer-lang') as HTMLSelectElement).addEventListener('change', async (e) => {
