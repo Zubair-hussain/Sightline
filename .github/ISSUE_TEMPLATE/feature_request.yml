@@ -7,7 +7,6 @@ body:
     attributes:
       label: What problem would this solve?
       description: Who needs it and why? (e.g. "agencies need to audit 50 pages at once")
-    validations: { required: true }
   - type: textarea
     id: idea
     attributes:
