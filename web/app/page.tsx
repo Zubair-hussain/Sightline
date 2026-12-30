@@ -84,7 +84,7 @@ export default function Home() {
       <SiteHeader base="" />
 
       <div className="sub-nav">
-        <a className="sn-brand" href="/"><img src="/assets/icon.svg" width={24} height={24} alt="" />Sightline</a>
+        <a className="sn-brand" href="/"><img src="/assets/icon.svg" width={24} height={24} alt="Sightline logo" aria-hidden="true" />Sightline</a>
         <div className="links">
           <a href="#how">How it works</a>
           <a href="#features">10 audits</a>
