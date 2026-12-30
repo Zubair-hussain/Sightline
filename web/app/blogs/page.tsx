@@ -33,7 +33,7 @@ export default async function BlogIndex() {
               posts.map((p) => (
                 <article className="post-card" key={p.id}>
                   <a href={postPath(p)} className="post-link">
-                    {p.image && <img src={p.image} alt="" loading="lazy" decoding="async" />}
+                    {p.image && <img src={p.image} alt={`Cover of the post: ${p.title}`} loading="lazy" decoding="async" />}
                     <div className="post-body">
                       <p className="post-meta"><time dateTime={p.published}>{formatDate(p.published)}</time>{p.labels.length > 0 && <> · {p.labels.slice(0, 2).join(', ')}</>}</p>
                       <h2 className="post-title">{p.title}</h2>
