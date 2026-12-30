@@ -15,6 +15,16 @@ export interface SeoData {
   pagesCrawled: number;
 }
 
+/** Images with alt="". That is right for decoration, so it is a notice and never lowers the score. */
+export function emptyAltCheck($: Page['$']): SL.Check | null {
+  const srcs = $('img[alt]').filter((_, el) => !$(el).attr('alt')!.trim()).toArray().map((el) => $(el).attr('src') || '(inline)');
+  if (!srcs.length) return null;
+  return check('seo.alt-empty', 'Images with an empty alt', 'info', `${srcs.length} image(s) have alt="". Bing may report this as missing alt text.`, {
+    items: [...new Set(srcs)].slice(0, 25),
+    fix: 'If the image shows something, describe it in alt. If it is only decoration, alt="" is correct. For a logo beside its own name, alt="Example logo" with aria-hidden="true" gives Bing a description and keeps screen readers from saying the name twice.',
+  });
+}
+
 export function auditSeo(page: Page, site: SiteInfo, extraChecks: SL.Check[] = []): SL.Category<SeoData> {
   const { $, finalUrl, headers } = page;
   const checks: SL.Check[] = [];
@@ -88,6 +98,8 @@ export function auditSeo(page: Page, site: SiteInfo, extraChecks: SL.Check[] = [
   else checks.push(noAlt.length
     ? check('seo.alt', 'Image alt text', noAlt.length / imgs.length > 0.2 ? 'fail' : 'warn', `${noAlt.length} of ${imgs.length} images missing alt.`, { items: noAlt.slice(0, 25), fix: 'Add descriptive alt text (alt="" for decorative images).' })
     : check('seo.alt', 'Image alt text', 'pass', `All ${imgs.length} images have alt attributes.`));
+  const emptyAlt = emptyAltCheck($);
+  if (emptyAlt) checks.push(emptyAlt);
 
   // Content depth
   const body = copyOf($);
