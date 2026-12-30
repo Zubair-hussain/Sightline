@@ -63,7 +63,7 @@ export function SiteFooter({ base = '/' }: { base?: '' | '/' }) {
     <footer className="site-footer eng-footer">
       <div className="inner ef-inner">
         <div className="ef-brand">
-          <a className="ef-logo" href="/"><img src="/assets/icon.svg" width={36} height={36} alt="" />Sightline</a>
+          <a className="ef-logo" href="/"><img src="/assets/icon.svg" width={36} height={36} alt="Sightline logo" aria-hidden="true" />Sightline</a>
           <p>Open-source website audits that inspire, inform and fix, every detail in plain language.</p>
           <ul className="ef-contact">
             <li><Glyph name="mail" size={16} /><a href="mailto:report@sightaud.com">report@sightaud.com</a></li>
