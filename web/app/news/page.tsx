@@ -147,7 +147,7 @@ export default function NewsPage() {
             </div>
 
             <a className="content-card news-start news-next" href="/news/website-audit-tools-compared">
-              <img src="/assets/news/audit-tools-compared-og.png" width={1200} height={630} alt="" loading="lazy" decoding="async" />
+              <img src="/assets/news/audit-tools-compared-og.png" width={1200} height={630} alt="Cover of the comparison of website audit tools on 24 planted faults" loading="lazy" decoding="async" />
               <span><small>Tested 22 December 2026</small><strong>We planted 24 faults on a page. Which audit tool finds them?</strong>Lighthouse found 15 and Sightline found 17. See what each one missed.</span>
             </a>
 
