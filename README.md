@@ -254,7 +254,7 @@ flowchart TB
 - Parses `robots.txt` (groups, `Allow`/`Disallow`, `*` and `$` wildcards, longest-match rule) and checks the page is crawlable.
 - Discovers sitemaps from `robots.txt`, `/sitemap.xml` and `/sitemap_index.xml`, following sitemap indexes.
 - Crawls internal pages breadth-first (configurable, default 15) to find duplicate titles and descriptions, broken pages and slow pages.
-- On-page checks: title and description length, single H1, heading order, canonical, `noindex` (meta and `X-Robots-Tag`), `lang`, image `alt`, word count, Open Graph (length, image URL, size and alt text, og:url against the canonical, type, site name, locale, duplicates), Twitter card type, JSON-LD validity and types, URL hygiene.
+- On-page checks: title and description length, single H1, heading order, canonical, `noindex` (meta and `X-Robots-Tag`), `lang`, image `alt` (missing, and empty as a notice), word count, Open Graph (length, image URL, size and alt text, og:url against the canonical, type, site name, locale, duplicates), Twitter card type, JSON-LD validity and types, URL hygiene.
 </details>
 
 <details>
