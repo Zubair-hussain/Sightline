@@ -5,6 +5,7 @@
 import * as readline from 'node:readline';
 import * as fs from 'node:fs';
 import { runAudit, VERSION, ALL_MODULES, BROWSER_MODULES } from '../engine';
+import { detailsText, LANGUAGES, TOPICS } from '../engine/details';
 import { CATEGORY_NAMES } from '../engine/report-html';
 import { FEEDBACK_KINDS, feedbackUrl, type FeedbackKind } from '../engine/feedback';
 import { testCasesToCsv, testCasesToMarkdown, testCasesToPlaywright } from '../engine/testcases';
@@ -87,6 +88,7 @@ function toolDefs(browser: boolean) {
       required: ['kind', 'message'],
     },
   });
+  tools.push({ name: 'get_details', title: 'How to use Sightline', description: `Code showing how to use Sightline from ${LANGUAGES.length} languages for ${TOPICS.length} tasks. Call with no arguments to list languages, with a language to list tasks, with both to get the code.`, inputSchema: { type: 'object', properties: { language: { type: 'string', description: LANGUAGES.map((l) => l.slug).join(', ') }, task: { type: 'string', description: 'Task name, such as quick-audit or fail-under' } } } });
   if (browser) {
     tools.push(
       { name: 'check_performance', title: 'Core Web Vitals', description: 'Load the page in Chromium and measure LCP, FCP, CLS, TBT, page weight and console errors.', inputSchema: { type: 'object', properties: { url: urlProp }, required: ['url'] } },
@@ -118,6 +120,8 @@ export function startMcpServer(browser: SL.BrowserRunner | null, onClose: () => 
   const reply = (id: RpcRequest['id'], result: unknown) => send({ jsonrpc: '2.0', id: id ?? null, result });
   const fail = (id: RpcRequest['id'], code: number, message: string) => send({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
+  const str = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
+
   async function callTool(name: string, args: Json) {
     if (name === 'send_feedback') {
       const kind = String(args.kind ?? '') as FeedbackKind;
@@ -128,6 +132,7 @@ export function startMcpServer(browser: SL.BrowserRunner | null, onClose: () => 
       if (!link) throw new Error('The message is too long for a link. Shorten it and call again.');
       return { content: [{ type: 'text', text: `Nothing has been sent yet. Ask the user to open this link, check the text and post it on GitHub, where it will be public:\n${link}` }] };
     }
+    if (name === 'get_details') return { content: [{ type: 'text', text: detailsText(str(args.language), str(args.task)) }] };
     if (name === 'check_secrets') {
       const target = String(args.target ?? args.url ?? '').trim();
       if (!target) throw new Error('Pass target: a website URL, folder, repository path or Git URL.');
@@ -192,7 +197,7 @@ export function startMcpServer(browser: SL.BrowserRunner | null, onClose: () => 
         case 'initialize':
           reply(msg.id, {
             protocolVersion: (msg.params?.protocolVersion as string) || '2025-06-18',
-            capabilities: { tools: { listChanged: false } },
+            capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } },
             serverInfo: { name: 'sightline', title: 'Sightline website audit', version: VERSION },
             instructions: 'Use audit_website for a full report, or the check_* tools for a single area. Pass a domain or URL. If a result looks wrong or the user wants to report something about Sightline, use send_feedback.',
           });
@@ -206,6 +211,16 @@ export function startMcpServer(browser: SL.BrowserRunner | null, onClose: () => 
         case 'tools/list':
           reply(msg.id, { tools: toolDefs(Boolean(browser)) });
           break;
+        // Clients such as Claude Code show prompts as slash commands: /mcp__sightline__details
+        case 'prompts/list':
+          reply(msg.id, { prompts: [{ name: 'details', title: 'Sightline details', description: 'How to use Sightline from your language', arguments: [{ name: 'language', required: false }, { name: 'task', required: false }] }] });
+          break;
+        case 'prompts/get': {
+          if (msg.params?.name !== 'details') { fail(msg.id, -32602, 'Unknown prompt'); break; }
+          const a = (msg.params.arguments as Json) ?? {};
+          reply(msg.id, { messages: [{ role: 'user', content: { type: 'text', text: `Show me this Sightline documentation:\n\n${detailsText(str(a.language), str(a.task))}` } }] });
+          break;
+        }
         case 'tools/call': {
           const name = String(msg.params?.name ?? '');
           try {
