@@ -1,7 +1,11 @@
 import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
 import { PageHero } from '@/components/PageHero';
 import { pageMeta } from '@/lib/meta';
+import { REPO_URL } from '@/lib/content';
 import { LANGUAGES, TOPICS } from '@engine/details';
+
+// The pages themselves live on GitHub; hosting them here would cost more than it is worth.
+const DOCS = `${REPO_URL}/blob/main/docs/details`;
 
 export const metadata = pageMeta({
   title: 'Use Sightline from your language · Details',
@@ -21,11 +25,12 @@ export default function DetailsHub() {
           <div className="inner narrow content-card">
             <div className="prose">
               <h2>Languages</h2>
-              <ul>{LANGUAGES.map((l) => <li key={l.slug}><a href={`/package/details/${l.slug}`}>{l.name}</a>: {l.needs}</li>)}</ul>
+              <p>Each language opens its pages on GitHub.</p>
+              <ul>{LANGUAGES.map((l) => <li key={l.slug}><a href={`${DOCS}/${l.slug}/README.md`}>{l.name}</a>: {l.needs}</li>)}</ul>
               <h2>Without npm</h2>
               <p><a href="/#download">Download the desktop app</a> or <a href="/app">use the web app</a>. Neither needs npm or Node.js.</p>
               <h2>In the terminal</h2>
-              <p><code>npx @zubair-hussain/sightline details python</code> prints the same pages.</p>
+              <p><code>npx @zubair-hussain/sightline details python</code> prints the same pages. <a href={`${DOCS}/README.md`}>Read the overview on GitHub</a>.</p>
             </div>
           </div>
         </section>
