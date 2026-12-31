@@ -5,6 +5,7 @@
 import * as readline from 'node:readline';
 import * as fs from 'node:fs';
 import { runAudit, VERSION, ALL_MODULES, BROWSER_MODULES } from '../engine';
+import { detailsText, LANGUAGES, TOPICS } from '../engine/details';
 import { CATEGORY_NAMES } from '../engine/report-html';
 import { testCasesToCsv, testCasesToMarkdown, testCasesToPlaywright } from '../engine/testcases';
 import { formatSecretsText, isGitUrl, scanLocalTarget } from '../engine/secrets/local';
@@ -71,6 +72,7 @@ function toolDefs(browser: boolean) {
     { name: 'check_secrets', title: 'Exposed secrets scan', description: 'Find leaked API keys, tokens, passwords and private keys (about 50 kinds). target can be a website (scans the page, its scripts, public source maps and commonly leaked files such as /.env and /.git/config), a local folder, a local Git repository (every commit on every branch, so deleted secrets are found too) or a Git URL (cloned to a temporary folder). Secrets are returned masked. verify: true asks each provider with one read-only request whether a key still works; only do that after the user confirms they own the site or code, and pass i_have_permission: true.', inputSchema: { type: 'object', properties: { target: { type: 'string', description: 'Website URL, folder path, local repository path or Git URL' }, verify: { type: 'boolean', description: 'Check with each provider whether found keys are live (read-only). Requires i_have_permission.' }, i_have_permission: { type: 'boolean', description: 'true only after the user confirmed they own the site or code' } }, required: ['target'] } },
     { name: 'check_security', title: 'Website security & health', description: 'Check HTTPS, certificate, security headers, cookies, compression, caching and accessibility basics.', inputSchema: { type: 'object', properties: { url: urlProp }, required: ['url'] } },
   ];
+  tools.push({ name: 'get_details', title: 'How to use Sightline', description: `Code showing how to use Sightline from ${LANGUAGES.length} languages for ${TOPICS.length} tasks. Call with no arguments to list languages, with a language to list tasks, with both to get the code.`, inputSchema: { type: 'object', properties: { language: { type: 'string', description: LANGUAGES.map((l) => l.slug).join(', ') }, task: { type: 'string', description: 'Task name, such as quick-audit or fail-under' } } } });
   if (browser) {
     tools.push(
       { name: 'check_performance', title: 'Core Web Vitals', description: 'Load the page in Chromium and measure LCP, FCP, CLS, TBT, page weight and console errors.', inputSchema: { type: 'object', properties: { url: urlProp }, required: ['url'] } },
@@ -102,7 +104,10 @@ export function startMcpServer(browser: SL.BrowserRunner | null, onClose: () => 
   const reply = (id: RpcRequest['id'], result: unknown) => send({ jsonrpc: '2.0', id: id ?? null, result });
   const fail = (id: RpcRequest['id'], code: number, message: string) => send({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
+  const str = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
+
   async function callTool(name: string, args: Json) {
+    if (name === 'get_details') return { content: [{ type: 'text', text: detailsText(str(args.language), str(args.task)) }] };
     if (name === 'check_secrets') {
       const target = String(args.target ?? args.url ?? '').trim();
       if (!target) throw new Error('Pass target: a website URL, folder, repository path or Git URL.');
@@ -167,7 +172,7 @@ export function startMcpServer(browser: SL.BrowserRunner | null, onClose: () => 
         case 'initialize':
           reply(msg.id, {
             protocolVersion: (msg.params?.protocolVersion as string) || '2025-06-18',
-            capabilities: { tools: { listChanged: false } },
+            capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } },
             serverInfo: { name: 'sightline', title: 'Sightline website audit', version: VERSION },
             instructions: 'Use audit_website for a full report, or the check_* tools for a single area. Pass a domain or URL.',
           });
@@ -181,6 +186,16 @@ export function startMcpServer(browser: SL.BrowserRunner | null, onClose: () => 
         case 'tools/list':
           reply(msg.id, { tools: toolDefs(Boolean(browser)) });
           break;
+        // Clients such as Claude Code show prompts as slash commands: /mcp__sightline__details
+        case 'prompts/list':
+          reply(msg.id, { prompts: [{ name: 'details', title: 'Sightline details', description: 'How to use Sightline from your language', arguments: [{ name: 'language', required: false }, { name: 'task', required: false }] }] });
+          break;
+        case 'prompts/get': {
+          if (msg.params?.name !== 'details') { fail(msg.id, -32602, 'Unknown prompt'); break; }
+          const a = (msg.params.arguments as Json) ?? {};
+          reply(msg.id, { messages: [{ role: 'user', content: { type: 'text', text: `Show me this Sightline documentation:\n\n${detailsText(str(a.language), str(a.task))}` } }] });
+          break;
+        }
         case 'tools/call': {
           const name = String(msg.params?.name ?? '');
           try {
