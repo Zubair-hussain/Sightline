@@ -7,6 +7,7 @@ import { testCasesToCsv, testCasesToMarkdown, testCasesToPlaywright } from '../e
 import { formatSecretsText, isGitUrl, scanLocalTarget, type LocalScanResult } from '../engine/secrets/local';
 import { findUnusedCode, formatUnusedLog } from '../engine/unused-code';
 import { describeLocation, type SecretFinding } from '../engine/secrets/scan';
+import { detailsText } from '../engine/details';
 import { parseAmazonProduct, readAmazonRun, startAmazonRun, type AmazonEnv } from '../engine/intelligence';
 
 const HELP = `
@@ -14,6 +15,7 @@ Sightline ${VERSION} — website audit from the command line
 
 Usage
   sightline <url> [options]
+  sightline details [language] [task]   how to use Sightline from your language (also: /details)
   sightline secrets <url | folder | repository | git-url> [secrets options]
   sightline amazon <product link | ASIN> [--marketplace <de>] [--json <file>]
   sightline feedback "<message>" [--kind bug|wrong|idea|question] [--check <name>] [--site <url>]
@@ -85,6 +87,8 @@ function parseArgs(argv: string[]) {
 
 async function main(): Promise<void> {
   const { args, positional } = parseArgs(process.argv.slice(2));
+  // "/details" works too; Git Bash on Windows turns it into a path such as C:/Program Files/Git/details.
+  if (/^([a-z]:.*)?\/?details$/i.test(positional[0] ?? '') && !args.help) { console.log(detailsText(positional[1], positional[2])); return; }
   if (args.help || !positional[0]) { console.log(HELP); process.exit(args.help ? 0 : 1); }
   if (positional[0] === 'feedback') return runFeedback(positional.slice(1).join(' '), args);
   if (positional[0] === 'secrets') return runSecrets(positional[1], args);
