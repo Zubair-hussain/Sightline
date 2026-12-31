@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/content';
 import { getPosts, postPath } from '@/lib/blogger';
 import { GUIDES, guidePath } from '@/lib/guides';
+import { LANGUAGES } from '@engine/details';
 
 export const revalidate = 600;
 
@@ -16,7 +17,8 @@ const UPDATED = {
   '/glossary': '2026-12-10',
   '/tools/ranking-intelligence': '2026-12-25',
   '/tools/og-checker': '2026-12-15',
-  '/package': '2026-12-21',
+  '/package': '2027-01-01',
+  '/package/details': '2027-01-01',
   '/news/website-audit-tools-compared': '2026-12-23',
   '/news': '2026-12-25',
   '/tools/sitemap-generator': '2026-12-10',
@@ -42,6 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/tools/ranking-intelligence`, lastModified: updated('/tools/ranking-intelligence'), changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/tools/og-checker`, lastModified: updated('/tools/og-checker'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/package`, lastModified: updated('/package'), changeFrequency: 'monthly', priority: 0.7 },
+    ...['', ...LANGUAGES.map((l) => `/${l.slug}`)].map((p) => ({ url: `${SITE_URL}/package/details${p}`, lastModified: updated('/package/details'), changeFrequency: 'monthly' as const, priority: 0.5 })),
     { url: `${SITE_URL}/news/website-audit-tools-compared`, lastModified: updated('/news/website-audit-tools-compared'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/news`, lastModified: updated('/news'), changeFrequency: 'weekly', priority: 0.7 },
     { url: `${SITE_URL}/tools/sitemap-generator`, lastModified: updated('/tools/sitemap-generator'), changeFrequency: 'monthly', priority: 0.8 },
