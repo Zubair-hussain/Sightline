@@ -46,7 +46,7 @@ flowchart LR
   G --> D["docs/details/*.md"]
   G --> CLI["sightline details"]
   G --> M["MCP get_details"]
-  G --> W["/package/details"]
+  G --> W["/package/details<br/>one page, links to GitHub"]
 ```
 
 ## Contract for programs
