@@ -56,6 +56,8 @@ export default function PackagePage() {
                   <div><h3>{s.t}</h3><CopyCode code={s.c} /></div>
                 </div>
               ))}
+              <h2>Use it from your language</h2>
+              <p><a href="/package/details">Details for 20 languages</a>: TypeScript, Python, Java, C#, Go, Rust, PHP, Ruby and more. In the terminal, run <code>sightline details</code>.</p>
               <h2>Use it in CI</h2>
               <p>Add <code>--fail-under 80</code> to stop a build when the score drops below 80. The command exits with code 1 in that case.</p>
               <h2>Connect your AI editor</h2>
