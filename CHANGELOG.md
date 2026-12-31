@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 — usage details for 20 languages
 
+- **Details for every language**: `sightline details <language> <task>` (also `/details`) shows working code for 20 languages and 50 tasks. The same pages are in docs/details and on sightaud.com/package/details
+- **For AI assistants**: the MCP server has a `get_details` tool and a `details` prompt; AGENTS.md and docs/details/ARCHITECTURE.md describe the project
 - **Amazon listing audit**: `sightline amazon <link or ASIN>` reads a product through Apify and says what to improve. Needs your own Apify token. See docs/amazon.md
 - **A subdomain for each backend**: server, amazon, intelligence and weekly on sightaud.com
 - **Security**: the web audit refuses every form of a private address and checks it again when it connects; pages, robots.txt files and sitemaps written to hang the audit are stopped; exported CSV files cannot run formulas; forms on other websites cannot call the API
