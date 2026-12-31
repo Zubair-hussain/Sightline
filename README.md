@@ -174,6 +174,14 @@ npm install -g @zubair-hussain/sightline                      # or install the `
 | Unused code finder (TypeScript, JavaScript, Rust, Java, CSS) | `sightline unused ./src` |
 | MCP server for AI editors | `npx -y --package=@zubair-hussain/sightline sightline-mcp` |
 
+### Use it from your language
+
+Sightline is a Node.js program that audits any website. From Python, Java, C#, Go, Rust, PHP, Ruby and other languages, start it as a child process. **[Details for 20 languages and 50 tasks](docs/details/README.md)**, or in a terminal:
+
+```bash
+npx @zubair-hussain/sightline details python read-failures
+```
+
 **Not included:** performance, Lighthouse, iPhone, memory-leak and code coverage audits need a browser engine and run in the [desktop app](#-download).
 
 > [!IMPORTANT]
