@@ -6,7 +6,7 @@ import { Markdown } from '@/components/Markdown';
 import { readPrivacy } from '@/lib/privacy';
 
 export const metadata: Metadata = {
-  ...pageMeta({ title: "Privacy policy · Sightline", description: "The desktop app keeps everything on your computer, with no ads or analytics. The website uses Google Analytics and ads only with your consent.", path: "/privacy" }),
+  ...pageMeta({ title: "Privacy policy · Sightline", description: "The desktop app keeps your audits on your computer, with no ads or analytics. The website uses Google Analytics and ads only with your consent.", path: "/privacy" }),
 };
 
 export default function PrivacyPage() {
