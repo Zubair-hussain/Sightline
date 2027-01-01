@@ -64,3 +64,16 @@ test('when every weekly backend is down the visitor gets a clear 502', async () 
   globalThis.fetch = async () => { throw new Error('down'); };
   assert.equal((await weeklyProxy(post('{}'), { ...env, WEEKLY_ORIGIN: 'https://a.example,https://b.example' })).status, 502);
 });
+
+test('a picture request may carry a picture, and goes to one backend only once', async () => {
+  assert.equal(isWeekly('/api/og-image'), true);
+  assert.equal(isWeekly('/api/og-images'), false);
+  const two = { ...env, WEEKLY_ORIGIN: 'https://a.example, https://b.example' }; const hits = [];
+  globalThis.fetch = async (url) => { hits.push(String(url)); return new Response('{}', { status: 503 }); };
+  assert.equal((await weeklyProxy(post('x'.repeat(2_000_000), '/api/og-image'), two)).status, 503);
+  assert.deepEqual(hits, ['https://a.example/api/og-image']);
+  assert.equal((await weeklyProxy(post('x'.repeat(3_000_001), '/api/og-image'), two)).status, 413);
+  assert.equal(hits.length, 1);
+  await weeklyProxy(post('{}', '/api/og-image'), { ...env, WEEKLY_ORIGIN: 'https://copy.vercel.app,https://main.netlify.app' });
+  assert.equal(hits[1], 'https://main.netlify.app/api/og-image');
+});
