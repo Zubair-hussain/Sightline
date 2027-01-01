@@ -6,6 +6,8 @@ import { clean, type Page } from './page';
 export interface Robots {
   sitemaps: string[];
   isBlocked(path: string): boolean;
+  /** What one bot may do: the rules of its own group, or of * when no group names it. */
+  verdict(tokens: string[], path: string): { allowed: boolean; rule?: string; line?: number };
 }
 
 /**
@@ -31,13 +33,13 @@ export function robotsMatch(rule: string, path: string): boolean {
 
 /** Minimal robots.txt parser: groups, Allow/Disallow with longest match, * and $ wildcards. */
 export function parseRobots(body: string): Robots {
-  type Rule = { allow: boolean; path: string };
+  type Rule = { allow: boolean; path: string; line: number };
   const groups: { agents: string[]; rules: Rule[] }[] = [];
   let cur: { agents: string[]; rules: Rule[] } | null = null;
   let lastWasAgent = false;
   const sitemaps: string[] = [];
   // Google reads the first 500 KiB of robots.txt and ignores the rest.
-  for (const raw of body.slice(0, 500 * 1024).split(/\r?\n/)) {
+  for (const [i, raw] of body.slice(0, 500 * 1024).split(/\r?\n/).entries()) {
     const m = raw.replace(/#.*$/, '').trim().match(/^([A-Za-z-]+)\s*:\s*(.*)$/);
     if (!m) continue;
     const key = m[1].toLowerCase();
@@ -49,21 +51,21 @@ export function parseRobots(body: string): Robots {
     } else {
       lastWasAgent = false;
       if (key === 'sitemap') sitemaps.push(val);
-      else if (cur && (key === 'allow' || key === 'disallow') && val) cur.rules.push({ allow: key === 'allow', path: val });
+      else if (cur && (key === 'allow' || key === 'disallow') && val) cur.rules.push({ allow: key === 'allow', path: val, line: i + 1 });
     }
   }
-  const rules = groups.filter((g) => g.agents.includes('*')).flatMap((g) => g.rules);
-  return {
-    sitemaps,
-    isBlocked(path: string) {
-      let best: Rule | null = null;
-      for (const r of rules) {
-        if (!robotsMatch(r.path, path)) continue;
-        if (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.allow)) best = r;
-      }
-      return best ? !best.allow : false;
-    },
+  // "Googlebot/2.1" names the same bot as "Googlebot".
+  const groupsFor = (token: string) => groups.filter((g) => g.agents.some((a) => a.split('/')[0].trim() === token));
+  const verdict: Robots['verdict'] = (tokens, path) => {
+    const named = tokens.map(groupsFor).find((g) => g.length) ?? groupsFor('*');
+    let best: Rule | null = null;
+    for (const r of named.flatMap((g) => g.rules)) {
+      if (!robotsMatch(r.path, path)) continue;
+      if (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.allow)) best = r;
+    }
+    return best ? { allowed: best.allow, rule: `${best.allow ? 'Allow' : 'Disallow'}: ${best.path}`, line: best.line } : { allowed: true };
   };
+  return { sitemaps, verdict, isBlocked: (path) => !verdict([], path).allowed };
 }
 
 export interface SitemapAlternate { loc: string; hreflang: string; href: string }
