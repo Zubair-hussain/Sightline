@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 — usage details for 20 languages
 
 - **Free tools in the desktop app and the web app**: the Open Graph checker and the sitemap generator run inside the app, with links to the other tools
 - **Locked servers**: every request between our servers is signed, and the API answers only our own pages and the owner. Other websites and scripts get 401
@@ -8,6 +8,8 @@
 - **Cleaner web app menu**: a three-line button opens a sidebar with every page and free tool
 - **Feedback**: a Feedback page in the desktop app, the web app and on sightaud.com/feedback, "Report a wrong result" on every problem in a report, `sightline feedback` on the command line and `send_feedback` for AI apps. Each opens a filled-in GitHub issue that you read and post yourself
 - **Copy the report for your AI agent**: every finished audit is also written as instructions for Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Windsurf, ChatGPT or Claude, ready to paste, with the website, its languages, framework and hosting
+- **Details for every language**: `sightline details <language> <task>` (also `/details`) shows working code for 20 languages and 50 tasks. The pages are in docs/details on GitHub, linked from sightaud.com/package/details
+- **For AI assistants**: the MCP server has a `get_details` tool and a `details` prompt; AGENTS.md and docs/details/ARCHITECTURE.md describe the project
 - **Amazon listing audit**: `sightline amazon <link or ASIN>` reads a product through Apify and says what to improve. Needs your own Apify token. See docs/amazon.md
 - **A subdomain for each backend**: server, amazon, intelligence and weekly on sightaud.com
 - **Security**: the web audit refuses every form of a private address and checks it again when it connects; pages, robots.txt files and sitemaps written to hang the audit are stopped; exported CSV files cannot run formulas; forms on other websites cannot call the API
