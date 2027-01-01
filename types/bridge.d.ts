@@ -52,6 +52,10 @@ declare namespace SL {
     checkPreview(url: string): Promise<ToolAnswer<LinkPreview>>;
     /** Sitemap generator: reads the public pages and writes sitemap.xml. */
     makeSitemap(url: string): Promise<ToolAnswer<SiteMap>>;
+    /** Localhost checker (Mac and Linux app): a site on this computer, as bots and link previews will read it. */
+    checkLocal(url: string, site: string): Promise<ToolAnswer<LocalCheck>>;
+    /** Sites that are running on this computer. */
+    localServers(): Promise<LocalServer[]>;
     openExternal(url: string): Promise<void>;
     info(): Promise<AppInfo>;
     /** TERMS.md and its version (desktop app). */
