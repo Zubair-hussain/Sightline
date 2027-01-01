@@ -5,7 +5,8 @@ import { AdKey } from './AdKey';
 export type SideItem = { label: string; href: string; icon: string; badge?: string; external?: boolean; children?: { label: string; href: string; color: string }[] };
 export type SideSection = { title: string; items: SideItem[] };
 
-const KEY = 'sl.sidebarCollapsed';
+/** '1' when this visitor chose to keep the sidebar open. layout.tsx reads the same key before the first paint. */
+const SIDEBAR_KEY = 'sl.sidebarOpen';
 
 /** Inline 24x24 stroke icons (Feather-style paths), so the sidebar needs no icon font or request. */
 const ICONS: Record<string, string> = {
@@ -33,19 +34,19 @@ function Icon({ name }: { name: string }) {
   );
 }
 
-/** Collapsible left sidebar: remembers its state, shows a tooltip per item when collapsed, and becomes a slide-over on phones. */
+/** Left sidebar: closed (icons only) until the visitor opens it, and a slide-over behind a top bar on phones. */
 export function Sidebar({ sections }: { sections: SideSection[] }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  useEffect(() => {
-    try { setCollapsed(localStorage.getItem(KEY) === '1'); } catch { /* private browsing */ }
-  }, []);
-  useEffect(() => {
-    document.body.classList.toggle('sb-collapsed', collapsed);
-    try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch { /* ignore */ }
-  }, [collapsed]);
+  useEffect(() => { setCollapsed(document.body.classList.contains('sb-collapsed')); }, []);
+  /** Only the arrow is remembered; opening a group of links widens the sidebar for this page alone. */
+  function collapse(to: boolean, remember: boolean) {
+    setCollapsed(to);
+    document.body.classList.toggle('sb-collapsed', to);
+    if (remember) try { localStorage.setItem(SIDEBAR_KEY, to ? '0' : '1'); } catch { /* private browsing */ }
+  }
   useEffect(() => {
     document.body.classList.toggle('sb-open', open);
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
@@ -55,7 +56,12 @@ export function Sidebar({ sections }: { sections: SideSection[] }) {
 
   return (
     <>
-      <button type="button" className="sb-burger" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}><Icon name="menu" /></button>
+      <header className="sb-bar">
+        <button type="button" className="sb-burger" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}><Icon name="menu" /></button>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <a className="sb-bar-brand" href="/"><img src="/assets/icon.svg" width={28} height={28} alt="" />Sightline</a>
+        <a className="btn btn-primary btn-small" href="/app">Audit a website</a>
+      </header>
       <div className="sb-scrim" onClick={() => setOpen(false)} />
       <aside className="sidebar" aria-label="Main">
         <div className="sb-head">
@@ -64,7 +70,7 @@ export function Sidebar({ sections }: { sections: SideSection[] }) {
             <span className="sb-label">Sightline</span>
           </a>
           <AdKey />
-          <button type="button" className="sb-toggle" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={collapsed} onClick={() => setCollapsed((c) => !c)}><Icon name="chevron" /></button>
+          <button type="button" className="sb-toggle" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={collapsed} onClick={() => collapse(!collapsed, true)}><Icon name="chevron" /></button>
           <button type="button" className="sb-close" aria-label="Close menu" onClick={() => setOpen(false)}><Icon name="close" /></button>
         </div>
         <nav>
@@ -77,7 +83,7 @@ export function Sidebar({ sections }: { sections: SideSection[] }) {
                     {item.children ? (
                       <>
                         <button type="button" className="sb-item" data-tip={item.label} aria-expanded={expanded === item.label}
-                          onClick={() => { setExpanded(expanded === item.label ? null : item.label); if (collapsed) setCollapsed(false); }}>
+                          onClick={() => { setExpanded(expanded === item.label ? null : item.label); if (collapsed) collapse(false, false); }}>
                           <Icon name={item.icon} /><span className="sb-label">{item.label}</span>
                           <span className="sb-caret" data-open={expanded === item.label}><Icon name="caret" /></span>
                         </button>
