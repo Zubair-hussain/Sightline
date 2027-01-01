@@ -8,6 +8,7 @@ on:
     paths:
       - 'web/**'
       - 'src/engine/**'
+      - 'src/og/**'
       - 'renderer/**'
       - 'types/**'
       - 'Dockerfile'
