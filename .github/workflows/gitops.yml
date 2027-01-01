@@ -1,0 +1,33 @@
+name: GitOps check
+
+# main is the single description of what should be running. This compares every server with it, deploys the ones that
+# are behind, and keeps one issue open while something is wrong. The servers are listed in deploy/gitops/servers.json.
+on:
+  schedule:
+    - cron: '41 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+concurrency:
+  group: gitops
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node deploy/gitops/check.ts --fix
+        env:
+          GH_TOKEN: ${{ github.token }}
