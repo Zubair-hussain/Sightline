@@ -4,6 +4,9 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://sightaud.c
 export const REPO_URL = 'https://github.com/Zubair-hussain/Sightline';
 /** Search Lab runs on its own subdomain, without analytics or ads, because this page handles a private key. */
 export const INDEXING_URL = 'https://search-lab.sightaud.com/google-indexing';
+/** Sightline OG, the open model behind the OG image generator: its code and its own website. */
+export const OG_MAKER_REPO = 'https://github.com/Zubair-hussain/sightline-og';
+export const OG_MAKER_SITE = 'https://zubair-hussain.github.io/sightline-og/';
 
 export interface Feature { name: string; desc: string; app?: boolean }
 
