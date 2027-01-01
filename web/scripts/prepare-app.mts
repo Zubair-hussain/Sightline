@@ -18,6 +18,7 @@ const appMeta = [
   '<meta property="og:title" content="Free website audit online · Sightline">',
   '<meta property="og:description" content="Run a free website audit in your browser: SEO, speed, broken links, security and Cloudflare, each with a plain-language fix.">',
   '<meta property="og:image" content="/assets/og.png">',
+  '<meta property="og:image:alt" content="A Sightline audit report with an overall score of 81, next to the words: Every detail. Audited.">',
   `<link rel="canonical" href="${siteUrl}/app">`,
   '<link rel="manifest" href="/manifest.webmanifest">',
   '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
@@ -74,10 +75,12 @@ await fs.writeFile(path.join(out, 'analytics.js'), analytics);
 // The web app's What's new tab reads the changelog shipped next to it.
 await fs.copyFile(path.join(root, 'CHANGELOG.md'), path.join(out, 'changelog.md'));
 
-await fs.copyFile(path.join(renderer, 'styles.css'), path.join(out, 'styles.css'));
+for (const f of ['styles.css', 'layouts.css']) await fs.copyFile(path.join(renderer, f), path.join(out, f));
 for (const f of await fs.readdir(path.join(renderer, 'dist'))) {
   if (f.endsWith('.js') && f !== 'site.js') await fs.copyFile(path.join(renderer, 'dist', f), path.join(out, 'dist', f));
 }
+// The picture maker loads these only when it is opened.
+await fs.cp(path.join(renderer, 'dist', 'og'), path.join(out, 'dist', 'og'), { recursive: true, filter: (f) => !f.endsWith('.d.ts') });
 await fs.cp(path.join(renderer, 'assets'), path.join(out, 'assets'), { recursive: true });
 await fs.copyFile(path.join(root, 'llms.txt'), path.join(here, '..', 'public', 'llms.txt'));
 
