@@ -1,7 +1,7 @@
 name: GitOps check
 
 # main is the single description of what should be running. This compares every server with it, deploys the ones that
-# are behind, and keeps one issue open while something is wrong. The servers are listed in deploy/gitops/servers.json.
+# are behind, and keeps one issue open while something is wrong. The servers are listed in deploy/gitops/check.ts.
 on:
   schedule:
     - cron: '41 */3 * * *'
