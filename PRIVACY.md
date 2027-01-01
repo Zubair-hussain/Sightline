@@ -1,6 +1,6 @@
 # Sightline privacy policy
 
-Version: 2026-12-29
+Version: 2027-01-01
 
 This policy explains what information Sightline handles. It covers the desktop app for **Windows, macOS and Linux**, the web app at sightaud.com, the command-line tool, the MCP server for AI apps, and the sightaud.com website. It is read together with the terms of use at https://sightaud.com/terms.
 
@@ -17,6 +17,7 @@ This policy explains what information Sightline handles. It covers the desktop a
 - **A Cloudflare API token**, if you add one, is stored encrypted with your operating system's keychain when it is available, and is sent only to Cloudflare.
 - **Websites you audit** are opened in the app's own private built-in browser, with no logins or cookies. To run the checks it also contacts DNS servers and public certificate-transparency logs. The addresses you audit are sent to those services as part of the lookup.
 - **Files and folders** are read only when you choose them, for example a code repository you ask Sightline to scan for leaked secrets. Their contents are not sent to us. If you turn on key verification, a detected key is sent only to the service that issued it, read-only, to check whether it still works, and only after you confirm.
+- **The share picture maker** works on your computer. Only if you press "Paint with Nano Banana 3" or use `--ai` does it send the title, your wishes and, when you change a picture, that picture to Google. This goes through sightaud.com and Netlify, or straight to Google when you use your own Gemini key. We don't keep the text or the pictures. To hold the daily limit we store a count under a code made from your IP address; the code changes every day.
 - **Update check:** at most once a day the app asks GitHub whether a newer version exists. That request contains no personal data beyond what any web request includes, such as your IP address.
 - **Crash and usage data are not collected.**
 
@@ -45,7 +46,7 @@ We share information only with the services named above (Google, GitHub, the cha
 
 ## 7. Your choices and rights
 
-- Use the desktop app, CLI or MCP server to keep everything on your computer.
+- Use the desktop app, CLI or MCP server to keep your audits on your computer. The free share pictures are made there too; only the Nano Banana 3 button and `--ai` send something out.
 - Decline or withdraw cookie consent in the consent message on the website, and clear cookies and local storage in your browser at any time.
 - Ask us to see, correct or delete a chat conversation or other data we hold about you, using the contact options in section 9. Depending on where you live (for example under the GDPR or the CCPA) you may have additional rights, including to complain to your local data protection authority.
 
