@@ -1,0 +1,30 @@
+name: Retry when GitHub has no Mac free
+
+# GitHub sometimes gives up on a job because no machine was free ("The job was not acquired by Runner"). Nothing in the
+# code is wrong then, so the job is started again, at most three times. A job that really failed is left alone.
+on:
+  workflow_run:
+    workflows: [CI, Mac app, Build & release installers]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    if: contains(fromJSON('["failure", "cancelled"]'), github.event.workflow_run.conclusion) && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+    steps:
+      - run: |
+          lost=()
+          for job in $(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | .id'); do
+            if gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' | grep -q 'not acquired by Runner'; then lost+=("$job"); fi
+          done
+          echo "Jobs that never got a machine: ${#lost[@]}"
+          if [ "${#lost[@]}" = 1 ]; then gh api -X POST "repos/$REPO/actions/jobs/${lost[0]}/rerun"
+          elif [ "${#lost[@]}" -gt 1 ]; then gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"; fi
