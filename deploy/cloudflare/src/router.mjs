@@ -190,7 +190,7 @@ export class AuditRouter {
       await this.probe(path === '/__probe');
       // Standbys are left out: checking them here would wake them on every visit to this public URL.
       const available = this.primary.filter((b) => b.healthy).length;
-      return json({ status: available === this.primary.length && available ? 'ok' : available ? 'degraded' : 'unavailable', available, configured: this.primary.length }, available ? 200 : 503);
+      return json({ status: available === this.primary.length && available ? 'ok' : available ? 'degraded' : 'unavailable', available, configured: this.primary.length, commit: this.env.COMMIT }, available ? 200 : 503);
     }
     if (!API_METHODS.has(path)) return json({ error: 'Not found' }, 404);
     if (request.method !== API_METHODS.get(path)) return json({ error: 'Method not allowed' }, 405, { allow: API_METHODS.get(path) });
