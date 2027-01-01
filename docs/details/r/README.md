@@ -2,7 +2,7 @@
 
 R 4 or newer. Reading JSON uses jsonlite; HTTP uses httr2.
 
-50 tasks:
+54 tasks:
 
 ## Start
 
@@ -10,6 +10,13 @@ R 4 or newer. Reading JSON uses jsonlite; HTTP uses httr2.
 - [Print only the score](quiet-score.md)
 - [Crawl more pages](crawl-more-pages.md)
 - [Check more links](check-more-links.md)
+
+## Localhost
+
+- [Check your site on localhost](localhost-check.md)
+- [Compare localhost with your public address](localhost-site.md)
+- [Save the localhost check as JSON](localhost-json.md)
+- [Stop a deploy when a localhost check fails](localhost-ci.md)
 
 ## Reports
 
