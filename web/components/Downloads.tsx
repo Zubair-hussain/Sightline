@@ -4,7 +4,7 @@ import { useOS } from './useOS';
 
 const CARDS = [
   { os: 'windows', title: 'Windows', sub: 'Windows 10 and 11', href: '/download/windows', cta: 'Download .exe', note: 'Also runs on Windows on ARM.' },
-  { os: 'mac', title: 'macOS', sub: 'macOS 11 Big Sur or later · Apple Silicon (M1–M4) and Intel', href: '/download/mac', cta: 'Download .dmg', note: 'Open the .dmg and drag Sightline to Applications.' },
+  { os: 'mac', title: 'macOS', sub: 'macOS 11 Big Sur or later · Apple Silicon (M1–M4) and Intel', href: '/download/mac', cta: 'Download .dmg', note: 'Drag Sightline to Applications and open it. If macOS stops it the first time: System Settings → Privacy & Security → Open Anyway.' },
   { os: 'linux', title: 'Linux', sub: 'Ubuntu, Debian, Fedora and most distributions', href: '/download/linux', cta: 'Download AppImage', note: null },
 ] as const;
 
