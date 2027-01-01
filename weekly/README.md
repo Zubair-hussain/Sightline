@@ -16,6 +16,8 @@ visitor ──▶ sightaud.com (Cloudflare Worker, Turnstile) ──▶ this Net
 
 Only the sightaud.com Worker can reach it. Calls to the `netlify.app` address without the shared origin key get a 404.
 
+4. **Share pictures** (`/api/og-image`): asks Google's Nano Banana 3 for a background, through Netlify's AI Gateway. Off until `OG_AI=on`, with a limit per person and per month. See [docs/share-pictures.md](../docs/share-pictures.md).
+
 ## Data kept
 
 `subscribers` (name, email, site, status, dates, last score), a short `report_history`, and `signup_attempts` with **hashes** of the address and email, deleted after 3 days. Nothing else.
