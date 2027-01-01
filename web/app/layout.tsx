@@ -5,6 +5,9 @@ import './globals.css';
 import { BackToTop } from '@/components/BackToTop';
 import { AD_FREE_KEY } from '@/lib/ad-free';
 
+/** The sidebar starts closed; this opens it before the first paint for visitors who chose that (see Sidebar). */
+const SIDEBAR = `try{if(localStorage.getItem('sl.sidebarOpen')==='1')document.body.classList.remove('sb-collapsed')}catch(e){}`;
+
 const ADSENSE_CLIENT = 'ca-pub-4022149996537615';
 /** Loads AdSense, unless the visitor turned ads off with the key button in the sidebar (see AdKey). */
 const ADS = `(function(d){try{if(localStorage.getItem('${AD_FREE_KEY}')==='1')return}catch(e){}var s=d.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}';d.head.appendChild(s);})(document);`;
@@ -97,7 +100,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           defer
         />
       </head>
-      <body className="platform-web site">
+      <body className="platform-web site sb-collapsed" suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR }} />
         {/* Google Tag Manager for visitors without JavaScript. */}
         <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: 'none', visibility: 'hidden' }} title="Google Tag Manager" /></noscript>
         {children}

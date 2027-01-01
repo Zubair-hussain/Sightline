@@ -1,5 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { CardRequest } from '@og/card';
+import { OgMaker } from './OgMaker';
 
 interface Check { id: string; title: string; status: 'pass' | 'warn' | 'fail' | 'info'; detail?: string; fix?: string; items?: string[] }
 interface Result {
@@ -67,7 +69,32 @@ function Previews({ r }: { r: Result }) {
   );
 }
 
+/** The address that opens the picture maker straight away, e.g. /tools/og-checker#generate. */
+const MAKE = '#generate';
+/** True when sharing this page would show no picture, or a broken one. */
+const needsPicture = (r: Result) => !r.image || r.checks.some((c) => c.status === 'fail' && c.id === 'seo.og-image-reach');
+
+/** Checks a link, or makes the picture for it. The maker (and its 1 MB model) loads only after a click. */
 export function OgTool() {
+  const [making, setMaking] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const [start, setStart] = useState<CardRequest>();
+  useEffect(() => {
+    const follow = () => { if (location.hash === MAKE) { setOpened(true); setMaking(true); } };
+    follow();
+    addEventListener('hashchange', follow);
+    return () => removeEventListener('hashchange', follow);
+  }, []);
+  function show(make: boolean) {
+    setMaking(make);
+    if (make) setOpened(true);
+    history.replaceState(history.state, '', make ? MAKE : location.pathname + location.search);
+  }
+  function makeFor(r: Result) {
+    setStart({ title: cut(r.title || r.domain, 120), subtitle: cut(r.description, 110) || undefined, site: r.domain, size: 'og' });
+    show(true);
+    document.getElementById('generate')?.scrollIntoView();
+  }
   const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -96,6 +123,12 @@ export function OgTool() {
 
   return (
     <div className="og">
+      <div className="og-pick" id="generate" role="group" aria-label="What do you want to do?">
+        <button type="button" aria-pressed={!making} onClick={() => show(false)}>Check a link</button>
+        <button type="button" aria-pressed={making} onClick={() => show(true)}>Generate an image</button>
+      </div>
+      {opened && <div hidden={!making}><OgMaker key={start ? `${start.site} ${start.title}` : ''} start={start} /></div>}
+      <div hidden={making}>
       <form className="smt-form" onSubmit={run}>
         <label htmlFor="og-url" className="sr-only">Page address</label>
         <input id="og-url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Paste a page address, e.g. hello.com/blog/post" inputMode="url" autoComplete="url" spellCheck={false} />
@@ -115,6 +148,13 @@ export function OgTool() {
           <section className="smt-card">
             <h2>How your link looks when shared</h2>
             <Previews r={res} />
+          </section>
+          <section className="smt-card og-make">
+            <div>
+              <h2>{needsPicture(res) ? 'This page needs a picture' : 'Want a different picture?'}</h2>
+              <p className="smt-sub">Generate one from this page&rsquo;s title. It&rsquo;s free and has no watermark.</p>
+            </div>
+            <button type="button" className="btn btn-primary" onClick={() => makeFor(res)}>Generate an image</button>
           </section>
           {res.stack && (
             <section className="smt-card og-stack">
@@ -161,6 +201,7 @@ export function OgTool() {
           )}
         </div>
       )}
+      </div>
     </div>
   );
 }

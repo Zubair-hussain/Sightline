@@ -11,14 +11,14 @@ export const revalidate = 600;
  * Guides and blog posts carry their own dates.
  */
 const UPDATED = {
-  '/': '2026-12-25',
+  '/': '2027-01-01',
   '/app': '2026-12-10',
   '/glossary': '2026-12-10',
   '/tools/ranking-intelligence': '2026-12-25',
-  '/tools/og-checker': '2026-12-15',
-  '/feedback': '2026-12-29',
+  '/tools/og-checker': '2027-01-01',
   '/package': '2027-01-01',
   '/package/details': '2027-01-01',
+  '/feedback': '2026-12-29',
   '/news/website-audit-tools-compared': '2026-12-23',
   '/news': '2026-12-25',
   '/tools/sitemap-generator': '2026-12-10',
@@ -26,7 +26,7 @@ const UPDATED = {
   '/tools/search-lab': '2026-12-25',
   '/terms': '2026-12-04',
   '/privacy': '2026-12-23',
-  '/llms.txt': '2026-12-25',
+  '/llms.txt': '2027-01-01',
 } as const;
 
 const updated = (path: keyof typeof UPDATED): Date => new Date(UPDATED[path]);

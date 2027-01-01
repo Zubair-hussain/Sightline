@@ -27,6 +27,8 @@ const config: NextConfig = {
     // Engine files in ../src/engine resolve packages normally first, then fall back to web/node_modules
     // (a fresh checkout has no node_modules next to src/).
     cfg.resolve.modules = ['node_modules', path.join(__dirname, 'node_modules')];
+    // The share-picture code in ../src/og imports its own files as .js, which here are .ts.
+    cfg.resolve.extensionAlias = { ...cfg.resolve.extensionAlias, '.js': ['.js', '.ts'] };
     return cfg;
   },
   async rewrites() {

@@ -38,7 +38,7 @@ const STEPS: { n: 1 | 2 | 3; title: string; text: string }[] = [
 ];
 
 const TOOLS = [
-  { href: '/tools/og-checker', icon: 'share', badge: 'New', title: 'Open Graph checker', text: 'See how your link looks on Facebook, LinkedIn, X and WhatsApp, and get the tags that fix a missing image.' },
+  { href: '/tools/og-checker', icon: 'share', badge: 'New', title: 'Open Graph checker', text: 'See how your link looks on Facebook, LinkedIn, X and WhatsApp. No picture? Generate one from your title.' },
   { href: '/tools/sitemap-generator', icon: 'sitemap', badge: 'Free', title: 'Sitemap generator', text: 'Enter a domain, get its URL map, a ready sitemap.xml and setup steps for WordPress, Shopify, Next.js and more.' },
   { href: '/tools/search-lab', icon: 'eye', badge: 'Beta', title: 'Impression check', text: 'See how a search engine might rank your pages and how many impressions and clicks each one would get.' },
   { href: '/tools/ranking-intelligence', icon: 'chart', badge: 'Beta', title: 'Ranking Intelligence', text: 'Real numbers from Google Search Console, PageSpeed and Bing, side by side with the audit.' },
@@ -69,7 +69,7 @@ function SectionHead({ eyebrow, title, lead }: { eyebrow?: string; title: string
 /** Words people search for; published as structured data (keywords and about), not shown on the page. */
 const TERMS: [string, string][] = [
   ['Website audit', '/app'], ['Free SEO checker', '/app'], ['Technical SEO audit', '/app'], ['Core Web Vitals', '/glossary'], ['Lighthouse score', '/app'],
-  ['Broken link checker', '/app'], ['Open Graph checker', '/tools/og-checker'], ['OG image test', '/tools/og-checker'], ['Twitter card validator', '/tools/og-checker'], ['Link preview', '/guides/open-graph-tags'],
+  ['Broken link checker', '/app'], ['Open Graph checker', '/tools/og-checker'], ['OG image generator', '/tools/og-checker#generate'], ['OG image test', '/tools/og-checker'], ['Twitter card validator', '/tools/og-checker'], ['Link preview', '/guides/open-graph-tags'],
   ['sitemap.xml generator', '/tools/sitemap-generator'], ['robots.txt', '/glossary'], ['Hreflang checker', '/app'], ['Canonical tag', '/glossary'], ['Meta description', '/glossary'],
   ['Schema markup', '/glossary'], ['Page speed test', '/app'], ['Mobile-friendly test', '/app'], ['Cloudflare audit', '/app'], ['Security headers', '/app'],
   ['Exposed secrets scan', '/app'], ['Accessibility checker', '/app'], ['Memory leak detector', '/app'], ['Code coverage', '/app'], ['Image SEO', '/guides/image-seo'],
