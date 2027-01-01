@@ -140,6 +140,9 @@ const bridge: SL.Bridge = {
   },
   checkPreview: (url) => runTool('/api/og', url),
   makeSitemap: (url) => runTool('/api/sitemap', url),
+  // A website cannot reach the visitor's localhost, so the web app does not show this tool.
+  async checkLocal() { return { ok: false, error: 'The localhost checker is in the Mac and Linux app.' }; },
+  async localServers() { return []; },
   async openExternal(url) { window.open(url, '_blank', 'noopener'); },
   // The website shows the terms at /terms before download; the web app itself has no terms gate.
   async terms() { return { version: '', markdown: '' }; },
