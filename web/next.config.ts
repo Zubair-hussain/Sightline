@@ -14,6 +14,8 @@ const securityHeaders = [
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The commit this server was built from, so the GitOps check can compare it with main.
+  env: { SIGHTLINE_COMMIT: process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || process.env.COMMIT_REF || process.env.RENDER_GIT_COMMIT || '' },
   // The Cloudflare frontend serves pre-rendered files without a Next image server.
   images: { unoptimized: process.env.SIGHTLINE_EDGE_BUILD === '1' },
   // Docker/self-hosting: a minimal server bundle. Vercel ignores this.
