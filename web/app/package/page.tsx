@@ -3,6 +3,7 @@ import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
 import { PageHero } from '@/components/PageHero';
 import { CopyCode } from '@/components/CopyCode';
 import { SITE_URL } from '@/lib/content';
+import { OG_IMAGE } from '@/lib/meta';
 
 const TITLE = 'Install Sightline: command line and AI package';
 const DESCRIPTION = 'Install the Sightline command line and MCP server with one npm command, run audits in CI and connect your AI editor. No clone needed.';
@@ -11,8 +12,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: '/package' },
-  openGraph: { type: 'website', url: '/package', title: TITLE, description: DESCRIPTION, images: ['/assets/og.png'] },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/assets/og.png'] },
+  openGraph: { type: 'website', url: '/package', title: TITLE, description: DESCRIPTION, images: [OG_IMAGE] },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [OG_IMAGE] },
 };
 export const dynamic = 'force-static';
 
@@ -58,6 +59,9 @@ export default function PackagePage() {
               ))}
               <h2>Use it in CI</h2>
               <p>Add <code>--fail-under 80</code> to stop a build when the score drops below 80. The command exits with code 1 in that case.</p>
+              <h2>Make share pictures</h2>
+              <p>Give it a title or a page address and it draws the picture people see when your link is shared. It works on your computer, with exact text. Your AI editor can do it too, with the <code>make_og_image</code> tool.</p>
+              <CopyCode code={'npx @zubair-hussain/sightline og "48 hours in Lisbon" --count 4'} />
               <h2>Connect your AI editor</h2>
               <p>Add this to your MCP settings (Cursor, Claude Desktop and others). It runs the seven server-side checks; the iPhone, memory and code coverage audits need the desktop app.</p>
               <CopyCode code={MCP} label="MCP settings" />
