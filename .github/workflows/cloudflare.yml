@@ -8,6 +8,7 @@ on:
     paths:
       - 'web/**'
       - 'renderer/**'
+      - 'src/og/**'
       - 'deploy/cloudflare/**'
       - 'llms.txt'
       - '.github/workflows/cloudflare.yml'
@@ -70,7 +71,7 @@ jobs:
       - if: steps.ready.outputs.ok == 'true'
         run: npm run build --prefix deploy/cloudflare
       - if: steps.ready.outputs.ok == 'true'
-        run: npm run deploy --prefix deploy/cloudflare
+        run: npm run deploy --prefix deploy/cloudflare -- --var "COMMIT:$GITHUB_SHA"
       - name: Verify the live site
         if: steps.ready.outputs.ok == 'true'
         run: |
