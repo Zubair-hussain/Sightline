@@ -6,6 +6,7 @@ import * as readline from 'node:readline';
 import * as fs from 'node:fs';
 import { runAudit, VERSION, ALL_MODULES, BROWSER_MODULES } from '../engine';
 import { detailsText, LANGUAGES, TOPICS } from '../engine/details';
+import { checkLocalSite } from '../engine/local-check';
 import { CATEGORY_NAMES } from '../engine/report-html';
 import { FEEDBACK_KINDS, feedbackUrl, type FeedbackKind } from '../engine/feedback';
 import { testCasesToCsv, testCasesToMarkdown, testCasesToPlaywright } from '../engine/testcases';
@@ -37,6 +38,19 @@ export function reportToMarkdown(r: SL.Report, opts: { includePasses?: boolean }
 }
 
 const PERMISSION_PROP = { type: 'boolean', description: 'Required for the memory test: true only after the user confirmed they own the site or have permission to test it.' };
+export function localToMarkdown(r: SL.LocalCheck): string {
+  const todo = r.checks.filter((c) => c.status !== 'pass');
+  return [
+    `# Localhost check: ${r.url}`,
+    `Score: **${r.score}/100** · Public address: ${r.site ?? 'not known'}`,
+    '', '## Link preview', `- Title: ${r.title || '(none)'}`, `- Description: ${r.description || '(none)'}`,
+    `- Picture: ${r.picture ? `${r.picture.address}${r.picture.width ? ` (${r.picture.width}×${r.picture.height})` : ''}` : '(none)'}`,
+    '', '## Bots', ...r.bots.map((b) => `- ${b.name}: ${b.allowed ? 'allowed' : `blocked by robots.txt line ${b.line}, \`${b.rule}\``}, HTTP ${b.status || 'no answer'}${b.noindex && b.kind === 'search' ? ', noindex' : ''}`),
+    '', '## To fix', ...(todo.length ? todo.flatMap((c) => [`- ${ICON[c.status]} **${c.title}**: ${c.detail}`, ...c.items.slice(0, 12).map((i) => `  - \`${i}\``), ...(c.fix ? [`  - Fix: ${c.fix}`] : [])]) : ['Nothing.']),
+    '', '## Tags to paste into <head>', '```html', r.snippet, '```',
+  ].join('\n');
+}
+
 const urlProp = { type: 'string', description: 'Website URL or domain, e.g. "example.com" or "https://example.com/page"' };
 
 function toolDefs(browser: boolean) {
@@ -73,6 +87,12 @@ function toolDefs(browser: boolean) {
     { name: 'check_secrets', title: 'Exposed secrets scan', description: 'Find leaked API keys, tokens, passwords and private keys (about 50 kinds). target can be a website (scans the page, its scripts, public source maps and commonly leaked files such as /.env and /.git/config), a local folder, a local Git repository (every commit on every branch, so deleted secrets are found too) or a Git URL (cloned to a temporary folder). Secrets are returned masked. verify: true asks each provider with one read-only request whether a key still works; only do that after the user confirms they own the site or code, and pass i_have_permission: true.', inputSchema: { type: 'object', properties: { target: { type: 'string', description: 'Website URL, folder path, local repository path or Git URL' }, verify: { type: 'boolean', description: 'Check with each provider whether found keys are live (read-only). Requires i_have_permission.' }, i_have_permission: { type: 'boolean', description: 'true only after the user confirmed they own the site or code' } }, required: ['target'] } },
     { name: 'check_security', title: 'Website security & health', description: 'Check HTTPS, certificate, security headers, cookies, compression, caching and accessibility basics.', inputSchema: { type: 'object', properties: { url: urlProp }, required: ['url'] } },
   ];
+  tools.push({
+    name: 'check_localhost',
+    title: 'Localhost check',
+    description: 'Check a site on this computer before it is deployed: Open Graph link preview and its real picture, what robots.txt allows each search, AI and social bot, noindex, sitemap, and addresses (canonical, og:url, og:image, sitemap) that are empty, relative, placeholders or still point to localhost. Use it after changing meta tags, robots.txt or a sitemap while the dev server runs. Only opens local addresses.',
+    inputSchema: { type: 'object', properties: { url: { type: 'string', description: 'Port or local address, e.g. "3000" or "localhost:3000/about"' }, site: { type: 'string', description: 'Public address the site will have, e.g. "https://hello.com". Every address is compared with it.' } }, required: ['url'] },
+  });
   tools.push({
     name: 'send_feedback',
     title: 'Feedback on Sightline',
@@ -133,6 +153,10 @@ export function startMcpServer(browser: SL.BrowserRunner | null, onClose: () => 
       return { content: [{ type: 'text', text: `Nothing has been sent yet. Ask the user to open this link, check the text and post it on GitHub, where it will be public:\n${link}` }] };
     }
     if (name === 'get_details') return { content: [{ type: 'text', text: detailsText(str(args.language), str(args.task)) }] };
+    if (name === 'check_localhost') {
+      const r = await checkLocalSite(String(args.url ?? ''), { site: str(args.site) });
+      return { content: [{ type: 'text', text: localToMarkdown(r) }] };
+    }
     if (name === 'check_secrets') {
       const target = String(args.target ?? args.url ?? '').trim();
       if (!target) throw new Error('Pass target: a website URL, folder, repository path or Git URL.');
