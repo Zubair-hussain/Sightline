@@ -17,6 +17,7 @@
     "paths": {
       "@/*": ["./*"],
       "@engine/*": ["../src/engine/*"],
+      "@og/*": ["../src/og/*"],
       "cheerio": ["./node_modules/cheerio"]
     }
   },
