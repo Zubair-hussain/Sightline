@@ -4,6 +4,7 @@ import { PageHero } from '@/components/PageHero';
 import { blogConfigured, formatDate, getPosts, postPath } from '@/lib/blogger';
 import { SITE_URL } from '@/lib/content';
 import { jsonLdHtml } from '@/lib/json-ld';
+import { OG_IMAGE } from '@/lib/meta';
 
 export const revalidate = 600;
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   title: 'SEO and website performance blog',
   description: 'Guides and news from Sightline: SEO, website performance, accessibility, broken links and launch-day checklists, explained in plain language.',
   alternates: { canonical: '/blogs' },
-  openGraph: { type: 'website', url: '/blogs', title: 'Sightline Blog', images: ['/assets/og.png'] },
+  openGraph: { type: 'website', url: '/blogs', title: 'Sightline Blog', images: [OG_IMAGE] },
 };
 
 export default async function BlogIndex() {
