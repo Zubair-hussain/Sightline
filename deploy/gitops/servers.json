@@ -1,0 +1,90 @@
+[
+  {
+    "name": "Website and router",
+    "host": "Cloudflare",
+    "version": "https://sightaud.com/healthz",
+    "workflow": "cloudflare.yml",
+    "paths": [
+      "web/**",
+      "renderer/**",
+      "src/og/**",
+      "deploy/cloudflare/**",
+      "llms.txt",
+      ".github/workflows/cloudflare.yml"
+    ]
+  },
+  {
+    "name": "Audit API",
+    "host": "Netlify",
+    "version": "https://sightline-api.netlify.app/healthz",
+    "workflow": "netlify.yml",
+    "paths": [
+      "web/**",
+      "src/engine/**",
+      "src/og/**",
+      "renderer/**",
+      "types/**",
+      "package*.json",
+      "netlify.toml",
+      ".github/workflows/netlify.yml"
+    ]
+  },
+  {
+    "name": "Audit API 1",
+    "host": "Vercel",
+    "version": "https://sightline-api-1.vercel.app/healthz",
+    "paths": [
+      "web/**",
+      "src/engine/**",
+      "renderer/**",
+      "types/**",
+      "package*.json"
+    ]
+  },
+  {
+    "name": "Audit API 2",
+    "host": "Vercel",
+    "version": "https://sightline-api-2.vercel.app/healthz",
+    "paths": [
+      "web/**",
+      "src/engine/**",
+      "renderer/**",
+      "types/**",
+      "package*.json"
+    ]
+  },
+  {
+    "name": "Weekly report",
+    "host": "Netlify",
+    "version": "https://sightline-weekly.netlify.app/version.json",
+    "workflow": "weekly.yml",
+    "paths": [
+      "weekly/**",
+      "src/engine/**",
+      "src/og/**",
+      "types/**",
+      ".github/workflows/weekly.yml"
+    ]
+  },
+  {
+    "name": "Search Lab",
+    "host": "Vercel",
+    "version": "https://search-lab.sightaud.com/healthz",
+    "paths": [
+      "search-lab/**"
+    ]
+  },
+  {
+    "name": "Audit API standby",
+    "host": "Render",
+    "version": "https://sightline-sg4d.onrender.com/healthz",
+    "optional": true,
+    "paths": [
+      "web/**",
+      "src/engine/**",
+      "renderer/**",
+      "types/**",
+      "package*.json"
+    ]
+  }
+]
