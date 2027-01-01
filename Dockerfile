@@ -5,6 +5,7 @@ WORKDIR /repo
 COPY tsconfig.json tsconfig.renderer.json llms.txt TERMS.md PRIVACY.md CHANGELOG.md ./
 COPY types ./types
 COPY src/engine ./src/engine
+COPY src/og ./src/og
 COPY renderer ./renderer
 COPY web/package.json web/package-lock.json ./web/
 RUN cd web && npm ci
