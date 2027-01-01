@@ -152,7 +152,23 @@ node scripts/call-api.ts server /api/og '{\"url\":\"hello.com\"}'
 
 Deploy order does not matter. A replica that checks signatures says so in `/healthz` (`"imam":1`), and only then does the Worker stop sending it the old plain key.
 
-## 3. Verify the live deployment
+## 3. Keep the servers in step with main (GitOps)
+
+Every server says which commit it runs: `commit` in `/healthz`, or `/version.json` for the weekly backend. The **GitOps check** workflow compares that with the last commit in `main` that touched the server's files, as listed in `deploy/gitops/servers.json`.
+
+| State | Meaning | What happens |
+| --- | --- | --- |
+| in sync | It contains the last change | Nothing |
+| deploying | The change is under 45 minutes old | Nothing |
+| behind | An older commit is running | Its deploy workflow is started. Vercel deploys by itself, so there it is only reported |
+| not answering | Three tries failed | Reported |
+| unknown | It does not say which commit it runs | Shown in the table only |
+
+While a server is behind or not answering, one GitHub issue stays open; it closes itself. A standby may sleep without an alarm. When you add a server, add it to `servers.json`: a test fails if a backend in `wrangler.jsonc` is missing or if the file lists differ from the workflow.
+
+On Vercel, keep **Settings → Environment Variables → Automatically expose System Environment Variables** on, or its state is unknown.
+
+## 4. Verify the live deployment
 
 - `/` shows the landing page; `/app?url=example.com` opens the browser audit UI.
 - `/healthz` shows the configured/available replica count, without standbys. `/api/config` works through Cloudflare.
