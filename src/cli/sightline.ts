@@ -6,6 +6,7 @@ import { renderHtmlReport, CATEGORY_NAMES } from '../engine/report-html';
 import { testCasesToCsv, testCasesToMarkdown, testCasesToPlaywright } from '../engine/testcases';
 import { formatSecretsText, isGitUrl, scanLocalTarget, type LocalScanResult } from '../engine/secrets/local';
 import { findUnusedCode, formatUnusedLog } from '../engine/unused-code';
+import { checkLocalSite, findLocalServers } from '../engine/local-check';
 import { describeLocation, type SecretFinding } from '../engine/secrets/scan';
 import { detailsText } from '../engine/details';
 import { parseAmazonProduct, readAmazonRun, startAmazonRun, type AmazonEnv } from '../engine/intelligence';
@@ -15,6 +16,8 @@ Sightline ${VERSION} — website audit from the command line
 
 Usage
   sightline <url> [options]
+  sightline local [port | address] [--site <public address>] [--json <file>] [--fail-on-found]
+                                        check link previews, robots.txt and addresses on localhost
   sightline details [language] [task]   how to use Sightline from your language (also: /details)
   sightline secrets <url | folder | repository | git-url> [secrets options]
   sightline amazon <product link | ASIN> [--marketplace <de>] [--json <file>]
@@ -31,6 +34,11 @@ Options
   --fail-under <n>     Exit with code 1 when the overall score is below n (for CI)
   --quiet              Only print the final score
   -h, --help           Show this help
+
+Localhost options
+  --site <address>     The public address the site will have, to compare every address with
+  --json <file>        Write the result as JSON
+  --fail-on-found      Exit with code 1 when a check fails (for CI)
 
 Secrets options
   --json <file>        Write the findings as JSON (values are masked)
@@ -91,6 +99,7 @@ async function main(): Promise<void> {
   if (/^([a-z]:.*)?\/?details$/i.test(positional[0] ?? '') && !args.help) { console.log(detailsText(positional[1], positional[2])); return; }
   if (args.help || !positional[0]) { console.log(HELP); process.exit(args.help ? 0 : 1); }
   if (positional[0] === 'feedback') return runFeedback(positional.slice(1).join(' '), args);
+  if (positional[0] === 'local') return runLocal(positional[1], args);
   if (positional[0] === 'secrets') return runSecrets(positional[1], args);
   if (positional[0] === 'amazon') return runAmazon(positional[1], args);
   if (positional[0] === 'unused') return runUnused(positional[1] ?? '.', args);
@@ -177,6 +186,38 @@ async function runAmazon(target: string | undefined, args: Record<string, string
     return;
   }
   throw new Error(`Apify is still working on run ${runId}. Try again in a few minutes.`);
+}
+
+/** sightline local [address]: a site on this computer, as bots and link previews will read it. */
+async function runLocal(target: string | undefined, args: Record<string, string | boolean>): Promise<void> {
+  if (!target) {
+    const running = await findLocalServers();
+    if (running.length !== 1) {
+      const list = running.map((s) => `\n    ${s.url}  ${s.title}`).join('');
+      throw new Error(running.length ? `Several sites are running. Choose one, for example: sightline local ${new URL(running[0].url).port || '80'}${list}` : 'No running site found. Start your dev server, or name its port: sightline local 3000');
+    }
+    target = running[0].url;
+  }
+  const r = await checkLocalSite(target, { site: typeof args.site === 'string' ? args.site : undefined });
+  if (typeof args.json === 'string' && args.json) await fs.writeFile(args.json, JSON.stringify(r, null, 2));
+  if (!args.quiet) {
+    console.log(`\n  ${c.bold('Sightline localhost')} ${c.dim(VERSION)}  ${c.blue(r.url)}`);
+    console.log(`  ${c.dim(`Public address: ${r.site ?? 'not known yet, add --site https://hello.com'}`)}\n`);
+    console.log(`  ${c.bold('Link preview')}\n    ${r.title || c.dim('(no title)')}\n    ${c.dim(r.description || '(no description)')}\n    ${r.picture ? `${r.picture.address} ${c.dim(r.picture.width ? `${r.picture.width}×${r.picture.height}` : '')}` : c.dim('(no picture)')}\n`);
+    console.log(`  ${c.bold('What each bot gets')}`);
+    for (const b of r.bots) {
+      const state = !b.allowed ? c.red(`blocked by robots.txt, line ${b.line} (${b.rule})`) : b.status !== 200 ? c.red(b.status ? `HTTP ${b.status}` : 'no answer') : b.noindex && b.kind === 'search' ? c.red('noindex') : c.green('reads the page');
+      console.log(`    ${b.name.padEnd(16)} ${state}`);
+    }
+    console.log('');
+    for (const ch of r.checks.filter((x) => x.status !== 'pass')) {
+      console.log(`  ${ICON[ch.status]} ${c.bold(ch.title)} ${c.dim(`— ${ch.detail}`)}`);
+      for (const item of ch.items.slice(0, 12)) console.log(`      ${item}`);
+      if (ch.fix) console.log(`      ${c.dim('Fix:')} ${ch.fix}`);
+    }
+  }
+  console.log(`\n  ${c.bold('Score')}  ${color(r.score)}\n`);
+  if (args['fail-on-found'] === true && r.checks.some((x) => x.status === 'fail')) process.exit(1);
 }
 
 const SEV = { critical: c.red, high: c.red, medium: c.yellow, low: c.dim } as const;
