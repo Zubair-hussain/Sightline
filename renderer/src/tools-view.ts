@@ -15,12 +15,14 @@ const ON_WEBSITE: [string, string, Key, string][] = [
 
 const page = (...children: Parameters<typeof append>[1]) => h('section', { class: 'tile tile-parchment', style: 'min-height:70vh' }, h('div', { class: 'inner' }, children));
 
-export function toolsView(): HTMLElement {
+/** The picture maker is for Mac and Linux. */
+export function toolsView(maker: boolean): HTMLElement {
   const own = (go: string, ic: string, title: Key, text: Key) => h('button', { class: 'card tool-card', type: 'button', 'data-go': go }, icon(ic), h('strong', {}, t(title)), h('small', {}, t(text)));
   return page(
     h('h1', { class: 'hero-display' }, t('nav.tools')),
     h('p', { class: 'lead', style: 'margin-bottom:40px' }, t('tl.lead')),
     h('div', { class: 'tool-grid' },
+      maker ? own('maker', 'news', 'mk.title', 'mk.lead') : null,
       own('og', 'image', 'og.title', 'og.lead'),
       own('sitemap', 'sitemap', 'sm.title', 'sm.lead'),
       ON_WEBSITE.map(([ic, name, text, href]) => h('a', { class: 'card tool-card', href, target: '_blank', rel: 'noopener' }, icon(ic), h('strong', {}, name), h('small', {}, t(text)), h('span', { class: 'fine muted' }, t('tl.browser')))),
