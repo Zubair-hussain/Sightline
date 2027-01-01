@@ -126,7 +126,26 @@ It ships as:
 | **macOS 11+** (universal: Apple Silicon M1–M4 and Intel) | [`Sightline-mac-universal.dmg`](https://github.com/Zubair-hussain/Sightline/releases/latest/download/Sightline-mac-universal.dmg) |
 | **Linux** | [AppImage](https://github.com/Zubair-hussain/Sightline/releases/latest/download/Sightline-linux-x86_64.AppImage) · [.deb](https://github.com/Zubair-hussain/Sightline/releases/latest/download/Sightline-linux-amd64.deb) · [.rpm](https://github.com/Zubair-hussain/Sightline/releases/latest/download/Sightline-linux-x86_64.rpm) |
 
-> Installers are not code-signed yet. On macOS, right-click the app → **Open** the first time. On Windows, choose **More info → Run anyway**. Signing is tracked in [#3](https://github.com/Zubair-hussain/Sightline/issues/3).
+> The installers have no paid certificate yet, so your computer asks once. **macOS**: open Sightline, then go to **System Settings → Privacy & Security** and choose **Open Anyway** (on macOS 14 and older, right-click the app → **Open**). **Windows**: choose **More info → Run anyway**. Signing with a certificate is tracked in [#3](https://github.com/Zubair-hussain/Sightline/issues/3).
+
+### Themes and layouts
+
+On a **Mac**, **Settings** has 13 themes and 13 layouts, in the Mac app and in the web app. Any theme works with any layout, and both are saved as soon as you choose them. Windows and Linux have Automatic, Light and Dark.
+
+| Split view in Analyst | Cards in Analyst Night | Mosaic in Forest |
+|---|---|---|
+| ![Sightline in the Split view layout with the Analyst theme: the score on the left, the results on the right](web/public/assets/looks/split.webp) | ![Sightline in the Cards layout with the Analyst Night theme: the report as separate sheets](web/public/assets/looks/cards.webp) | ![Sightline in the Mosaic layout with the Forest theme: the report as tiles of different sizes](web/public/assets/looks/bento.webp) |
+
+- **Themes**: Automatic, Light, Dark, Studio, Studio Light, Crimson, Analyst, Analyst Night, Forest, Sand, Violet, Slate, High contrast
+- **Layouts**: Classic, Sidebar, Side panel, Dock, Floating bar, Split view, Cards, Mosaic, Compact, Wide, Focus, Magazine, Blueprint
+
+### Share picture maker
+
+Makes the picture people see when your link is shared, on Mac, Linux and with the package. It runs on your computer; Google's Nano Banana 3 is an extra. Details: [docs/share-pictures.md](docs/share-pictures.md).
+
+### Languages
+
+The app is in **100 languages** on Mac, Linux and phones, and in English on Windows. It starts in your computer's language; choose another one in **Settings** or at the bottom of the page. 14 of them are translated almost fully. The other 86 have the everyday texts (menus, buttons, the report, history and settings), and show longer explanations in English. Corrections are welcome: they are one line per language in `renderer/src/i18n-world.ts`.
 
 ## 🚀 Quick start
 
@@ -172,6 +191,7 @@ npm install -g @zubair-hussain/sightline                      # or install the `
 | Fail a CI build below a score | `--fail-under 80` |
 | Secret scanner for a site, folder or git history | `sightline secrets ./my-project` |
 | Unused code finder (TypeScript, JavaScript, Rust, Java, CSS) | `sightline unused ./src` |
+| Share pictures (Open Graph images) from a title or a page | `sightline og "My title" --count 4` |
 | MCP server for AI editors | `npx -y --package=@zubair-hussain/sightline sightline-mcp` |
 
 **Not included:** performance, Lighthouse, iPhone, memory-leak and code coverage audits need a browser engine and run in the [desktop app](#-download).
@@ -491,7 +511,15 @@ Desktop audits run entirely on your computer. The web version fetches the audite
 
 ## 🚢 Deployment
 
-**Desktop installers** — push a tag like `v1.0.0`. The **Build & release installers** workflow builds Windows, macOS and Linux installers and publishes them to a GitHub Release.
+Sightline is run with **GitOps**: `main` describes what should be running, and workflows make it so.
+
+| What | How it follows `main` |
+|---|---|
+| **Desktop installers** | Raise `version` in `package.json`, describe it in `CHANGELOG.md` and merge. **Build & release installers** builds Windows, macOS and Linux, opens the Mac app on a Mac, and publishes the release |
+| **Mac app** | Every pull request that changes the app is opened on Apple Silicon and Intel Macs, audits a page there, and goes through all themes and layouts |
+| **Website and servers** | Each merge deploys the parts that changed. **GitOps check** compares every server with `main` every 3 hours, deploys the ones that are behind and keeps one issue open while something is wrong |
+
+The servers are listed in [`deploy/gitops/servers.json`](deploy/gitops/servers.json). `node deploy/gitops/check.ts` prints the same table on your computer and changes nothing.
 
 **Website / web app**
 
@@ -519,6 +547,7 @@ Desktop audits run entirely on your computer. The web version fetches the audite
 | `SIGHTLINE_TRUST_PROXY` | auto on Vercel | Use `X-Forwarded-For` for client IPs behind a proxy |
 | `SIGHTLINE_API_ONLY` | `0` | Set `1` on API replicas to reject frontend routes and require the router secret |
 | `SIGHTLINE_ORIGIN_SECRET` | unset | Key that signs every request from the router (its `ORIGIN_SECRET`) to the API replicas; never expose in client code |
+| `GEMINI_API_KEY` | — | CLI/MCP: your own Google key for `sightline og --ai` (Google bills you) |
 | `CLOUDFLARE_API_TOKEN` | — | CLI/MCP: read-only token for zone-settings review |
 
 Desktop settings (language, appearance, report style, crawl and link limits, Lighthouse device, iPhone/iPad, memory steps, allowed sites, Cloudflare token) are in the app's **Settings**.
@@ -555,7 +584,7 @@ types/               Shared types
 
 ## 🧰 Tech stack
 
-TypeScript (strict) · Electron · Next.js 15 (App Router) + React 19 for the website · Chrome DevTools Protocol · Node.js · cheerio · axe-core · Model Context Protocol · Docker · GitHub Actions. The app UI itself uses no framework: it is plain TypeScript with an Apple-inspired design system, light and dark modes, and 14 languages (English, Español, Français, Deutsch, Português, Italiano, Русский, Türkçe, العربية, اردو, हिन्दी, 简体中文, 日本語, 한국어).
+TypeScript (strict) · Electron · Next.js 15 (App Router) + React 19 for the website · Chrome DevTools Protocol · Node.js · cheerio · axe-core · Model Context Protocol · Docker · GitHub Actions. The app UI itself uses no framework: it is plain TypeScript with an Apple-inspired design system, light and dark modes, 13 themes and 13 layouts on the Mac, and 100 languages on Mac and Linux.
 
 ## ⚖️ How Sightline compares
 
@@ -579,7 +608,7 @@ Sightline is not a replacement for deep enterprise crawls of very large sites or
 
 **Do I need to code?** No. Type a website address and press Audit; every finding explains itself.
 
-**Does it work on a MacBook?** Yes, natively on Apple Silicon and Intel with macOS 11 or later.
+**Does it work on a MacBook?** Yes, natively on Apple Silicon and Intel with macOS 11 or later. For the first start, see [Download](#-download).
 
 **Why do some audits need the desktop app?** Performance, Lighthouse-style, coverage, iPhone and memory tests must load the page in a real browser engine, which the desktop app bundles.
 
