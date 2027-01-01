@@ -170,13 +170,14 @@ npm install -g @zubair-hussain/sightline                      # or install the `
 | HTML and JSON reports | `--html report.html --json report.json` |
 | Launch-day test cases (CSV, Markdown or Playwright) | `--test-cases tests.csv` |
 | Fail a CI build below a score | `--fail-under 80` |
+| Localhost check: link preview, robots.txt for each bot and wrong addresses, before you deploy | `sightline local 3000` |
 | Secret scanner for a site, folder or git history | `sightline secrets ./my-project` |
 | Unused code finder (TypeScript, JavaScript, Rust, Java, CSS) | `sightline unused ./src` |
 | MCP server for AI editors | `npx -y --package=@zubair-hussain/sightline sightline-mcp` |
 
 ### Use it from your language
 
-Sightline is a Node.js program that audits any website. From Python, Java, C#, Go, Rust, PHP, Ruby and other languages, start it as a child process. **[Details for 20 languages and 50 tasks](docs/details/README.md)**, or in a terminal:
+Sightline is a Node.js program that audits any website. From Python, Java, C#, Go, Rust, PHP, Ruby and other languages, start it as a child process. **[Details for 20 languages and 54 tasks](docs/details/README.md)**, or in a terminal:
 
 ```bash
 npx @zubair-hussain/sightline details python read-failures
@@ -422,6 +423,7 @@ VS Code reads a different shape from `.vscode/mcp.json`: use `"servers"` instead
 | `check_seo` | SEO audit |
 | `check_links` | Broken link check |
 | `check_hreflang` | Hreflang validation |
+| `check_localhost` | A site on localhost before it is deployed: link preview, robots.txt for each bot, noindex, sitemap and addresses |
 | `check_security` | Website health and security headers |
 | `check_cloudflare` | Cloudflare and DNS review |
 | `check_cloudflare_security` | Security headers, email spoofing, subdomain takeover, exposed origins, WAF settings |
