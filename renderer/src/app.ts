@@ -7,10 +7,11 @@ import { renderTestCases } from './testcases-view.js';
 import { renderAiReport } from './ai-report-view.js';
 import { initMenu } from './menu.js';
 import { ogView, sitemapView, toolsView } from './tools-view.js';
+import { localView } from './local-view.js';
 import { feedbackView, type FeedbackStart } from './feedback-view.js';
 import { ensureTermsAccepted, maybeShowUpdate, termsView, whatsNewView } from './updates-ui.js';
 
-type View = 'home' | 'running' | 'report' | 'history' | 'settings' | 'whatsnew' | 'terms' | 'feedback' | 'tools' | 'og' | 'sitemap';
+type View = 'home' | 'running' | 'report' | 'history' | 'settings' | 'whatsnew' | 'terms' | 'feedback' | 'tools' | 'og' | 'sitemap' | 'local';
 type Filter = 'all' | 'issues' | 'pass';
 
 const ORDER: SL.CategoryKey[] = ['lighthouse', 'seo', 'performance', 'coverage', 'mobile', 'memory', 'website', 'links', 'hreflang', 'cloudflare', 'security', 'secrets'];
@@ -39,6 +40,9 @@ const $view = document.getElementById('view')!;
 const $subnav = document.getElementById('subnav')!;
 const catName = (k: SL.CategoryKey) => t(`cat.${k}` as Key);
 const host = (u: string) => { try { return new URL(u).hostname; } catch { return u; } };
+
+/** The localhost checker is for the Mac and Linux app: a website cannot open the visitor's localhost. */
+const hasLocalhost = () => ['darwin', 'linux'].includes(state.info?.platform ?? '');
 
 // ---------- theme & language ----------
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -79,14 +83,14 @@ function render(): void {
   $subnav.hidden = true;
   document.querySelectorAll<HTMLElement>('.global-nav nav button, .app-menu [data-go]').forEach((b) => {
     const cur = b.dataset.go === state.view || (b.dataset.go === 'home' && (state.view === 'report' || state.view === 'running'))
-      || (b.dataset.go === 'tools' && (state.view === 'og' || state.view === 'sitemap'));
+      || (b.dataset.go === 'tools' && ['og', 'sitemap', 'local'].includes(state.view));
     if (cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   ({
     home: renderHome, running: renderRunning, report: renderReport, history: renderHistory, settings: renderSettings,
     whatsnew: () => $view.append(whatsNewView(api, state.info!)), terms: () => $view.append(termsView(api)),
     feedback: () => $view.append(feedbackView(api, state.info!, state.feedback)),
-    tools: () => $view.append(toolsView()), og: () => $view.append(ogView(api)), sitemap: () => $view.append(sitemapView(api)),
+    tools: () => $view.append(toolsView(hasLocalhost())), local: () => $view.append(hasLocalhost() ? localView(api) : toolsView(false)), og: () => $view.append(ogView(api)), sitemap: () => $view.append(sitemapView(api)),
   })[state.view]();
 }
 
