@@ -6,5 +6,5 @@
     "noEmit": false,
     "sourceMap": false
   },
-  "include": ["src/engine/**/*.ts", "renderer/src/ai-prompt.ts", "renderer/src/i18n-tools.ts", "test/**/*.ts", "types/**/*.d.ts"]
+  "include": ["src/engine/**/*.ts", "src/og/**/*.ts", "renderer/src/ai-prompt.ts", "renderer/src/i18n-maker.ts", "renderer/src/i18n-tools.ts", "renderer/src/i18n-themes.ts", "renderer/src/themes.ts", "src/electron/themes.ts", "deploy/gitops/*.ts", "test/**/*.ts", "types/**/*.d.ts"]
 }
