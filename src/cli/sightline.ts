@@ -8,6 +8,7 @@ import { formatSecretsText, isGitUrl, scanLocalTarget, type LocalScanResult } fr
 import { findUnusedCode, formatUnusedLog } from '../engine/unused-code';
 import { describeLocation, type SecretFinding } from '../engine/secrets/scan';
 import { parseAmazonProduct, readAmazonRun, startAmazonRun, type AmazonEnv } from '../engine/intelligence';
+import { OG_FLAGS, OG_HELP, runOg } from './og';
 
 const HELP = `
 Sightline ${VERSION} — website audit from the command line
@@ -15,6 +16,7 @@ Sightline ${VERSION} — website audit from the command line
 Usage
   sightline <url> [options]
   sightline secrets <url | folder | repository | git-url> [secrets options]
+  sightline og "<title>" | <page address> [--out <file>]   Make a share picture; "sightline og --help" lists everything
   sightline amazon <product link | ASIN> [--marketplace <de>] [--json <file>]
   sightline feedback "<message>" [--kind bug|wrong|idea|question] [--check <name>] [--site <url>]
   sightline unused [folder] [--log <file>] [--json <file>] [--ignore <names>] [--skip-exported] [--fail-on-found]
@@ -76,7 +78,7 @@ function parseArgs(argv: string[]) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') args.help = true;
-    else if (['--quiet', '--skip-exported', '--verify', '--i-own-this', '--fail-on-found', '--only-verified', '--no-history'].includes(a)) args[a.slice(2)] = true;
+    else if (['--quiet', '--skip-exported', '--verify', '--i-own-this', '--fail-on-found', '--only-verified', '--no-history', ...OG_FLAGS].includes(a)) args[a.slice(2)] = true;
     else if (a.startsWith('--')) args[a.slice(2)] = argv[++i] ?? '';
     else positional.push(a);
   }
@@ -85,8 +87,10 @@ function parseArgs(argv: string[]) {
 
 async function main(): Promise<void> {
   const { args, positional } = parseArgs(process.argv.slice(2));
+  if (args.help && positional[0] === 'og') { console.log(OG_HELP); return; }
   if (args.help || !positional[0]) { console.log(HELP); process.exit(args.help ? 0 : 1); }
   if (positional[0] === 'feedback') return runFeedback(positional.slice(1).join(' '), args);
+  if (positional[0] === 'og') return runOg(positional[1], args);
   if (positional[0] === 'secrets') return runSecrets(positional[1], args);
   if (positional[0] === 'amazon') return runAmazon(positional[1], args);
   if (positional[0] === 'unused') return runUnused(positional[1] ?? '.', args);
