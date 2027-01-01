@@ -1,12 +1,29 @@
-/* Compares what every server runs with what is in main (servers.json), starts the deploy of a server that is behind and keeps
+/* Compares what every server runs with what is in main (SERVERS), starts the deploy of a server that is behind and keeps
    one GitHub issue up to date while something is wrong.  node deploy/gitops/check.ts [--fix]   (without --fix it only reports) */
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
-import * as path from 'node:path';
 
 export interface Server { name: string; host: string; version: string; paths: string[]; workflow?: string; optional?: boolean }
 export type State = 'in sync' | 'deploying' | 'behind' | 'not answering' | 'unknown';
 export interface Row extends Server { state: State; running: string; wanted: string }
+
+/** Every server, where it says what it runs, and the files it is built from: the same list as in its deploy workflow. */
+export const SERVERS: Server[] = [
+  { name: 'Website and router', host: 'Cloudflare', version: 'https://sightaud.com/healthz', workflow: 'cloudflare.yml',
+    paths: ['web/**', 'renderer/**', 'src/og/**', 'deploy/cloudflare/**', 'llms.txt', '.github/workflows/cloudflare.yml'] },
+  { name: 'Audit API', host: 'Netlify', version: 'https://sightline-api.netlify.app/healthz', workflow: 'netlify.yml',
+    paths: ['web/**', 'src/engine/**', 'src/og/**', 'renderer/**', 'types/**', 'package*.json', 'netlify.toml', '.github/workflows/netlify.yml'] },
+  { name: 'Audit API 1', host: 'Vercel', version: 'https://sightline-api-1.vercel.app/healthz',
+    paths: ['web/**', 'src/engine/**', 'renderer/**', 'types/**', 'package*.json'] },
+  { name: 'Audit API 2', host: 'Vercel', version: 'https://sightline-api-2.vercel.app/healthz',
+    paths: ['web/**', 'src/engine/**', 'renderer/**', 'types/**', 'package*.json'] },
+  { name: 'Weekly report', host: 'Netlify', version: 'https://sightline-weekly.netlify.app/version.json', workflow: 'weekly.yml',
+    paths: ['weekly/**', 'src/engine/**', 'src/og/**', 'types/**', '.github/workflows/weekly.yml'] },
+  { name: 'Search Lab', host: 'Vercel', version: 'https://search-lab.sightaud.com/healthz',
+    paths: ['search-lab/**'] },
+  { name: 'Audit API standby', host: 'Render', version: 'https://sightline-sg4d.onrender.com/healthz', optional: true,
+    paths: ['web/**', 'src/engine/**', 'renderer/**', 'types/**', 'package*.json'] },
+];
 
 /** A deploy takes a few minutes, so a change this new is not late yet. */
 export const GRACE_MS = 45 * 60_000;
@@ -54,8 +71,7 @@ function contains(running: string | null, wanted: string): boolean {
 
 async function main(): Promise<void> {
   const fix = process.argv.includes('--fix');
-  const servers = JSON.parse(fs.readFileSync(path.join('deploy', 'gitops', 'servers.json'), 'utf8')) as Server[];
-  const rows = await Promise.all(servers.map(async (s): Promise<Row> => {
+  const rows = await Promise.all(SERVERS.map(async (s): Promise<Row> => {
     const [wanted = '', at = '0'] = run('git', ['log', '-1', '--format=%H %ct', '--', ...s.paths.map((p) => `:(glob)${p}`)]).split(' ');
     const running = await runningCommit(s.version);
     return { ...s, wanted, running: running ?? '', state: judge(running, contains(running, wanted), Number(at) * 1000, Date.now()) };
