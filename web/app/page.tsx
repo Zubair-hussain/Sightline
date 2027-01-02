@@ -8,9 +8,9 @@ import { Reveal } from '@/components/Reveal';
 import { readTerms } from '@/lib/terms';
 import { readPrivacy } from '@/lib/privacy';
 import { Testimonials } from '@/components/Testimonials';
-import { FEATURES, FAQ, MCP_TOOLS } from '@/lib/content';
+import { FEATURES, FAQ, LOOKS, lookAlt, MCP_TOOLS } from '@/lib/content';
 import { GUIDES, guidePath } from '@/lib/guides';
-import { INDEXING_URL, SITE_URL } from '@/lib/content';
+import { INDEXING_URL, REPO_URL, SITE_URL } from '@/lib/content';
 import { Glyph, FEATURE_ICON, ReportPreview, StepArt } from '@/components/Visuals';
 
 const faqJsonLd = {
@@ -203,7 +203,7 @@ export default function Home() {
                 <span className="feat-icon"><Glyph name="monitor" /></span>
                 <p className="way-kind">Desktop app</p>
                 <h3>All 10 audits</h3>
-                <p>Adds Lighthouse-style scores, code coverage, iPhone and iPad, and memory leaks. Unlimited audits, branded PDF reports, 14 languages.</p>
+                <p>Adds Lighthouse-style scores, code coverage, iPhone and iPad, and memory leaks. Unlimited audits, branded PDF reports, and 100 languages on Mac and Linux.</p>
                 <a className="btn btn-primary btn-small" href="#download">Download free</a>
               </div>
               <div className="way-card">
@@ -227,6 +227,21 @@ export default function Home() {
               </video>
             </figure>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }} />
+          </div>
+        </section>
+
+        <section className="tile tile-light" id="looks">
+          <div className="inner">
+            <SectionHead eyebrow="Themes and layouts" title="Make it yours." lead="13 themes and 13 layouts for the Mac. Put any theme on any layout." />
+            <div className="grid cols-3 looks">
+              {LOOKS.map((l) => (
+                <figure key={l.img}>
+                  <img src={`/assets/looks/${l.img}.webp`} srcSet={`/assets/looks/${l.img}-480.webp 480w, /assets/looks/${l.img}.webp 960w`} sizes="(max-width: 640px) 92vw, (max-width: 1000px) 46vw, 340px" alt={lookAlt(l)} width={960} height={640} loading="lazy" decoding="async" />
+                  <figcaption><strong>{l.layout}</strong> in {l.theme}. <span className="muted">{l.desc}</span></figcaption>
+                </figure>
+              ))}
+            </div>
+            <p><a className="btn btn-primary btn-small" href="#download">Download for Mac</a></p>
           </div>
         </section>
 
@@ -275,7 +290,7 @@ export default function Home() {
         </section>
 
         {/* Search terms for search engines: structured data only, nothing hidden on the page. */}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Sightline: free website audit', url: SITE_URL, keywords: TERMS.map(([t]) => t).join(', '), about: TERMS.map(([t]) => ({ '@type': 'Thing', name: t })) }) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Sightline: free website audit', image: LOOKS.map((l) => ({ '@type': 'ImageObject', contentUrl: `${SITE_URL}/assets/looks/${l.img}.webp`, width: 960, height: 640, caption: lookAlt(l), creditText: 'Sightline', creator: { '@id': `${SITE_URL}/#org` }, copyrightNotice: 'Sightline', license: 'https://opensource.org/licenses/MIT', acquireLicensePage: REPO_URL })), url: SITE_URL, keywords: TERMS.map(([t]) => t).join(', '), about: TERMS.map(([t]) => ({ '@type': 'Thing', name: t })) }) }} />
 
         <section className="tile tile-light" id="faq">
           <div className="inner narrow faq">
