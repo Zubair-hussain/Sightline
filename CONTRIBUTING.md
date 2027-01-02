@@ -11,6 +11,7 @@ npm install
 npm start          # desktop app
 npm run web        # website + web app (Next.js) on http://localhost:3000
 npm run typecheck
+npm test
 ```
 
 ## Project layout
@@ -19,9 +20,12 @@ npm run typecheck
 |---|---|
 | `src/engine/` | Audit modules shared by the app, CLI, website and MCP (SEO, hreflang, links, website, Cloudflare, brand, test cases, Lighthouse scoring) |
 | `src/electron/` | Desktop app + browser-driven audits (performance, Lighthouse, coverage, iPhone, memory) |
+| `src/og/` | Share pictures (Open Graph images): the small model, the drawing and the edits |
 | `web/` | Website, browser app and audit API (Next.js) |
 | `src/mcp/` | MCP server for AI apps |
-| `renderer/` | The UI (HTML/CSS + `renderer/src/*.ts`) |
+| `renderer/` | The UI (HTML/CSS + `renderer/src/*.ts`). Theme colours are in `styles.css`, layouts in `layouts.css` |
+| `test/` | Tests (`npm test`) |
+| `deploy/` · `weekly/` · `search-lab/` | Router and GitOps checks, weekly report backend, Search Lab |
 | `types/` | Shared types |
 
 ## Adding an audit check
@@ -33,7 +37,15 @@ npm run typecheck
 
 ## Translations
 
-UI strings live in `renderer/src/i18n.ts` and `renderer/src/i18n-more.ts`. Native speakers improving a language are very welcome.
+The app is in 100 languages. The 14 main ones are in `renderer/src/i18n.ts` and the other `i18n-*.ts` files next to it. The other 86 have the everyday texts only, one line per language in `renderer/src/i18n-world.ts`. The words for the themes and the picture maker are in `i18n-themes.ts` and `i18n-maker.ts`. Native speakers improving a language are very welcome.
+
+## Changing the look of the app
+
+`npm run build`, then `npx electron . --theme-tour --out=./tour` opens every theme, layout and language that your system has, reports text that is cut off or covered, and saves pictures. Only a Mac has all the themes and layouts. Every pull request that touches the app runs the same tour on Apple Silicon and Intel Macs, and packages the app for Windows, Mac and Linux to check its icon.
+
+## Releasing
+
+Raise `version` in `package.json` and add a `## <version>` section to `CHANGELOG.md`. Merging that to `main` builds the installers, tests the Mac app and publishes the release. The npm package is published separately.
 
 ## How changes land on `main`
 
@@ -55,5 +67,5 @@ gh pr create --fill
 ## Pull requests
 
 - One topic per PR, with a clear description and screenshots for UI changes.
-- `npm run typecheck` must pass.
+- `npm run typecheck` and `npm test` must pass.
 - Be kind — see the [Code of Conduct](CODE_OF_CONDUCT.md).
