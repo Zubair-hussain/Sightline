@@ -35,8 +35,11 @@ export async function scanBloodFolder(folder: string): Promise<BloodReport> {
   const root = path.resolve(folder);
   const files = await bloodFiles(root);
   const read = async (file: string): Promise<string> => {
-    const full = path.join(root, file);
-    return (await fs.stat(full)).size <= MAX_FILE ? fs.readFile(full, 'utf8') : '';
+    // Size check and read use one handle, so the file cannot be swapped between them.
+    const handle = await fs.open(path.join(root, file), 'r');
+    try {
+      return (await handle.stat()).size <= MAX_FILE ? await handle.readFile('utf8') : '';
+    } finally { await handle.close(); }
   };
 
   const pins = new Map<string, string>();
