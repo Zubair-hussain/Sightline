@@ -71,12 +71,12 @@
     "harfbuzzjs": "^0.4.15"
   },
   "devDependencies": {
-    "@netlify/plugin-nextjs": "5.16.9",
-    "@types/node": "^22.9.0",
-    "electron": "^45.8.2",
+    "@netlify/plugin-nextjs": "5.16.14",
+    "@types/node": "^26.6.12",
+    "electron": "^45.8.3",
     "electron-builder": "^26.18.0",
-    "resedit": "^1.7.2",
-    "typescript": "^5.6.3"
+    "resedit": "^3.1.1",
+    "typescript": "^7.1.2"
   },
   "build": {
     "appId": "app.sightline.audit",
