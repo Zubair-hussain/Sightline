@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { SITE_URL } from '@/lib/content';
+import { LOOKS, SITE_URL } from '@/lib/content';
 import { getPosts, postPath } from '@/lib/blogger';
 import { GUIDES, guidePath } from '@/lib/guides';
 
@@ -12,11 +12,11 @@ export const revalidate = 600;
  */
 const UPDATED = {
   '/': '2027-01-01',
-  '/app': '2026-12-10',
+  '/app': '2027-01-01',
   '/glossary': '2026-12-10',
   '/tools/ranking-intelligence': '2026-12-25',
   '/tools/og-checker': '2027-01-01',
-  '/package': '2026-12-21',
+  '/package': '2027-01-01',
   '/feedback': '2026-12-29',
   '/news/website-audit-tools-compared': '2026-12-23',
   '/news': '2026-12-25',
@@ -24,7 +24,7 @@ const UPDATED = {
   '/weekly-report': '2026-12-15',
   '/tools/search-lab': '2026-12-25',
   '/terms': '2026-12-04',
-  '/privacy': '2026-12-23',
+  '/privacy': '2027-01-01',
   '/llms.txt': '2027-01-01',
 } as const;
 
@@ -33,7 +33,7 @@ const updated = (path: keyof typeof UPDATED): Date => new Date(UPDATED[path]);
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getPosts().catch(() => []);
   return [
-    { url: `${SITE_URL}/`, lastModified: updated('/'), changeFrequency: 'weekly', priority: 1 },
+    { url: `${SITE_URL}/`, lastModified: updated('/'), changeFrequency: 'weekly', priority: 1, images: LOOKS.map((l) => `${SITE_URL}/assets/looks/${l.img}.webp`) },
     { url: `${SITE_URL}/app`, lastModified: updated('/app'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/blogs`, lastModified: posts.length ? new Date(Math.max(...posts.map((p) => Date.parse(p.updated)))) : undefined, changeFrequency: 'daily', priority: 0.7 },
     ...posts.map((p) => ({ url: `${SITE_URL}${postPath(p)}`, lastModified: new Date(p.updated), changeFrequency: 'monthly' as const, priority: 0.6 })),
@@ -44,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/tools/og-checker`, lastModified: updated('/tools/og-checker'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/feedback`, lastModified: updated('/feedback'), changeFrequency: 'yearly', priority: 0.3 },
     { url: `${SITE_URL}/package`, lastModified: updated('/package'), changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${SITE_URL}/news/website-audit-tools-compared`, lastModified: updated('/news/website-audit-tools-compared'), changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${SITE_URL}/news/website-audit-tools-compared`, lastModified: updated('/news/website-audit-tools-compared'), changeFrequency: 'monthly', priority: 0.8, images: [`${SITE_URL}/assets/news/planted-faults.gif`, `${SITE_URL}/assets/news/planted-faults-test-page.webp`] },
     { url: `${SITE_URL}/news`, lastModified: updated('/news'), changeFrequency: 'weekly', priority: 0.7 },
     { url: `${SITE_URL}/tools/sitemap-generator`, lastModified: updated('/tools/sitemap-generator'), changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/weekly-report`, lastModified: updated('/weekly-report'), changeFrequency: 'monthly', priority: 0.7 },
