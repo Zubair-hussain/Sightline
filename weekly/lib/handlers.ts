@@ -45,8 +45,12 @@ export async function subscribe(input: { body: unknown; ip: string }, d: Deps): 
 
   const sub = await d.db.upsertPending(email.value, name.value, site.value, when);
   try { await (d.forward ?? ((who) => addSubscriber(d.env, who, d.fetcher)))({ email: sub.email, name: sub.name, site: sub.site_url, when }); }
-  catch { return { status: 502, body: { error: 'We could not add you to the weekly report. Please try again in a few minutes.' } }; }
+  catch (err) {
+    // Shows up in the host's function log. The message holds a status only, never the address.
+    console.error('weekly sign-up hand-off failed:', (err as Error).message);
+    return { status: 502, body: { error: 'We could not add you to the weekly report. Please try again in a few minutes.' } };
+  }
   await d.db.activate(sub.id);
   // Same answer whether or not the address was already known, so the form cannot be used to find out who subscribes.
-  return { status: 200, body: { ok: true, message: `You are subscribed. Your report arrives every ${describe(when)}, and every email has an unsubscribe link.` } };
+  return { status: 200, body: { ok: true, message: `Almost done. Open the email from report@sightaud.com and press the confirm button, or no report is sent. Check your spam folder if you do not see it. You asked for ${describe(when)}. Already confirmed? Then there is nothing more to do.` } };
 }
