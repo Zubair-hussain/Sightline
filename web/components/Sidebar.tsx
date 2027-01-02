@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { AdKey } from './AdKey';
+import { NewLabel, useMarkSeen } from './NewLabel';
 
 export type SideItem = { label: string; href: string; icon: string; badge?: string; external?: boolean; children?: { label: string; href: string; color: string }[] };
 export type SideSection = { title: string; items: SideItem[] };
@@ -38,14 +39,17 @@ export function Sidebar({ sections }: { sections: SideSection[] }) {
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
+  useMarkSeen();
 
   useEffect(() => {
     try { setCollapsed(localStorage.getItem(KEY) === '1'); } catch { /* private browsing */ }
   }, []);
-  useEffect(() => {
-    document.body.classList.toggle('sb-collapsed', collapsed);
-    try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch { /* ignore */ }
-  }, [collapsed]);
+  useEffect(() => { document.body.classList.toggle('sb-collapsed', collapsed); }, [collapsed]);
+  /** Saved only when the visitor presses the button, never just for visiting. */
+  function collapse(next: boolean) {
+    setCollapsed(next);
+    try { localStorage.setItem(KEY, next ? '1' : '0'); } catch { /* ignore */ }
+  }
   useEffect(() => {
     document.body.classList.toggle('sb-open', open);
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
@@ -64,7 +68,7 @@ export function Sidebar({ sections }: { sections: SideSection[] }) {
             <span className="sb-label">Sightline</span>
           </a>
           <AdKey />
-          <button type="button" className="sb-toggle" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={collapsed} onClick={() => setCollapsed((c) => !c)}><Icon name="chevron" /></button>
+          <button type="button" className="sb-toggle" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={collapsed} onClick={() => collapse(!collapsed)}><Icon name="chevron" /></button>
           <button type="button" className="sb-close" aria-label="Close menu" onClick={() => setOpen(false)}><Icon name="close" /></button>
         </div>
         <nav>
@@ -77,7 +81,7 @@ export function Sidebar({ sections }: { sections: SideSection[] }) {
                     {item.children ? (
                       <>
                         <button type="button" className="sb-item" data-tip={item.label} aria-expanded={expanded === item.label}
-                          onClick={() => { setExpanded(expanded === item.label ? null : item.label); if (collapsed) setCollapsed(false); }}>
+                          onClick={() => { setExpanded(expanded === item.label ? null : item.label); if (collapsed) collapse(false); }}>
                           <Icon name={item.icon} /><span className="sb-label">{item.label}</span>
                           <span className="sb-caret" data-open={expanded === item.label}><Icon name="caret" /></span>
                         </button>
@@ -93,7 +97,7 @@ export function Sidebar({ sections }: { sections: SideSection[] }) {
                       <a className="sb-item" href={item.href} data-tip={item.label} onClick={() => setOpen(false)}
                         {...(item.external ? { target: '_blank', rel: 'noopener' } : {})}>
                         <Icon name={item.icon} /><span className="sb-label">{item.label}</span>
-                        {item.badge ? <span className="sb-badge">{item.badge}</span> : null}
+                        {item.badge === 'New' ? <NewLabel href={item.href} className="sb-badge" /> : item.badge ? <span className="sb-badge">{item.badge}</span> : null}
                       </a>
                     )}
                   </li>
