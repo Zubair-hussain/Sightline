@@ -17,6 +17,7 @@ const bridge: SL.Bridge = {
   deleteHistory: (id) => ipcRenderer.invoke('history:delete', id),
   checkPreview: (url) => ipcRenderer.invoke('tools:preview', url),
   makeSitemap: (url) => ipcRenderer.invoke('tools:sitemap', url),
+  paintPicture: (request) => ipcRenderer.invoke('tools:paint', request),
   openExternal: (url) => ipcRenderer.invoke('app:open-external', url),
   info: () => ipcRenderer.invoke('app:info'),
   terms: () => ipcRenderer.invoke('app:terms'),
