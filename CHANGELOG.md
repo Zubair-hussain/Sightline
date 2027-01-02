@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Blood audit (experimental)**: `sightline blood <folder>` compares projects written in the new Blood language with its published security advisories, and the security audit notes when a website's server says it runs on Blood. See docs/blood.md
+
 ## 1.2.0 — usage details for 20 languages
 
 - **Details for every language**: `sightline details <language> <task>` (also `/details`) shows working code for 20 languages and 50 tasks. The same pages are in docs/details and on sightaud.com/package/details
