@@ -1,10 +1,15 @@
 /**
  * Hands a new subscriber to the owner's email sender app. That app builds and sends the weekly report and
  * puts its own one-click unsubscribe link in each email, so this backend never sends mail itself.
+ *
+ * The app emails a confirmation link first and sends no report until the person clicks it.
  */
 import { describe, type Schedule } from './schedule.js';
 
 export interface NewSubscriber { email: string; name: string; site: string; when: Schedule }
+
+/** What the app says about the confirmation email when none is coming, so the sign-up can never work. */
+const NOT_SENT = new Set(['dry-run', 'failed', 'no-public-address']);
 
 export async function addSubscriber(
   env: { emailAppUrl: string; emailAppKey: string },
@@ -23,5 +28,9 @@ export async function addSubscriber(
     signal: AbortSignal.timeout(15000),
   });
   // 409 means the app already has this address; that is the outcome we wanted.
-  if (!res.ok && res.status !== 409) throw new Error(`Email app returned ${res.status}`);
+  if (res.status === 409) return;
+  if (!res.ok) throw new Error(`Email app returned ${res.status}`);
+  // The app answers 2xx even when it could not send the confirmation email. Without that email nobody can confirm.
+  const { confirmation } = (await res.json().catch(() => ({}))) as { confirmation?: unknown };
+  if (typeof confirmation === 'string' && NOT_SENT.has(confirmation)) throw new Error(`Email app sent no confirmation: ${confirmation}`);
 }
