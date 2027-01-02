@@ -2,7 +2,7 @@
 
 const ALL: SL.CategoryKey[] = ['seo', 'hreflang', 'links', 'website', 'performance', 'lighthouse', 'coverage', 'cloudflare', 'security', 'secrets', 'mobile', 'memory'];
 const DEFAULTS: SL.Settings = {
-  language: 'auto', theme: 'system', maxPages: 8, maxLinks: 80, memoryIterations: 8, device: 'iphone', modules: ALL, cloudflareToken: '', reportTheme: 'brand',
+  language: 'auto', theme: 'system', layout: 'classic', maxPages: 8, maxLinks: 80, memoryIterations: 8, device: 'iphone', modules: ALL, cloudflareToken: '', reportTheme: 'brand',
   lighthouseFormFactor: 'mobile', memoryScenario: { mode: 'auto', steps: [], includeAuto: true }, memoryConsent: [],
   termsAccepted: '', dismissedUpdate: '',
 };
@@ -46,6 +46,17 @@ async function runTool<T>(path: string, url: string): Promise<SL.ToolAnswer<T>> 
     const data = await res.json().catch(() => ({}));
     return res.ok ? { ok: true, result: data as T } : { ok: false, error: data.error || `HTTP ${res.status}` };
   } catch (err) { return { ok: false, error: (err as Error).message }; }
+}
+
+const NO_AI = 'AI pictures are not available right now. The free designs still work.';
+/** The first try may find an expired pass; its answer brings a new one, so a second try works. */
+async function paintPicture(request: SL.PaintRequest): Promise<SL.ToolAnswer<{ picture: string; left?: number }>> {
+  const ask = () => fetch('/api/og-image', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request) });
+  try {
+    let res = await ask(); if (res.status === 401) res = await ask();
+    const data = await res.json().catch(() => ({}));
+    return res.ok && data.picture ? { ok: true, result: data } : { ok: false, error: data.error || NO_AI };
+  } catch { return { ok: false, error: NO_AI }; }
 }
 
 const bridge: SL.Bridge = {
@@ -128,7 +139,8 @@ const bridge: SL.Bridge = {
   },
   async getSettings() { return { ...DEFAULTS, ...store.get<Partial<SL.Settings>>('sl.settings', {}) }; },
   async setSettings(s) {
-    const next = { ...(await bridge.getSettings()), ...s, cloudflareToken: '' };
+    // Read and written in one go: with a wait in between, two quick changes would undo each other.
+    const next = { ...DEFAULTS, ...store.get<Partial<SL.Settings>>('sl.settings', {}), ...s, cloudflareToken: '' };
     store.set('sl.settings', next);
     return next;
   },
@@ -140,6 +152,7 @@ const bridge: SL.Bridge = {
   },
   checkPreview: (url) => runTool('/api/og', url),
   makeSitemap: (url) => runTool('/api/sitemap', url),
+  paintPicture,
   async openExternal(url) { window.open(url, '_blank', 'noopener'); },
   // The website shows the terms at /terms before download; the web app itself has no terms gate.
   async terms() { return { version: '', markdown: '' }; },
