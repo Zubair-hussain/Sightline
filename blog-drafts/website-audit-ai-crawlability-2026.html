@@ -1,0 +1,493 @@
+<!-- Normal content shown on Blogger -->
+<style>
+  .slx{--ink:#0a0a0c;--blue:#0b3a8f;--soft:#f5f6f8;--line:#d9dde4;--ok:#1a7f4b;--warn:#8a4b00;font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.7;color:#1f2430;max-width:760px;margin:0 auto}
+  .slx h2{font-family:Arial,Helvetica,sans-serif;font-size:30px;line-height:1.25;color:var(--ink);margin:8px 0 14px;letter-spacing:-.3px}
+  .slx h3{font-family:Arial,Helvetica,sans-serif;font-size:22px;color:var(--ink);margin:36px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}
+  .slx h4{font-family:Arial,Helvetica,sans-serif;font-size:17px;color:var(--ink);margin:20px 0 4px}
+  .slx p{margin:0 0 16px}
+  .slx a{color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+  .slx code{font-family:Consolas,Menlo,monospace;font-size:.86em;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+  .slx .lead{font-size:20px;background:var(--soft);border-left:4px solid var(--ink);padding:16px 20px;border-radius:0 8px 8px 0}
+  .slx .meta{font-family:Arial,Helvetica,sans-serif;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#6a7280;margin-bottom:6px}
+  .slx ol.checks{counter-reset:c;list-style:none;padding:0;margin:0 0 16px}
+  .slx ol.checks li{counter-increment:c;position:relative;padding:12px 14px 12px 58px;margin:0 0 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .slx ol.checks li::before{content:counter(c,decimal-leading-zero);position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font:700 13px/32px Arial,sans-serif;text-align:center}
+  .slx pre{background:#0a0a0c;color:#e8eaf0;border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:14px;line-height:1.6}
+  .slx pre code{background:none;border:0;padding:0;color:inherit}
+  .slx table{width:100%;border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:15px;margin:0 0 18px}
+  .slx th{background:var(--ink);color:#fff;text-align:left;padding:10px 12px}
+  .slx td{border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:top}
+  .slx tr:nth-child(even) td{background:var(--soft)}
+  .slx .ok{color:var(--ok);font-weight:700}.slx .warn{color:var(--warn);font-weight:700}
+  .slx .tip{border:1px solid var(--blue);background:#eef3ff;border-radius:10px;padding:14px 18px;margin:18px 0}
+  .slx .tip strong{color:var(--blue)}
+  .slx .cta{background:var(--ink);color:#fff;border-radius:12px;padding:22px 24px;margin:32px 0 8px}
+  .slx .cta p{margin:0 0 10px}.slx .cta a{color:#8ab4ff}
+  .slx .ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .slx h3{display:flex;align-items:center;gap:10px}
+  .slx h3 .ico{color:var(--blue)}
+  .slx .tip{display:flex;gap:12px;align-items:flex-start}
+  .slx .tip .ico{color:var(--blue);margin-top:3px}
+  .slx .cta-h{display:flex;align-items:center;gap:10px;font-size:19px}
+  .slx .cta .ico{color:#8ab4ff}
+  .slx .fig{margin:22px 0 26px}
+  .slx .fig svg,.slx .fig img{display:block;width:100%;height:auto;border-radius:12px}
+  .slx .fig figcaption{font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#5a6170;margin-top:8px;padding-left:10px;border-left:3px solid var(--line)}
+  .slx{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:17.5px;background:#f5f6f8;color:#1f2430;padding:34px 30px 0;border:1px solid #0a0a0c;counter-reset:fig;overflow:hidden}
+  .slx h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:38px;line-height:1.15;letter-spacing:-.6px;text-align:center;margin:6px 0 18px}
+  .slx .meta{text-align:center;color:#0b3a8f}
+  .slx .meta::after{content:'';display:block;width:64px;height:2px;background:#0b3a8f;margin:10px auto 0}
+  .slx h3{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;border-left:0;padding:0 0 8px;border-bottom:1px solid #0a0a0c}
+  .slx .lead{background:#ffffff;border:1px solid #0a0a0c;border-left:4px solid #0b3a8f;border-radius:0;box-shadow:6px 6px 0 rgba(10,10,12,.12)}
+  .slx ol.checks li{border-color:#0a0a0c;border-radius:0;box-shadow:4px 4px 0 rgba(11,58,143,.14)}
+  .slx ol.checks li::before{background:#0b3a8f}
+  .slx table{border:1px solid #0a0a0c}
+  .slx .tip{border-radius:0;background:#ffffff;border-left:4px solid #0b3a8f}
+  .slx .cta{border-radius:0;background:linear-gradient(180deg,#17181d,#0a0a0c);margin-bottom:0}
+  .slx .fig{background:#ffffff;border:1px solid #0a0a0c;padding:14px 14px 12px;counter-increment:fig}
+  .slx .fig::before{content:'fig. ' counter(fig);display:block;text-align:center;font-family:Georgia,serif;font-style:italic;font-size:15px;color:#0a0a0c;margin:0 0 10px}
+  .slx .fig svg,.slx .fig img{border-radius:0}
+  .slx .slx-horizon{display:block;margin:0 -30px;width:calc(100% + 60px);height:auto}
+  .slx{background:#f7f6f2;border:0;font-family:Georgia,'Times New Roman',serif;color:#23252b;padding:44px 30px 0}
+  .slx h2{font-size:44px;line-height:1.12;font-weight:400;letter-spacing:-.8px}
+  .slx .meta{color:#8a8478;font-size:12px}
+  .slx .meta::after{background:#e3262f;width:40px}
+  .slx h3{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:27px;border-bottom:0;padding:0;margin-top:44px}
+  .slx h3 .ico{color:#e3262f}
+  .slx h4{font-family:Georgia,serif;font-style:italic;font-weight:400;font-size:19px}
+  .slx a{color:#2f6fe4}
+  .slx code{background:#efede6;border-color:#e2dfd6}
+  .slx .lead{background:#ffffff;border:0;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.07);font-size:19px;padding:20px 24px}
+  .slx .lead strong{background:#e3262f;color:#fff;padding:1px 7px;font-family:Arial,sans-serif;font-size:15px}
+  .slx ol.checks li{border:0;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 22px rgba(0,0,0,.06)}
+  .slx ol.checks li::before{background:#e3262f;border-radius:0}
+  .slx table{border:0;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 22px rgba(0,0,0,.06);background:#fff}
+  .slx th{background:#23252b}
+  .slx tr:nth-child(even) td{background:#f7f6f2}
+  .slx .tip{background:#ffffff;border:0;border-left:3px solid #e3262f;border-radius:0 6px 6px 0}
+  .slx .tip strong,.slx .tip .ico{color:#e3262f}
+  .slx pre{border-radius:6px}
+  .slx .fig{background:transparent;border:0;padding:0;margin:30px 0 34px}
+  .slx .fig::before{content:'fig. ' counter(fig) '\A' attr(data-title);white-space:pre;font-size:15px;line-height:1.5;margin-bottom:12px}
+  .slx .fig svg,.slx .fig img{box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.08)}
+  .slx .fig figcaption{text-align:center;font-family:Georgia,serif;font-style:italic;border:0;padding:0 12px;margin-top:12px;color:#6a655b}
+  .slx .slx-end{text-align:center;padding:64px 0 10px}
+  .slx .slx-end-h{font-size:36px;line-height:1.15;letter-spacing:-.5px;color:#111;margin:0 0 22px}
+  .slx .slx-pill{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid #e4e1d8;border-radius:10px;padding:5px 5px 5px 16px;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.05);font-family:Arial,Helvetica,sans-serif;font-weight:400}
+  .slx .slx-pill span{color:#a29d92;font-size:14px;min-width:170px;text-align:left}
+  .slx .slx-pill b{background:#2f7bf5;color:#fff;border-radius:7px;padding:8px 22px;font-size:14px;font-weight:600}
+  .slx .slx-end-s{font-size:15px;color:#6a655b;max-width:470px;margin:22px auto 34px}
+  .slx .slx-made{font-size:14px;color:#6a655b;margin:0 0 10px}
+  .slx .slx-made a{color:#23252b;font-weight:400;text-decoration:none}
+  .slx .slx-links{display:flex;justify-content:center;gap:22px;font-size:14px;margin:0}
+  .slx .slx-links a{color:#6a655b;font-weight:400;text-decoration:none}
+  .slx .slx-grass{display:block;margin:20px -30px 0;width:calc(100% + 60px);height:auto}
+  @media (max-width:600px){.slx{padding:28px 16px 0}.slx h2{font-size:31px}.slx .slx-end-h{font-size:28px}.slx .slx-pill span{min-width:0}.slx .slx-grass{margin:16px -16px 0;width:calc(100% + 32px)}}
+  @media (max-width:600px){.slx{padding:22px 16px 0}.slx h2{font-size:29px}.slx .slx-horizon{margin:0 -16px;width:calc(100% + 32px)}}
+  @media (max-width:600px){.slx{font-size:17px}.slx h2{font-size:25px}.slx ol.checks li{padding-left:52px}}
+</style>
+<article class="slx">
+  <p class="meta">Technical SEO · Updated 15 December 2026 · 6 min read</p>
+  <h2>AI crawlability checklist: 8 checks before you publish in 2026</h2>
+  <p class="lead"><strong>Short answer:</strong> a page can only rank in Google, be cited by ChatGPT Search or show up in Perplexity if a crawler can fetch it, read it in the raw HTML and find it from a sitemap or a link. These eight checks catch the problems that block that most often.</p>
+  <figure class="fig fig-plate" data-title="The Crawler">
+    <svg role="img" aria-labelledby="slx-bot-t slx-bot-d" viewBox="0 0 720 460" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <title id="slx-bot-t">The Crawler: an engraved-style robot with four labels</title>
+      <desc id="slx-bot-d">A vintage engraving of a robot crawler reading a sheet of paper. Red labels point to its parts: robots.txt on the sheet it reads first, sitemap at its antenna, raw HTML at its eye because it reads the page without running JavaScript, and 403 at its ear, where a firewall can turn it away.</desc>
+      <defs><pattern id="slx-e1" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0V5" stroke="#1b1b1b" stroke-width="1" opacity="0.55"/></pattern><pattern id="slx-e2" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><path d="M0 0V3.2" stroke="#1b1b1b" stroke-width="1" opacity="0.7"/></pattern><pattern id="slx-e3" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0V2.4" stroke="#1b1b1b" stroke-width="1.1" opacity="0.85"/></pattern>
+        <clipPath id="slx-headclip"><rect x="250" y="110" width="220" height="170" rx="28"/></clipPath>
+        <clipPath id="slx-bodyclip"><path d="M180 460 C186 350 256 310 360 310 C464 310 534 350 540 460 Z"/></clipPath></defs>
+      <rect width="720" height="460" fill="#efede6"/>
+      <g stroke="#1b1b1b" stroke-width="1" fill="none" opacity=".55"><path d="M360 0 L0 300 M360 0 L720 300 M0 300 L160 460 M720 300 L560 460"/></g>
+      <path d="M0 336 H720" stroke="#1b1b1b" stroke-width="1" stroke-dasharray="7 6" opacity=".6"/>
+      <text x="36" y="356" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#1b1b1b">a</text>
+      <text x="676" y="356" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#1b1b1b">c</text>
+      <g stroke="#1b1b1b" stroke-width="2">
+        <path d="M180 460 C186 350 256 310 360 310 C464 310 534 350 540 460 Z" fill="url(#slx-e1)"/>
+        <g clip-path="url(#slx-bodyclip)"><rect x="430" y="300" width="120" height="170" fill="url(#slx-e2)" stroke="none"/></g>
+        <rect x="300" y="346" width="120" height="74" rx="8" fill="#efede6"/>
+        <circle cx="350" cy="380" r="16" fill="none"/><path d="M362 392 L378 408" stroke-width="4" stroke-linecap="round"/>
+        <rect x="334" y="278" width="52" height="34" fill="url(#slx-e3)"/>
+        <path d="M360 110 V74"/><circle cx="360" cy="62" r="12" fill="url(#slx-e2)"/>
+        <rect x="226" y="160" width="26" height="70" rx="8" fill="url(#slx-e2)"/>
+        <rect x="468" y="160" width="26" height="70" rx="8" fill="url(#slx-e3)"/>
+        <rect x="250" y="110" width="220" height="170" rx="28" fill="url(#slx-e1)"/>
+        <g clip-path="url(#slx-headclip)" stroke="none"><rect x="412" y="100" width="70" height="190" fill="url(#slx-e2)"/><rect x="250" y="262" width="220" height="20" fill="url(#slx-e3)"/></g>
+        <rect x="250" y="110" width="220" height="170" rx="28" fill="none"/>
+        <circle cx="315" cy="182" r="32" fill="#efede6"/><circle cx="315" cy="182" r="20" fill="url(#slx-e3)"/><circle cx="315" cy="182" r="8" fill="#1b1b1b"/>
+        <circle cx="405" cy="182" r="32" fill="#efede6"/><circle cx="405" cy="182" r="20" fill="url(#slx-e3)"/><circle cx="405" cy="182" r="8" fill="#1b1b1b"/>
+        <rect x="300" y="232" width="120" height="30" rx="7" fill="#efede6"/><path d="M312 238 V256 M324 238 V256 M336 238 V256 M348 238 V256 M360 238 V256 M372 238 V256 M384 238 V256 M396 238 V256 M408 238 V256 " stroke-width="1.6"/>
+      </g>
+      <circle cx="309" cy="176" r="3.5" fill="#ffffff"/><circle cx="399" cy="176" r="3.5" fill="#ffffff"/>
+      <circle cx="262" cy="124" r="4" fill="#efede6" stroke="#1b1b1b" stroke-width="1.4"/><circle cx="458" cy="124" r="4" fill="#efede6" stroke="#1b1b1b" stroke-width="1.4"/><circle cx="262" cy="266" r="4" fill="#efede6" stroke="#1b1b1b" stroke-width="1.4"/><circle cx="458" cy="266" r="4" fill="#efede6" stroke="#1b1b1b" stroke-width="1.4"/>
+      <g transform="translate(78 296) rotate(-9)" stroke="#1b1b1b" stroke-width="1.6"><rect x="6" y="6" width="104" height="124" fill="url(#slx-e1)" stroke="none"/><rect width="104" height="124" fill="#fbfaf6"/><path d="M14 34 H92 M14 49 H70 M14 64 H92 M14 79 H70 M14 94 H92 M14 109 H70 " stroke-width="1.2" opacity=".7"/><text x="12" y="22" font-family="Consolas, Menlo, monospace" font-size="11" fill="#1b1b1b" stroke="none">robots.txt</text></g>
+      <path d="M125 330 L150 250" stroke="#e3262f" stroke-width="2"/><g><rect x="64" y="214" width="146" height="36" fill="#e3262f"/><text x="137" y="238" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff">robots.txt</text></g>
+      <path d="M372 62 L470 46" stroke="#e3262f" stroke-width="2"/><g><rect x="470" y="28" width="108.8" height="36" fill="#e3262f"/><text x="524.4" y="52" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff">sitemap</text></g>
+      <path d="M296 196 L196 140" stroke="#e3262f" stroke-width="2"/><g><rect x="64" y="110" width="121.2" height="36" fill="#e3262f"/><text x="124.6" y="134" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff">raw HTML</text></g>
+      <path d="M494 200 L560 236" stroke="#e3262f" stroke-width="2"/><g><rect x="560" y="222" width="70.36" height="42" fill="#e3262f"/><text x="595.18" y="252" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#ffffff">403</text></g>
+    </svg>
+    <figcaption>Every crawler works the same way: it reads robots.txt first, follows your sitemap, reads the raw HTML without running JavaScript, and can be turned away at the door with a 403.</figcaption>
+  </figure>
+
+  <h3><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v5M12 16.5v.5"/></svg><span>Why this matters now</span></h3>
+  <p>Search used to mean one crawler and ten blue links. Today the same page is read by Googlebot, Bingbot and several AI search crawlers, and each one can be blocked in a different place: your <code>robots.txt</code>, your firewall, or your JavaScript. A page that ranks well can still be invisible to AI answers if one of those layers says no.</p>
+  <p>The good news: almost every block is easy to spot once you know where to look. Run through the list below before you publish a new page, and again after any redesign, CDN change or hosting move.</p>
+
+  <h3><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg><span>Where a crawler gets blocked</span></h3>
+  <p>Every crawler request passes through four layers before it can read your words. A "no" at any one of them hides the page, so audit them in this order.</p>
+  <figure class="fig" data-title="The four gates">
+    <svg role="img" aria-labelledby="slx-path-t slx-path-d" viewBox="0 0 720 210" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <title id="slx-path-t">The four layers a crawler passes through</title>
+      <desc id="slx-path-d">A crawler request goes through robots.txt, then the CDN or firewall, then the server response, then the HTML. Each layer can block it: a Disallow rule, a 403 or 429 error, a noindex or wrong canonical, or content that only appears after JavaScript runs.</desc>
+      <rect width="720" height="210" rx="14" fill="#efede6"/>
+      <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+        <rect x="14" y="30" width="160" height="90" rx="10" fill="#0a0a0c"/><text x="94" y="68" font-size="16" font-weight="700" fill="#fff">robots.txt</text><text x="94" y="92" font-size="12" fill="#c9ced8">Allowed to fetch?</text>
+        <rect x="192" y="30" width="160" height="90" rx="10" fill="#0b3a8f"/><text x="272" y="68" font-size="16" font-weight="700" fill="#fff">CDN / firewall</text><text x="272" y="92" font-size="12" fill="#dbe6ff">Let through?</text>
+        <rect x="370" y="30" width="160" height="90" rx="10" fill="#0b3a8f"/><text x="450" y="68" font-size="16" font-weight="700" fill="#fff">Server</text><text x="450" y="92" font-size="12" fill="#dbe6ff">200, canonical, index</text>
+        <rect x="548" y="30" width="160" height="90" rx="10" fill="#1a7f4b"/><text x="628" y="68" font-size="16" font-weight="700" fill="#fff">Raw HTML</text><text x="628" y="92" font-size="12" fill="#d6f5e4">Words readable?</text>
+        <text x="94" y="152" font-size="12.5" fill="#8a1f1f">Blocked by Disallow</text>
+        <text x="272" y="152" font-size="12.5" fill="#8a1f1f">403 or 429 error</text>
+        <text x="450" y="152" font-size="12.5" fill="#8a1f1f">noindex, wrong canonical</text>
+        <text x="628" y="152" font-size="12.5" fill="#8a1f1f">Text only after JavaScript</text>
+        <text x="360" y="190" font-size="13" fill="#3a3f4a">Pass all four and the page can be indexed, ranked and quoted.</text>
+      </g>
+    </svg>
+    <figcaption>A crawler has to pass all four layers. Most "invisible page" problems sit in the first two.</figcaption>
+  </figure>
+
+  <h3><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span>The 8 checks</span></h3>
+  <ol class="checks">
+    <li><strong>robots.txt:</strong> no leftover <code>Disallow: /</code> from staging, and AI bots allowed or blocked by their job, not all together.</li>
+    <li><strong>Firewall and CDN:</strong> verified search bots get <code>200</code>, never <code>403</code> or <code>429</code>.</li>
+    <li><strong>Raw HTML:</strong> headings, main copy, prices and links are in the first HTML response, not added later by JavaScript.</li>
+    <li><strong>Indexability:</strong> <code>200 OK</code>, a self-referencing canonical, and no stray <code>noindex</code>.</li>
+    <li><strong>Snippet controls:</strong> no <code>nosnippet</code> or tight <code>max-snippet</code> on passages you want quoted.</li>
+    <li><strong>Structured data:</strong> valid JSON-LD for the page type, with zero errors.</li>
+    <li><strong>Sitemap:</strong> listed in robots.txt, only indexable URLs, true <code>lastmod</code> dates.</li>
+    <li><strong>Mobile parity:</strong> the phone version has the same content and tags as desktop.</li>
+  </ol>
+
+  <h3><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M7 8h10a2 2 0 012 2v7a2 2 0 01-2 2H7a2 2 0 01-2-2v-7a2 2 0 012-2zM12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/></svg><span>A robots.txt that separates bot roles</span></h3>
+  <p>This example allows search and AI answer crawlers, blocks a model-training crawler, and points every bot to the sitemap. Replace <code>example.com</code> with your domain and decide on training crawlers for your own business.</p>
+<pre><code>User-agent: *
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: GPTBot
+Disallow: /
+
+Sitemap: https://example.com/sitemap.xml</code></pre>
+  <div class="tip"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg><div><strong>Tip:</strong> blocking <code>Google-Extended</code> only controls whether Google may use your content for Gemini. It does not remove you from Google Search or AI Overviews.</div></div>
+  <figure class="fig" data-title="The robots.txt file">
+    <svg role="img" aria-labelledby="slx-robots-t slx-robots-d" viewBox="0 0 720 430" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <title id="slx-robots-t">An annotated robots.txt file</title>
+      <desc id="slx-robots-d">A robots.txt file for example.com with four labels. Lines 1 and 2 let every crawler in. Lines 4 and 5 allow OAI-SearchBot, an AI search crawler. Lines 7 and 8 block GPTBot, a model-training crawler. Line 10 lists the sitemap.</desc>
+      <defs><pattern id="slx-h1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="#0a0a0c" stroke-width="1" opacity=".22"/></pattern></defs>
+      <rect width="720" height="430" fill="#efede6"/>
+      <path d="M0 400 H720" stroke="#0a0a0c" stroke-dasharray="6 6" opacity=".35"/>
+      <rect x="34" y="34" width="470" height="352" fill="url(#slx-h1)"/>
+      <rect x="24" y="24" width="470" height="352" fill="#ffffff" stroke="#0a0a0c" stroke-width="1.5"/>
+      <rect x="24" y="24" width="470" height="40" fill="#0a0a0c"/>
+      <text x="44" y="50" font-family="Consolas, Menlo, monospace" font-size="14" fill="#e8eaf0">example.com/robots.txt</text>
+      <path d="M84 82 V362" stroke="#e3e6eb"/>
+      <text x="96" y="118" font-family="Consolas, Menlo, monospace" font-size="15" fill="#0a0a0c">User-agent: *</text><text x="70" y="118" text-anchor="end" font-family="Consolas, Menlo, monospace" font-size="12" fill="#9aa3b5">1</text><text x="96" y="144" font-family="Consolas, Menlo, monospace" font-size="15" fill="#0a0a0c">Allow: /</text><text x="70" y="144" text-anchor="end" font-family="Consolas, Menlo, monospace" font-size="12" fill="#9aa3b5">2</text><text x="96" y="196" font-family="Consolas, Menlo, monospace" font-size="15" fill="#0a0a0c">User-agent: OAI-SearchBot</text><text x="70" y="196" text-anchor="end" font-family="Consolas, Menlo, monospace" font-size="12" fill="#9aa3b5">4</text><text x="96" y="222" font-family="Consolas, Menlo, monospace" font-size="15" fill="#0a0a0c">Allow: /</text><text x="70" y="222" text-anchor="end" font-family="Consolas, Menlo, monospace" font-size="12" fill="#9aa3b5">5</text><text x="96" y="274" font-family="Consolas, Menlo, monospace" font-size="15" fill="#0a0a0c">User-agent: GPTBot</text><text x="70" y="274" text-anchor="end" font-family="Consolas, Menlo, monospace" font-size="12" fill="#9aa3b5">7</text><text x="96" y="300" font-family="Consolas, Menlo, monospace" font-size="15" fill="#0a0a0c">Disallow: /</text><text x="70" y="300" text-anchor="end" font-family="Consolas, Menlo, monospace" font-size="12" fill="#9aa3b5">8</text><text x="96" y="352" font-family="Consolas, Menlo, monospace" font-size="15" fill="#0a0a0c">Sitemap: https://example.com/sitemap.xml</text><text x="70" y="352" text-anchor="end" font-family="Consolas, Menlo, monospace" font-size="12" fill="#9aa3b5">10</text>
+      <path d="M282 125 L540 92" stroke="#e3262f" stroke-width="1.6"/><circle cx="540" cy="92" r="3" fill="#e3262f"/><g><rect x="540" y="79" width="160" height="26" fill="#e3262f"/><text x="620" y="97" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">everyone may crawl</text></g>
+      <path d="M320 203 L540 176" stroke="#e3262f" stroke-width="1.6"/><circle cx="540" cy="176" r="3" fill="#e3262f"/><g><rect x="540" y="163" width="160" height="26" fill="#e3262f"/><text x="620" y="181" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">AI search: allowed</text></g>
+      <path d="M270 281 L540 260" stroke="#e3262f" stroke-width="1.6"/><circle cx="540" cy="260" r="3" fill="#e3262f"/><g><rect x="540" y="247" width="160" height="26" fill="#e3262f"/><text x="620" y="265" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">training: blocked</text></g>
+      <path d="M470 352 L540 344" stroke="#e3262f" stroke-width="1.6"/><circle cx="540" cy="344" r="3" fill="#e3262f"/><g><rect x="540" y="331" width="160" height="26" fill="#e3262f"/><text x="620" y="349" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">sitemap listed</text></g>
+    </svg>
+    <figcaption>A real-world shape for robots.txt: open to search and AI answer crawlers, closed to one training crawler, with the sitemap on the last line.</figcaption>
+  </figure>
+
+  <h3><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 5h16v14H4zM8 10l3 2-3 2M13 15h3"/></svg><span>Test it in two minutes</span></h3>
+  <p>Open a terminal and run these two commands against your own site. The first should print <code>200</code>; the second shows exactly what crawlers are told.</p>
+<pre><code>curl -s -o /dev/null -w "%{http_code}\n" https://example.com/
+curl -s https://example.com/robots.txt</code></pre>
+  <p>Then open <code>view-source:</code> on an important page and search for your main heading. If it is not in the source, most AI crawlers will not see it either.</p>
+  <figure class="fig" data-title="The first response">
+    <svg role="img" aria-labelledby="slx-head-t slx-head-d" viewBox="0 0 720 400" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <title id="slx-head-t">An annotated page response and head tags</title>
+      <desc id="slx-head-d">The top of a page response: status HTTP 200, no X-Robots-Tag header, a self-referencing canonical link, a robots meta tag that allows indexing and full snippets, and JSON-LD structured data. Each is labelled.</desc>
+      <defs><pattern id="slx-h2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="#0a0a0c" stroke-width="1" opacity=".22"/></pattern></defs>
+      <rect width="720" height="400" fill="#efede6"/>
+      <rect x="34" y="34" width="520" height="290" fill="url(#slx-h2)"/>
+      <rect x="24" y="24" width="520" height="290" fill="#ffffff" stroke="#0a0a0c" stroke-width="1.5"/>
+      <rect x="24" y="24" width="520" height="40" fill="#0a0a0c"/>
+      <text x="44" y="50" font-family="Consolas, Menlo, monospace" font-size="14" fill="#e8eaf0">curl -i https://example.com/audit</text>
+      <text x="44" y="108" font-family="Consolas, Menlo, monospace" font-size="13.5" fill="#1a7f4b">HTTP/2 200</text><text x="44" y="138" font-family="Consolas, Menlo, monospace" font-size="13.5" fill="#3a3f4a">content-type: text/html; charset=utf-8</text><text x="44" y="168" font-family="Consolas, Menlo, monospace" font-size="13.5" fill="#3a3f4a">x-robots-tag: (not set)</text><text x="44" y="228" font-family="Consolas, Menlo, monospace" font-size="13.5" fill="#0a0a0c">&lt;link rel="canonical" href="https://example.com/audit"&gt;</text><text x="44" y="258" font-family="Consolas, Menlo, monospace" font-size="13.5" fill="#0a0a0c">&lt;meta name="robots" content="index, follow, max-snippet:-1"&gt;</text><text x="44" y="288" font-family="Consolas, Menlo, monospace" font-size="13.5" fill="#0a0a0c">&lt;script type="application/ld+json"&gt;{ "@type": "Article" }</text>
+      <path d="M140 103 L580 62" stroke="#e3262f" stroke-width="1.6"/><circle cx="580" cy="62" r="3" fill="#e3262f"/><g><rect x="580" y="49" width="120" height="26" fill="#e3262f"/><text x="640" y="67" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">200 OK</text></g>
+      <path d="M236 163 L580 140" stroke="#e3262f" stroke-width="1.6"/><circle cx="580" cy="140" r="3" fill="#e3262f"/><g><rect x="580" y="127" width="120" height="26" fill="#e3262f"/><text x="640" y="145" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">no noindex</text></g>
+      <path d="M440 223 L580 210" stroke="#e3262f" stroke-width="1.6"/><circle cx="580" cy="210" r="3" fill="#e3262f"/><g><rect x="580" y="197" width="120" height="26" fill="#e3262f"/><text x="640" y="215" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">self canonical</text></g>
+      <path d="M530 253 L580 262" stroke="#e3262f" stroke-width="1.6"/><circle cx="580" cy="262" r="3" fill="#e3262f"/><g><rect x="580" y="249" width="120" height="26" fill="#e3262f"/><text x="640" y="267" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">full snippets</text></g>
+      <path d="M500 283 L580 314" stroke="#e3262f" stroke-width="1.6"/><circle cx="580" cy="314" r="3" fill="#e3262f"/><g><rect x="580" y="301" width="120" height="26" fill="#e3262f"/><text x="640" y="319" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">valid schema</text></g>
+      <text x="284" y="360" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#3a3f4a">Everything a crawler needs is in the first response, before any JavaScript.</text>
+    </svg>
+    <figcaption>What a healthy page looks like to a crawler: status, headers and head tags all say "index me", and the structured data is already there.</figcaption>
+  </figure>
+
+  <figure class="fig" data-title="Two builds of one page">
+    <svg role="img" aria-labelledby="slx-raw-t slx-raw-d" viewBox="0 0 720 230" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <title id="slx-raw-t">What a crawler sees in raw HTML</title>
+      <desc id="slx-raw-d">Left: a server-rendered page whose raw HTML already contains the heading, text, price and links, marked readable. Right: a client-rendered page whose raw HTML is only an empty div and a script tag, marked empty for most AI crawlers.</desc>
+      <rect width="720" height="230" rx="14" fill="#efede6"/>
+      <g font-family="Consolas, Menlo, monospace" font-size="13">
+        <rect x="16" y="16" width="334" height="198" rx="10" fill="#0a0a0c"/>
+        <text x="32" y="44" fill="#7ee2a8" font-family="Arial, sans-serif" font-weight="700" font-size="14">Server-rendered: readable</text>
+        <text x="32" y="76" fill="#e8eaf0">&lt;h1&gt;Website audit&lt;/h1&gt;</text>
+        <text x="32" y="100" fill="#e8eaf0">&lt;p&gt;Check 10 things...&lt;/p&gt;</text>
+        <text x="32" y="124" fill="#e8eaf0">&lt;p&gt;Price: free&lt;/p&gt;</text>
+        <text x="32" y="148" fill="#e8eaf0">&lt;a href="/guide"&gt;Guide&lt;/a&gt;</text>
+        <text x="32" y="172" fill="#e8eaf0">&lt;script type="ld+json"&gt;</text>
+        <rect x="370" y="16" width="334" height="198" rx="10" fill="#0a0a0c"/>
+        <text x="386" y="44" fill="#ffb3b3" font-family="Arial, sans-serif" font-weight="700" font-size="14">Client-rendered: empty</text>
+        <text x="386" y="76" fill="#e8eaf0">&lt;div id="root"&gt;&lt;/div&gt;</text>
+        <text x="386" y="100" fill="#e8eaf0">&lt;script src="app.js"&gt;</text>
+        <text x="386" y="140" fill="#9aa3b5" font-family="Arial, sans-serif" font-size="13">No heading, no text, no links</text>
+        <text x="386" y="162" fill="#9aa3b5" font-family="Arial, sans-serif" font-size="13">until JavaScript runs.</text>
+      </g>
+    </svg>
+    <figcaption>Same page, two builds. Most AI crawlers only read the left-hand version, so keep your main content in the first HTML response.</figcaption>
+  </figure>
+  <figure class="fig" data-title="The two-minute test">
+    <img src="data:image/gif;base64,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" width="720" height="390" alt="Terminal animation: curl shows HTTP 200 for the home page, then robots.txt allows OAI-SearchBot, blocks GPTBot and lists the sitemap" />
+    <figcaption>Illustration of the two-command check on example.com: the page returns 200, and robots.txt allows a search bot, blocks a training bot and lists the sitemap.</figcaption>
+  </figure>
+
+  <h3><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 005.4-5.4l-2.5 2.5-2.1-.6-.6-2.1z"/></svg><span>What usually goes wrong</span></h3>
+  <table>
+    <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>New site never indexed</td><td><code>Disallow: /</code> left from staging</td><td class="ok">Remove it, resubmit the sitemap</td></tr>
+      <tr><td>Ranks on Google, absent from AI answers</td><td>CDN blocks AI crawlers with <code>403</code></td><td class="ok">Allow verified search bots</td></tr>
+      <tr><td>Page indexed with an empty snippet</td><td>Content added by JavaScript</td><td class="ok">Server-render the main copy</td></tr>
+      <tr><td>Wrong page shows in results</td><td>Missing or wrong canonical</td><td class="ok">Self-referencing canonical</td></tr>
+      <tr><td>Sitemap "couldn't fetch"</td><td>Redirects or 404s inside it</td><td class="warn">List only final 200 URLs</td></tr>
+    </tbody>
+  </table>
+
+  <h3><svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.1-1.5 2.2M12 16.5v.5"/></svg><span>Questions</span></h3>
+  <h4>Does blocking Google-Extended remove my site from Google Search?</h4>
+  <p>No. Google-Extended is a usage-control token for Gemini training and grounding. Blocking it does not change crawling, indexing or ranking in Google Search, including AI Overviews.</p>
+  <h4>Do AI crawlers run JavaScript?</h4>
+  <p>Most do not. Treat the raw HTML from <code>curl</code> or <code>view-source:</code> as what they read.</p>
+  <h4>How do I get Bing to index a page quickly?</h4>
+  <p>Use IndexNow to notify Bing the moment a page is added, changed or deleted, and submit your sitemap in Bing Webmaster Tools.</p>
+
+  <div class="slx-end">
+    <p class="slx-end-h">Is your site ready<br />for AI crawlers?</p>
+    <a class="slx-pill" href="https://sightaud.com/app"><span>https://your-site.com</span><b>Run audit</b></a>
+    <p class="slx-end-s">The free <a href="https://sightaud.com/app">Sightline website audit</a> checks status codes, robots.txt, canonicals, structured data, sitemaps and broken links, with a plain-English fix for each problem.</p>
+    <p class="slx-made">handcrafted by <a href="https://zubairhussain.xyz/">Zubair Hussain</a></p>
+    <p class="slx-links"><a href="https://sightaud.com">Sightline</a><a href="https://sightaud.com/app">Web app</a><a href="https://zubairhussain.xyz/">Portfolio</a></p>
+  </div>
+  <svg class="slx-grass" viewBox="0 0 720 190" width="100%" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M120 92 Q114 141 122 190" stroke="#2e6b35" stroke-width="3.5" fill="none"/><path d="M121 132 q-22 -4 -30 10 q20 6 30 -10z" fill="#3f7d3a"/><ellipse cx="120" cy="79" rx="4.16" ry="8.06" fill="#f7c831" transform="rotate(0 120 92)"/><ellipse cx="120" cy="79" rx="4.16" ry="8.06" fill="#f2b705" transform="rotate(30 120 92)"/><ellipse cx="120" cy="79" rx="4.16" ry="8.06" fill="#f7c831" transform="rotate(60 120 92)"/><ellipse cx="120" cy="79" rx="4.16" ry="8.06" fill="#f2b705" transform="rotate(90 120 92)"/><ellipse cx="120" cy="79" rx="4.16" ry="8.06" fill="#f7c831" transform="rotate(120 120 92)"/><ellipse cx="120" cy="79" rx="4.16" ry="8.06" fill="#f2b705" transform="rotate(150 120 92)"/><ellipse cx="120" cy="79" rx="4.16" ry="8.06" fill="#f7c831" transform="rotate(180 120 92)"/><ellipse cx="120" cy="79" rx="4.16" ry="8.06" fill="#f2b705" transform="rotate(210 120 92)"/><ellipse cx="120" cy="79" rx="4.16" ry="8.06" fill="#f7c831" transform="rotate(240 120 92)"/><ellipse cx="120" cy="79" rx="4.16" ry="8.06" fill="#f2b705" transform="rotate(270 120 92)"/><ellipse cx="120" cy="79" rx="4.16" ry="8.06" fill="#f7c831" transform="rotate(300 120 92)"/><ellipse cx="120" cy="79" rx="4.16" ry="8.06" fill="#f2b705" transform="rotate(330 120 92)"/><circle cx="120" cy="92" r="8.06" fill="#6b4b2a"/><circle cx="120" cy="92" r="4.68" fill="#4a3220"/><path d="M318 82 Q312 136 320 190" stroke="#2e6b35" stroke-width="3.5" fill="none"/><path d="M319 122 q-22 -4 -30 10 q20 6 30 -10z" fill="#3f7d3a"/><ellipse cx="318" cy="68" rx="4.48" ry="8.68" fill="#f7c831" transform="rotate(0 318 82)"/><ellipse cx="318" cy="68" rx="4.48" ry="8.68" fill="#f2b705" transform="rotate(30 318 82)"/><ellipse cx="318" cy="68" rx="4.48" ry="8.68" fill="#f7c831" transform="rotate(60 318 82)"/><ellipse cx="318" cy="68" rx="4.48" ry="8.68" fill="#f2b705" transform="rotate(90 318 82)"/><ellipse cx="318" cy="68" rx="4.48" ry="8.68" fill="#f7c831" transform="rotate(120 318 82)"/><ellipse cx="318" cy="68" rx="4.48" ry="8.68" fill="#f2b705" transform="rotate(150 318 82)"/><ellipse cx="318" cy="68" rx="4.48" ry="8.68" fill="#f7c831" transform="rotate(180 318 82)"/><ellipse cx="318" cy="68" rx="4.48" ry="8.68" fill="#f2b705" transform="rotate(210 318 82)"/><ellipse cx="318" cy="68" rx="4.48" ry="8.68" fill="#f7c831" transform="rotate(240 318 82)"/><ellipse cx="318" cy="68" rx="4.48" ry="8.68" fill="#f2b705" transform="rotate(270 318 82)"/><ellipse cx="318" cy="68" rx="4.48" ry="8.68" fill="#f7c831" transform="rotate(300 318 82)"/><ellipse cx="318" cy="68" rx="4.48" ry="8.68" fill="#f2b705" transform="rotate(330 318 82)"/><circle cx="318" cy="82" r="8.68" fill="#6b4b2a"/><circle cx="318" cy="82" r="5.04" fill="#4a3220"/><path d="M436 110 Q430 150 438 190" stroke="#2e6b35" stroke-width="3.5" fill="none"/><path d="M437 150 q-22 -4 -30 10 q20 6 30 -10z" fill="#3f7d3a"/><ellipse cx="436" cy="99" rx="3.52" ry="6.82" fill="#f7c831" transform="rotate(0 436 110)"/><ellipse cx="436" cy="99" rx="3.52" ry="6.82" fill="#f2b705" transform="rotate(30 436 110)"/><ellipse cx="436" cy="99" rx="3.52" ry="6.82" fill="#f7c831" transform="rotate(60 436 110)"/><ellipse cx="436" cy="99" rx="3.52" ry="6.82" fill="#f2b705" transform="rotate(90 436 110)"/><ellipse cx="436" cy="99" rx="3.52" ry="6.82" fill="#f7c831" transform="rotate(120 436 110)"/><ellipse cx="436" cy="99" rx="3.52" ry="6.82" fill="#f2b705" transform="rotate(150 436 110)"/><ellipse cx="436" cy="99" rx="3.52" ry="6.82" fill="#f7c831" transform="rotate(180 436 110)"/><ellipse cx="436" cy="99" rx="3.52" ry="6.82" fill="#f2b705" transform="rotate(210 436 110)"/><ellipse cx="436" cy="99" rx="3.52" ry="6.82" fill="#f7c831" transform="rotate(240 436 110)"/><ellipse cx="436" cy="99" rx="3.52" ry="6.82" fill="#f2b705" transform="rotate(270 436 110)"/><ellipse cx="436" cy="99" rx="3.52" ry="6.82" fill="#f7c831" transform="rotate(300 436 110)"/><ellipse cx="436" cy="99" rx="3.52" ry="6.82" fill="#f2b705" transform="rotate(330 436 110)"/><circle cx="436" cy="110" r="6.82" fill="#6b4b2a"/><circle cx="436" cy="110" r="3.96" fill="#4a3220"/><path d="M512 86 Q506 138 514 190" stroke="#2e6b35" stroke-width="3.5" fill="none"/><path d="M513 126 q-22 -4 -30 10 q20 6 30 -10z" fill="#3f7d3a"/><ellipse cx="512" cy="72" rx="4.48" ry="8.68" fill="#f7c831" transform="rotate(0 512 86)"/><ellipse cx="512" cy="72" rx="4.48" ry="8.68" fill="#f2b705" transform="rotate(30 512 86)"/><ellipse cx="512" cy="72" rx="4.48" ry="8.68" fill="#f7c831" transform="rotate(60 512 86)"/><ellipse cx="512" cy="72" rx="4.48" ry="8.68" fill="#f2b705" transform="rotate(90 512 86)"/><ellipse cx="512" cy="72" rx="4.48" ry="8.68" fill="#f7c831" transform="rotate(120 512 86)"/><ellipse cx="512" cy="72" rx="4.48" ry="8.68" fill="#f2b705" transform="rotate(150 512 86)"/><ellipse cx="512" cy="72" rx="4.48" ry="8.68" fill="#f7c831" transform="rotate(180 512 86)"/><ellipse cx="512" cy="72" rx="4.48" ry="8.68" fill="#f2b705" transform="rotate(210 512 86)"/><ellipse cx="512" cy="72" rx="4.48" ry="8.68" fill="#f7c831" transform="rotate(240 512 86)"/><ellipse cx="512" cy="72" rx="4.48" ry="8.68" fill="#f2b705" transform="rotate(270 512 86)"/><ellipse cx="512" cy="72" rx="4.48" ry="8.68" fill="#f7c831" transform="rotate(300 512 86)"/><ellipse cx="512" cy="72" rx="4.48" ry="8.68" fill="#f2b705" transform="rotate(330 512 86)"/><circle cx="512" cy="86" r="8.68" fill="#6b4b2a"/><circle cx="512" cy="86" r="5.04" fill="#4a3220"/><path d="M664 98 Q658 144 666 190" stroke="#2e6b35" stroke-width="3.5" fill="none"/><path d="M665 138 q-22 -4 -30 10 q20 6 30 -10z" fill="#3f7d3a"/><ellipse cx="664" cy="85" rx="4.16" ry="8.06" fill="#f7c831" transform="rotate(0 664 98)"/><ellipse cx="664" cy="85" rx="4.16" ry="8.06" fill="#f2b705" transform="rotate(30 664 98)"/><ellipse cx="664" cy="85" rx="4.16" ry="8.06" fill="#f7c831" transform="rotate(60 664 98)"/><ellipse cx="664" cy="85" rx="4.16" ry="8.06" fill="#f2b705" transform="rotate(90 664 98)"/><ellipse cx="664" cy="85" rx="4.16" ry="8.06" fill="#f7c831" transform="rotate(120 664 98)"/><ellipse cx="664" cy="85" rx="4.16" ry="8.06" fill="#f2b705" transform="rotate(150 664 98)"/><ellipse cx="664" cy="85" rx="4.16" ry="8.06" fill="#f7c831" transform="rotate(180 664 98)"/><ellipse cx="664" cy="85" rx="4.16" ry="8.06" fill="#f2b705" transform="rotate(210 664 98)"/><ellipse cx="664" cy="85" rx="4.16" ry="8.06" fill="#f7c831" transform="rotate(240 664 98)"/><ellipse cx="664" cy="85" rx="4.16" ry="8.06" fill="#f2b705" transform="rotate(270 664 98)"/><ellipse cx="664" cy="85" rx="4.16" ry="8.06" fill="#f7c831" transform="rotate(300 664 98)"/><ellipse cx="664" cy="85" rx="4.16" ry="8.06" fill="#f2b705" transform="rotate(330 664 98)"/><circle cx="664" cy="98" r="8.06" fill="#6b4b2a"/><circle cx="664" cy="98" r="4.68" fill="#4a3220"/><path d="M-14.2 190 Q-13.8 113.5 -22.6 62.5 Q-12.0 119.9 -5.7 190 Z" fill="#1f4d2b"/><path d="M522.2 190 Q526.7 135.6 519.5 99.4 Q529.7 140.2 537.2 190 Z" fill="#2e6b35"/><path d="M541.9 190 Q552.1 135.1 559.8 98.4 Q554.8 139.6 555.6 190 Z" fill="#3f7d3a"/><path d="M587.2 190 Q592.1 152.2 586.9 127.0 Q595.0 155.4 601.6 190 Z" fill="#5b8f45"/><path d="M500.7 190 Q509.9 162.9 517.6 144.9 Q512.2 165.2 512.4 190 Z" fill="#7aa556"/><path d="M666.5 190 Q665.8 120.0 649.9 73.3 Q668.2 125.8 678.7 190 Z" fill="#2a5a30"/><path d="M666.7 190 Q675.7 126.8 681.8 84.6 Q678.3 132.0 679.6 190 Z" fill="#1f4d2b"/><path d="M659.9 190 Q662.6 114.2 657.2 63.7 Q664.6 120.5 669.9 190 Z" fill="#2e6b35"/><path d="M604.7 190 Q603.3 147.1 588.7 118.4 Q605.2 150.6 614.3 190 Z" fill="#3f7d3a"/><path d="M300.7 190 Q314.9 149.2 333.3 122.0 Q317.5 152.6 313.4 190 Z" fill="#5b8f45"/><path d="M525.0 190 Q521.7 116.0 503.2 66.6 Q523.6 122.1 534.3 190 Z" fill="#7aa556"/><path d="M400.7 190 Q403.5 137.0 400.2 101.7 Q405.1 141.4 409.0 190 Z" fill="#2a5a30"/><path d="M657.6 190 Q660.2 162.9 654.6 144.8 Q662.2 165.1 667.7 190 Z" fill="#1f4d2b"/><path d="M477.7 190 Q481.9 113.3 482.6 62.2 Q483.5 119.7 485.7 190 Z" fill="#2e6b35"/><path d="M284.6 190 Q287.7 149.8 282.0 123.1 Q289.9 153.2 295.7 190 Z" fill="#3f7d3a"/><path d="M231.7 190 Q238.2 135.7 242.9 99.5 Q239.9 140.2 240.5 190 Z" fill="#5b8f45"/><path d="M654.0 190 Q667.3 139.9 682.6 106.5 Q670.1 144.1 667.6 190 Z" fill="#7aa556"/><path d="M452.3 190 Q459.5 136.6 459.7 101.0 Q462.4 141.0 466.6 190 Z" fill="#2a5a30"/><path d="M680.8 190 Q689.0 143.4 697.8 112.3 Q690.8 147.3 689.8 190 Z" fill="#1f4d2b"/><path d="M418.9 190 Q421.2 146.0 414.1 116.7 Q423.4 149.7 429.6 190 Z" fill="#2e6b35"/><path d="M570.2 190 Q571.1 116.0 554.8 66.6 Q574.3 122.1 586.0 190 Z" fill="#3f7d3a"/><path d="M44.1 190 Q41.3 142.8 26.7 111.4 Q42.7 146.7 51.0 190 Z" fill="#5b8f45"/><path d="M723.3 190 Q729.6 153.5 735.1 129.1 Q731.1 156.5 731.1 190 Z" fill="#7aa556"/><path d="M319.7 190 Q321.7 132.2 306.5 93.7 Q325.2 137.0 336.8 190 Z" fill="#2a5a30"/><path d="M636.1 190 Q651.5 115.2 667.7 65.4 Q654.9 121.5 653.0 190 Z" fill="#1f4d2b"/><path d="M548.7 190 Q544.4 150.3 523.9 123.8 Q546.2 153.6 557.7 190 Z" fill="#2e6b35"/><path d="M41.9 190 Q48.4 165.9 53.3 149.8 Q50.1 167.9 50.7 190 Z" fill="#3f7d3a"/><path d="M534.0 190 Q541.8 138.1 549.7 103.5 Q543.6 142.4 542.9 190 Z" fill="#5b8f45"/><path d="M634.4 190 Q640.5 152.6 635.2 127.7 Q643.8 155.7 651.1 190 Z" fill="#7aa556"/><path d="M69.1 190 Q68.6 138.1 47.8 103.5 Q72.0 142.4 86.1 190 Z" fill="#2a5a30"/><path d="M452.9 190 Q452.7 113.4 432.6 62.4 Q456.1 119.8 469.7 190 Z" fill="#1f4d2b"/><path d="M122.1 190 Q130.4 110.8 133.1 58.0 Q133.2 117.4 136.3 190 Z" fill="#2e6b35"/><path d="M180.7 190 Q181.8 153.3 169.6 128.8 Q184.4 156.4 193.4 190 Z" fill="#3f7d3a"/><path d="M21.5 190 Q32.3 122.1 40.8 76.9 Q35.3 127.8 36.0 190 Z" fill="#5b8f45"/><path d="M350.1 190 Q351.6 164.1 335.3 146.9 Q355.0 166.3 367.2 190 Z" fill="#7aa556"/><path d="M83.5 190 Q93.8 126.8 110.3 84.7 Q95.1 132.1 90.0 190 Z" fill="#2a5a30"/><path d="M634.8 190 Q652.4 116.9 673.1 68.2 Q655.9 123.0 652.2 190 Z" fill="#1f4d2b"/><path d="M548.6 190 Q551.5 142.1 540.9 110.1 Q554.4 146.1 563.4 190 Z" fill="#2e6b35"/><path d="M637.4 190 Q638.1 143.3 626.9 112.2 Q640.2 147.2 648.3 190 Z" fill="#3f7d3a"/><path d="M639.6 190 Q643.7 134.1 637.5 96.9 Q646.4 138.8 653.1 190 Z" fill="#5b8f45"/><path d="M528.3 190 Q537.9 146.9 547.3 118.2 Q540.1 150.5 539.4 190 Z" fill="#7aa556"/><path d="M128.0 190 Q145.7 148.2 166.1 120.4 Q149.3 151.7 145.9 190 Z" fill="#2a5a30"/><path d="M453.8 190 Q465.5 116.3 483.1 67.1 Q467.2 122.4 462.2 190 Z" fill="#1f4d2b"/><path d="M461.1 190 Q467.4 158.3 467.3 137.1 Q470.0 160.9 473.8 190 Z" fill="#2e6b35"/><path d="M556.7 190 Q560.5 112.1 559.8 60.2 Q562.2 118.6 565.0 190 Z" fill="#3f7d3a"/><path d="M314.4 190 Q323.5 156.5 330.3 134.2 Q325.9 159.3 326.7 190 Z" fill="#5b8f45"/><path d="M400.4 190 Q410.2 137.1 421.0 101.9 Q412.2 141.5 410.7 190 Z" fill="#7aa556"/><path d="M539.4 190 Q542.0 164.5 533.6 147.5 Q544.5 166.6 551.9 190 Z" fill="#2a5a30"/><path d="M135.6 190 Q136.3 124.8 127.5 81.3 Q138.0 130.2 144.5 190 Z" fill="#1f4d2b"/><path d="M470.4 190 Q470.4 141.5 452.6 109.2 Q473.5 145.6 485.7 190 Z" fill="#2e6b35"/><path d="M591.8 190 Q606.3 113.8 623.5 63.0 Q609.1 120.2 606.0 190 Z" fill="#3f7d3a"/><path d="M693.0 190 Q704.3 164.6 715.3 147.6 Q706.9 166.7 706.2 190 Z" fill="#5b8f45"/><path d="M522.0 190 Q517.5 114.8 498.0 64.7 Q519.0 121.1 529.6 190 Z" fill="#7aa556"/><path d="M46.3 190 Q41.9 159.8 24.5 139.7 Q43.2 162.3 52.5 190 Z" fill="#2a5a30"/><path d="M433.9 190 Q432.2 112.1 419.3 60.2 Q433.7 118.6 441.5 190 Z" fill="#1f4d2b"/><path d="M133.9 190 Q135.0 127.5 124.2 85.9 Q137.3 132.7 145.4 190 Z" fill="#2e6b35"/><path d="M717.9 190 Q728.7 141.9 736.0 109.9 Q731.7 145.9 733.2 190 Z" fill="#3f7d3a"/><path d="M279.3 190 Q275.8 142.3 257.4 110.4 Q277.5 146.2 288.1 190 Z" fill="#5b8f45"/><path d="M579.1 190 Q581.4 110.5 566.8 57.4 Q584.8 117.1 596.2 190 Z" fill="#7aa556"/><path d="M359.8 190 Q361.2 159.0 349.1 138.4 Q363.9 161.6 373.1 190 Z" fill="#2a5a30"/><path d="M109.3 190 Q112.1 161.5 102.6 142.6 Q114.9 163.9 123.1 190 Z" fill="#1f4d2b"/><path d="M398.1 190 Q410.4 138.6 431.1 104.3 Q411.8 142.9 405.0 190 Z" fill="#2e6b35"/><path d="M292.9 190 Q287.0 148.1 266.2 120.1 Q288.2 151.6 299.0 190 Z" fill="#3f7d3a"/><path d="M287.4 190 Q291.2 160.8 280.0 141.3 Q294.6 163.2 304.5 190 Z" fill="#5b8f45"/><path d="M557.2 190 Q564.2 122.5 561.5 77.4 Q567.4 128.1 573.4 190 Z" fill="#7aa556"/><path d="M695.8 190 Q705.1 120.3 711.9 73.9 Q707.7 126.2 708.6 190 Z" fill="#2a5a30"/><path d="M241.6 190 Q247.5 142.8 247.4 111.3 Q249.9 146.7 253.5 190 Z" fill="#1f4d2b"/><path d="M403.1 190 Q412.9 124.9 419.8 81.4 Q415.6 130.3 416.7 190 Z" fill="#2e6b35"/><path d="M520.5 190 Q535.7 115.6 550.2 66.0 Q539.2 121.8 538.4 190 Z" fill="#3f7d3a"/><path d="M305.3 190 Q322.4 138.2 341.6 103.7 Q325.9 142.6 323.0 190 Z" fill="#5b8f45"/><path d="M246.5 190 Q251.9 161.5 245.3 142.5 Q255.2 163.9 263.0 190 Z" fill="#7aa556"/><path d="M506.5 190 Q522.4 123.9 541.5 79.9 Q525.5 129.4 521.9 190 Z" fill="#2a5a30"/><path d="M139.6 190 Q148.6 152.4 161.1 127.4 Q150.1 155.6 146.9 190 Z" fill="#1f4d2b"/><path d="M660.2 190 Q669.9 120.4 675.6 74.0 Q672.9 126.2 674.8 190 Z" fill="#2e6b35"/><path d="M380.2 190 Q393.2 140.7 408.9 107.9 Q395.8 144.9 392.9 190 Z" fill="#3f7d3a"/><path d="M630.9 190 Q639.9 150.6 647.7 124.3 Q642.1 153.9 642.1 190 Z" fill="#5b8f45"/><path d="M278.0 190 Q284.0 155.3 287.7 132.2 Q285.7 158.2 286.8 190 Z" fill="#7aa556"/><path d="M648.0 190 Q652.2 119.1 645.4 71.9 Q655.1 125.0 662.2 190 Z" fill="#2a5a30"/><path d="M630.7 190 Q635.8 159.4 627.7 139.0 Q639.2 161.9 647.8 190 Z" fill="#1f4d2b"/><path d="M-12.2 190 Q-10.9 158.5 -15.2 137.5 Q-9.6 161.1 -5.9 190 Z" fill="#2e6b35"/><path d="M498.4 190 Q496.8 114.8 483.1 64.7 Q498.5 121.1 507.0 190 Z" fill="#3f7d3a"/><path d="M687.3 190 Q685.2 126.1 671.5 83.5 Q686.7 131.4 694.7 190 Z" fill="#5b8f45"/><path d="M447.1 190 Q459.3 165.1 472.4 148.5 Q461.9 167.2 460.2 190 Z" fill="#7aa556"/><path d="M538.5 190 Q542.8 158.7 535.7 137.8 Q545.7 161.3 553.1 190 Z" fill="#2a5a30"/><path d="M689.1 190 Q698.3 134.8 702.0 98.0 Q701.4 139.4 704.4 190 Z" fill="#1f4d2b"/><path d="M506.2 190 Q511.6 124.2 515.7 80.3 Q513.0 129.7 513.4 190 Z" fill="#2e6b35"/><path d="M17.1 190 Q18.6 131.0 7.1 91.7 Q21.2 136.0 30.1 190 Z" fill="#3f7d3a"/><path d="M168.9 190 Q177.8 153.3 182.9 128.8 Q180.6 156.3 182.5 190 Z" fill="#5b8f45"/><path d="M588.2 190 Q598.8 152.3 615.8 127.2 Q600.1 155.5 594.8 190 Z" fill="#7aa556"/><path d="M494.2 190 Q506.4 142.8 518.6 111.4 Q509.1 146.7 508.1 190 Z" fill="#2a5a30"/><path d="M579.5 190 Q593.0 160.0 610.6 140.1 Q595.4 162.5 591.5 190 Z" fill="#1f4d2b"/><path d="M591.2 190 Q605.6 141.8 621.0 109.6 Q608.7 145.8 606.7 190 Z" fill="#2e6b35"/><path d="M523.9 190 Q534.5 114.3 549.6 63.8 Q536.2 120.6 532.2 190 Z" fill="#3f7d3a"/><path d="M513.9 190 Q515.8 157.2 500.1 135.3 Q519.3 159.9 531.3 190 Z" fill="#5b8f45"/><path d="M692.0 190 Q688.9 162.8 671.2 144.6 Q690.8 165.0 701.1 190 Z" fill="#7aa556"/><path d="M681.5 190 Q694.4 116.4 713.5 67.4 Q696.2 122.6 690.8 190 Z" fill="#2a5a30"/><path d="M130.4 190 Q136.2 164.3 134.9 147.2 Q138.7 166.4 143.1 190 Z" fill="#1f4d2b"/><path d="M90.4 190 Q94.4 147.6 93.6 119.3 Q96.2 151.1 99.1 190 Z" fill="#2e6b35"/><path d="M23.9 190 Q23.4 163.5 6.3 145.8 Q26.1 165.7 37.5 190 Z" fill="#3f7d3a"/><path d="M330.2 190 Q340.4 119.9 350.0 73.2 Q342.8 125.8 342.3 190 Z" fill="#5b8f45"/><path d="M499.5 190 Q510.3 143.9 515.1 113.1 Q513.8 147.7 517.1 190 Z" fill="#7aa556"/><path d="M553.6 190 Q564.1 111.2 573.0 58.6 Q566.7 117.7 566.9 190 Z" fill="#2a5a30"/><path d="M576.6 190 Q576.2 156.2 557.9 133.7 Q579.1 159.1 591.4 190 Z" fill="#1f4d2b"/><path d="M463.3 190 Q469.4 141.4 471.3 109.0 Q471.5 145.5 473.9 190 Z" fill="#2e6b35"/><path d="M352.4 190 Q348.1 159.1 329.9 138.4 Q349.5 161.6 359.4 190 Z" fill="#3f7d3a"/><path d="M245.3 190 Q246.7 146.4 234.1 117.3 Q249.5 150.0 259.0 190 Z" fill="#5b8f45"/><path d="M74.8 190 Q73.8 163.0 52.9 145.0 Q77.1 165.3 90.8 190 Z" fill="#7aa556"/><path d="M628.5 190 Q638.2 163.5 649.5 145.8 Q640.2 165.7 638.3 190 Z" fill="#2a5a30"/><path d="M284.7 190 Q293.1 114.2 305.5 63.7 Q294.3 120.5 290.8 190 Z" fill="#1f4d2b"/><path d="M719.5 190 Q727.6 154.3 733.6 130.5 Q729.9 157.3 730.6 190 Z" fill="#2e6b35"/><path d="M7.1 190 Q19.2 156.2 29.9 133.6 Q22.2 159.0 22.1 190 Z" fill="#3f7d3a"/><path d="M169.4 190 Q180.0 117.1 193.2 68.5 Q182.0 123.2 179.3 190 Z" fill="#5b8f45"/><path d="M321.5 190 Q325.4 149.0 315.0 121.6 Q328.7 152.4 338.1 190 Z" fill="#7aa556"/><path d="M625.6 190 Q633.8 127.3 633.7 85.6 Q637.1 132.6 642.0 190 Z" fill="#2a5a30"/><path d="M587.8 190 Q601.3 119.7 612.3 72.8 Q604.8 125.5 605.4 190 Z" fill="#1f4d2b"/><path d="M496.6 190 Q505.4 149.7 514.3 122.9 Q507.4 153.1 506.5 190 Z" fill="#2e6b35"/><path d="M622.4 190 Q635.6 156.7 650.1 134.5 Q638.4 159.5 636.3 190 Z" fill="#3f7d3a"/><path d="M585.9 190 Q599.2 139.4 611.6 105.6 Q602.4 143.6 601.8 190 Z" fill="#5b8f45"/><path d="M18.4 190 Q16.0 152.8 3.2 128.0 Q17.3 155.9 24.6 190 Z" fill="#7aa556"/><path d="M409.3 190 Q419.7 119.7 425.0 72.9 Q422.9 125.6 425.5 190 Z" fill="#2a5a30"/><path d="M624.1 190 Q625.2 119.6 612.9 72.7 Q627.7 125.5 636.8 190 Z" fill="#1f4d2b"/><path d="M322.7 190 Q330.9 144.0 332.5 113.3 Q333.9 147.8 337.7 190 Z" fill="#2e6b35"/><path d="M368.6 190 Q373.0 144.1 373.0 113.5 Q374.8 147.9 377.5 190 Z" fill="#3f7d3a"/><path d="M505.9 190 Q506.8 122.0 498.3 76.7 Q508.6 127.7 515.0 190 Z" fill="#5b8f45"/><path d="M438.0 190 Q452.3 134.6 470.7 97.6 Q454.8 139.2 450.8 190 Z" fill="#7aa556"/><path d="M217.2 190 Q225.4 131.8 228.5 93.0 Q228.1 136.6 230.9 190 Z" fill="#2a5a30"/><path d="M408.9 190 Q407.4 156.8 395.1 134.7 Q408.8 159.6 416.3 190 Z" fill="#1f4d2b"/><path d="M229.9 190 Q243.5 129.9 259.2 89.8 Q246.3 134.9 243.6 190 Z" fill="#2e6b35"/><path d="M274.3 190 Q276.2 146.2 271.9 117.0 Q277.7 149.9 281.8 190 Z" fill="#3f7d3a"/><path d="M99.3 190 Q104.1 163.0 103.1 145.0 Q106.2 165.2 109.8 190 Z" fill="#5b8f45"/><path d="M51.9 190 Q55.9 129.8 51.9 89.7 Q58.2 134.9 63.4 190 Z" fill="#7aa556"/><path d="M58.8 190 Q59.6 118.1 50.1 70.2 Q61.5 124.1 68.5 190 Z" fill="#2a5a30"/><path d="M75.7 190 Q78.8 154.4 76.2 130.7 Q80.5 157.4 84.1 190 Z" fill="#1f4d2b"/><path d="M431.9 190 Q444.2 133.0 454.9 95.1 Q447.3 137.8 447.4 190 Z" fill="#2e6b35"/><path d="M350.6 190 Q357.7 116.6 365.4 67.6 Q359.1 122.7 358.1 190 Z" fill="#3f7d3a"/><path d="M445.2 190 Q458.8 124.0 475.2 80.1 Q461.4 129.5 458.2 190 Z" fill="#5b8f45"/><path d="M702.5 190 Q714.7 149.4 735.4 122.4 Q715.9 152.8 709.0 190 Z" fill="#7aa556"/><path d="M58.0 190 Q72.8 148.5 87.7 120.8 Q76.1 151.9 74.8 190 Z" fill="#2a5a30"/><path d="M519.1 190 Q520.6 134.8 509.7 98.1 Q523.1 139.4 531.5 190 Z" fill="#1f4d2b"/><path d="M557.5 190 Q570.2 155.4 583.3 132.4 Q573.1 158.3 571.7 190 Z" fill="#2e6b35"/><path d="M417.2 190 Q416.9 111.8 408.8 59.7 Q418.2 118.3 423.6 190 Z" fill="#3f7d3a"/><path d="M526.6 190 Q535.8 136.7 540.6 101.1 Q538.7 141.1 540.9 190 Z" fill="#5b8f45"/><path d="M485.6 190 Q498.2 163.4 506.9 145.7 Q501.8 165.6 503.4 190 Z" fill="#7aa556"/><path d="M611.5 190 Q617.0 127.3 619.8 85.4 Q618.7 132.5 620.1 190 Z" fill="#2a5a30"/><path d="M453.1 190 Q455.2 133.7 452.6 96.1 Q456.4 138.3 459.4 190 Z" fill="#1f4d2b"/><path d="M623.7 190 Q637.1 128.8 657.1 88.0 Q639.0 133.9 633.3 190 Z" fill="#2e6b35"/><path d="M534.1 190 Q542.1 112.5 545.1 60.9 Q544.8 119.0 547.5 190 Z" fill="#3f7d3a"/><path d="M131.0 190 Q135.6 152.2 133.4 127.0 Q137.9 155.4 142.2 190 Z" fill="#5b8f45"/><path d="M16.9 190 Q30.0 133.6 41.8 96.1 Q33.3 138.3 33.0 190 Z" fill="#7aa556"/><path d="M47.4 190 Q55.0 148.6 59.9 120.9 Q57.3 152.0 58.5 190 Z" fill="#2a5a30"/><path d="M219.6 190 Q217.2 149.5 199.3 122.5 Q219.3 152.9 230.1 190 Z" fill="#1f4d2b"/><path d="M303.5 190 Q309.8 129.8 310.0 89.7 Q312.3 134.8 316.0 190 Z" fill="#2e6b35"/><path d="M301.0 190 Q316.8 130.5 333.5 90.8 Q320.3 135.5 318.3 190 Z" fill="#3f7d3a"/><path d="M325.3 190 Q340.8 118.6 361.0 70.9 Q343.6 124.5 339.1 190 Z" fill="#5b8f45"/><path d="M284.6 190 Q281.3 130.2 262.5 90.3 Q283.2 135.2 294.1 190 Z" fill="#7aa556"/><path d="M6.5 190 Q4.0 118.1 -12.4 70.1 Q5.7 124.1 15.4 190 Z" fill="#2a5a30"/><path d="M479.3 190 Q479.0 153.4 469.5 129.0 Q480.6 156.4 487.0 190 Z" fill="#1f4d2b"/><path d="M545.0 190 Q554.8 148.5 560.0 120.8 Q557.8 152.0 560.1 190 Z" fill="#2e6b35"/><path d="M-7.0 190 Q8.0 119.0 25.3 71.6 Q11.1 124.9 8.2 190 Z" fill="#3f7d3a"/><path d="M692.5 190 Q690.0 161.9 676.6 143.1 Q691.3 164.2 699.0 190 Z" fill="#5b8f45"/><path d="M711.4 190 Q713.5 138.8 704.2 104.7 Q716.0 143.1 723.7 190 Z" fill="#7aa556"/><path d="M605.1 190 Q613.4 125.7 625.6 82.8 Q614.7 131.0 611.3 190 Z" fill="#2a5a30"/><path d="M71.2 190 Q79.2 130.8 89.7 91.4 Q80.6 135.8 78.3 190 Z" fill="#1f4d2b"/><path d="M195.7 190 Q207.6 142.9 219.0 111.5 Q210.5 146.8 209.8 190 Z" fill="#2e6b35"/><path d="M448.3 190 Q465.0 157.1 483.1 135.1 Q468.6 159.8 466.2 190 Z" fill="#3f7d3a"/><path d="M439.2 190 Q441.5 124.9 427.2 81.4 Q444.8 130.3 455.9 190 Z" fill="#5b8f45"/><path d="M102.6 190 Q111.6 146.4 119.9 117.3 Q113.9 150.0 113.6 190 Z" fill="#7aa556"/><path d="M327.1 190 Q332.4 109.9 330.3 56.4 Q335.0 116.5 339.7 190 Z" fill="#2a5a30"/><path d="M474.9 190 Q473.1 160.2 459.3 140.3 Q474.7 162.7 483.1 190 Z" fill="#1f4d2b"/><path d="M603.8 190 Q619.0 146.8 639.8 118.0 Q621.5 150.4 616.3 190 Z" fill="#2e6b35"/></svg>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "headline": "AI crawlability checklist: 8 checks before you publish in 2026",
+        "description": "Eight checks, a sample robots.txt and a troubleshooting table for the problems that stop Google, Bing and AI search crawlers from reading your pages: robots.txt, firewalls, raw HTML, indexability, snippets, schema, sitemaps and mobile parity.",
+        "datePublished": "2026-12-15",
+        "dateModified": "2026-12-15",
+        "inLanguage": "en",
+        "image": { "@type": "ImageObject", "url": "https://sightaud.com/assets/blog/website-audit-ai-crawlers-2026-og.jpg", "width": 1200, "height": 630 },
+        "author": { "@type": "Person", "name": "Zubair Hussain", "url": "https://zubairhussain.xyz/" },
+        "publisher": { "@type": "Organization", "name": "Sightline", "url": "https://sightaud.com", "logo": { "@type": "ImageObject", "url": "https://sightaud.com/assets/icon-180.png" } },
+        "keywords": "website audit, technical SEO, AI crawlers, robots.txt, IndexNow, GEO",
+        "about": [
+          { "@type": "Thing", "name": "Technical SEO" },
+          { "@type": "Thing", "name": "Generative engine optimization" },
+          { "@type": "Thing", "name": "robots.txt" }
+        ],
+        "mentions": [
+          { "@type": "SoftwareApplication", "name": "Googlebot" },
+          { "@type": "SoftwareApplication", "name": "Bingbot" },
+          { "@type": "SoftwareApplication", "name": "OAI-SearchBot" },
+          { "@type": "SoftwareApplication", "name": "PerplexityBot" },
+          { "@type": "Thing", "name": "IndexNow" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "Does blocking Google-Extended remove my site from Google Search?", "acceptedAnswer": { "@type": "Answer", "text": "No. Google-Extended is a usage-control token for Gemini training and grounding. Blocking it does not change crawling, indexing or ranking in Google Search, including AI Overviews." } },
+          { "@type": "Question", "name": "Do AI crawlers run JavaScript?", "acceptedAnswer": { "@type": "Answer", "text": "Most do not. Treat the raw HTML from curl or view-source as what they read." } },
+          { "@type": "Question", "name": "How do I get Bing to index a page quickly?", "acceptedAnswer": { "@type": "Answer", "text": "Use IndexNow to notify Bing the moment a page is added, changed or deleted, and submit your sitemap in Bing Webmaster Tools." } }
+        ]
+      }
+    ]
+  }
+  </script>
+</article>
+
+<!-- PORTFOLIO-CONTENT:en
+TITLE: Website Audit for AI Crawlers: The 2026 Technical SEO Checklist
+SEO_TITLE: Website Audit for AI Crawlers: 2026 Technical SEO Checklist
+OG_TITLE: Your site ranks on Google. Can ChatGPT and Perplexity read it?
+TWITTER_TITLE: The 2026 website audit for Google, Bing and AI crawlers
+SLUG: website-audit-ai-crawlers-2026
+EXCERPT: A two-engine audit for 2026: robots.txt bot roles, CDN blocks, raw HTML, snippets, schema and sitemaps, plus how to get indexed faster on Google and Bing.
+SEO_DESCRIPTION: Audit robots.txt, AI bots, CDN blocks, raw HTML and sitemaps, then get pages indexed faster on Google and Bing with IndexNow. A 2026 checklist.
+OG_DESCRIPTION: Ranking, AI citations and recommendations are now separate problems. Here is the technical audit that covers Googlebot, Bingbot and AI search crawlers in one pass.
+TWITTER_DESCRIPTION: robots.txt bot roles, firewall blocks, raw HTML, snippet controls, schema, sitemaps and IndexNow: the audit that covers search and AI crawlers together.
+SEO_KEYWORDS: website audit, technical SEO, AI crawlers, generative engine optimization, robots.txt, IndexNow, Google Search Console, Bing Webmaster Tools
+TAGS: Technical SEO, AI Search, Indexing
+IMAGE: https://sightaud.com/assets/blog/website-audit-ai-crawlers-2026-og.jpg
+---
+<article>
+  <p><strong>Short answer:</strong> in 2026 a website audit has to check two things at once. Can Googlebot and Bingbot crawl, render and index the page? And can AI search crawlers, which usually read only the raw HTML, fetch it and quote it? This guide covers both, then shows how to get new pages indexed faster on Google and Bing.</p>
+
+  <h2>1. The website audit: technical SEO and AI crawlability</h2>
+  <p>Traditional indexability and generative engine optimization (GEO) share most of their foundations, but AI crawlers are less forgiving. Work through these checkpoints in order.</p>
+
+  <h3>robots.txt and bot roles</h3>
+  <p>Open <code>/robots.txt</code> and look for a leftover staging rule such as <code>Disallow: /</code>. Then sort AI bots by their job instead of blocking every AI agent with one rule:</p>
+  <ul>
+    <li><strong>Search and retrieval bots</strong> fetch pages to answer a live query: <code>Googlebot</code>, <code>bingbot</code>, <code>OAI-SearchBot</code>, <code>Claude-SearchBot</code>, <code>PerplexityBot</code>. Allow them if you want to appear in search and AI answers.</li>
+    <li><strong>Model-training crawlers</strong> collect text to train models: <code>GPTBot</code>, <code>ClaudeBot</code>. Allowing or blocking them is a separate business decision.</li>
+    <li><strong>Usage-control tokens</strong> are not crawlers of their own: <code>Google-Extended</code>, <code>Applebot-Extended</code>. Blocking <code>Google-Extended</code> does not affect inclusion in Google Search or AI Overviews.</li>
+  </ul>
+
+  <figure>
+    <svg role="img" aria-labelledby="bots-title bots-desc" viewBox="0 0 720 300" width="720" height="300" xmlns="http://www.w3.org/2000/svg">
+      <title id="bots-title">AI and search bots sorted by role</title>
+      <desc id="bots-desc">Three columns. Search and retrieval bots, such as Googlebot, bingbot, OAI-SearchBot, Claude-SearchBot and PerplexityBot, should usually be allowed. Training crawlers, GPTBot and ClaudeBot, are your choice. Usage tokens, Google-Extended and Applebot-Extended, control use, not crawling.</desc>
+      <rect x="0" y="0" width="720" height="300" rx="14" fill="#f5f6f8"/>
+      <g font-family="Arial, Helvetica, sans-serif">
+        <rect x="20" y="20" width="216" height="260" rx="10" fill="#ffffff" stroke="#0b3a8f" stroke-width="2"/>
+        <rect x="20" y="20" width="216" height="46" rx="10" fill="#0b3a8f"/>
+        <text x="128" y="49" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">Search and retrieval</text>
+        <text x="128" y="92" text-anchor="middle" font-size="14" fill="#0a0a0c">Googlebot</text>
+        <text x="128" y="118" text-anchor="middle" font-size="14" fill="#0a0a0c">bingbot</text>
+        <text x="128" y="144" text-anchor="middle" font-size="14" fill="#0a0a0c">OAI-SearchBot</text>
+        <text x="128" y="170" text-anchor="middle" font-size="14" fill="#0a0a0c">Claude-SearchBot</text>
+        <text x="128" y="196" text-anchor="middle" font-size="14" fill="#0a0a0c">PerplexityBot</text>
+        <text x="128" y="250" text-anchor="middle" font-size="15" font-weight="700" fill="#1a7f4b">Usually allow</text>
+
+        <rect x="252" y="20" width="216" height="260" rx="10" fill="#ffffff" stroke="#6a7280" stroke-width="2"/>
+        <rect x="252" y="20" width="216" height="46" rx="10" fill="#3a3f4a"/>
+        <text x="360" y="49" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">Model training</text>
+        <text x="360" y="92" text-anchor="middle" font-size="14" fill="#0a0a0c">GPTBot</text>
+        <text x="360" y="118" text-anchor="middle" font-size="14" fill="#0a0a0c">ClaudeBot</text>
+        <text x="360" y="250" text-anchor="middle" font-size="15" font-weight="700" fill="#8a4b00">Your decision</text>
+
+        <rect x="484" y="20" width="216" height="260" rx="10" fill="#ffffff" stroke="#6a7280" stroke-width="2" stroke-dasharray="6 5"/>
+        <rect x="484" y="20" width="216" height="46" rx="10" fill="#0a0a0c"/>
+        <text x="592" y="49" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">Usage tokens</text>
+        <text x="592" y="92" text-anchor="middle" font-size="14" fill="#0a0a0c">Google-Extended</text>
+        <text x="592" y="118" text-anchor="middle" font-size="14" fill="#0a0a0c">Applebot-Extended</text>
+        <text x="592" y="232" text-anchor="middle" font-size="13" fill="#3a3f4a">Controls use, not crawling</text>
+        <text x="592" y="254" text-anchor="middle" font-size="15" font-weight="700" fill="#3a3f4a">No effect on Search</text>
+      </g>
+    </svg>
+    <figcaption>Decide on AI bots by role. Blocking a training crawler or a usage token does not remove you from search results.</figcaption>
+  </figure>
+
+  <h3>CDN and firewall conflicts</h3>
+  <p>Review Cloudflare, CDN and firewall rules so they never answer verified search bots with <code>403 Forbidden</code> or <code>429 Too Many Requests</code>. Cloudflare's default AI crawler blocking is a common cause. Verify bots with the vendor's published IP ranges or a reverse DNS lookup, not the user-agent string alone, because anyone can fake a user agent.</p>
+
+  <h3>Raw server-rendered HTML</h3>
+  <p>Most AI crawlers do not run client-side JavaScript; they read the first HTML response. Open the page with <code>view-source:</code> or <code>curl</code>, or load it with JavaScript turned off, and confirm these are in the raw HTML:</p>
+  <ul>
+    <li>the main copy and headings</li>
+    <li>prices and specifications</li>
+    <li>real <code>&lt;a href&gt;</code> navigation links</li>
+    <li>text inside tabs and accordions</li>
+    <li>JSON-LD structured data</li>
+  </ul>
+
+  <figure>
+    <img src="https://sightaud.com/assets/blog/ai-crawler-check.gif" width="720" height="390" alt="Terminal animation: curl shows HTTP 200 for the home page, then robots.txt allows OAI-SearchBot, blocks GPTBot and lists the sitemap" loading="lazy" />
+    <figcaption>Illustration of a two-command crawler check on example.com: the page returns 200, and robots.txt allows a search bot, blocks a training bot and lists the sitemap.</figcaption>
+  </figure>
+
+  <h3>Indexability and snippet controls</h3>
+  <p>Each page you want found should return <code>200 OK</code>, carry a self-referencing canonical and have no stray <code>noindex</code> in a meta tag or an <code>X-Robots-Tag</code> header. Also check that <code>nosnippet</code>, <code>data-nosnippet</code> or a tight <code>max-snippet</code> is not hiding the passages you want quoted.</p>
+
+  <h3>Structured data and the XML sitemap</h3>
+  <p>Validate your JSON-LD (<code>Organization</code>, <code>Article</code>, <code>Service</code>, <code>FAQPage</code>, <code>BreadcrumbList</code>) until it has zero errors. Make sure <code>/sitemap.xml</code> is listed in <code>robots.txt</code>, contains only indexable URLs (no 404s or redirects) and has accurate <code>lastmod</code> dates.</p>
+
+  <h3>Mobile-first parity</h3>
+  <p>The mobile and desktop versions should share the same content, metadata and robots tags. Do not hide primary content behind a tap or lazy-load it only after the visitor interacts.</p>
+
+  <h3>Server log verification</h3>
+  <p>Read 30 days of server or CDN logs. Confirm verified crawlers request <code>/robots.txt</code> and receive <code>200</code> on your key pages.</p>
+
+  <h3>Site reputation abuse</h3>
+  <p>Audit third-party subdirectories, subdomains and coupon or affiliate hubs for site reputation abuse, sometimes called parasite SEO. Confirm you have real editorial ownership of everything published under your domain, and check for unmoderated spam or security warnings.</p>
+
+  <h2>2. SEO trends for 2026 and 2027</h2>
+  <p>The figures below come from industry studies published during 2026. Treat them as direction, not guarantees; your own Search Console and Bing data matter more.</p>
+  <table>
+    <thead><tr><th>Trend</th><th>What it means for your audit</th></tr></thead>
+    <tbody>
+      <tr><td>Ranking, citations and recommendations are separate problems</td><td>A top organic ranking does not guarantee an AI citation. One study found 67.82% of URLs cited in Google AI Overviews did not rank in the organic top 10.</td></tr>
+      <tr><td>Query fan-out and passage-level retrieval</td><td>AI engines split one prompt into several sub-queries and retrieve self-contained passages. Pages that answered the main query and its sub-queries were reported as 161% more likely to be cited.</td></tr>
+      <tr><td>Fact density</td><td>Specific prices, specs, comparisons and qualifiers placed right next to the claim, in clean HTML, matter more than formatting tweaks or early keyword placement.</td></tr>
+      <tr><td>Recency</td><td>85% of AI Overview citations in one analysis came from content published or updated in the previous 24 months. Update pages when facts change, never by just changing the date.</td></tr>
+      <tr><td>Off-site mentions, reviews and video</td><td>Reported correlation between classic link authority and AI citations is weak. Third-party listicles (21% of citations versus 2.9% from a brand's own site), verified review profiles and video were stronger signals.</td></tr>
+      <tr><td>Zero-click search</td><td>Most AI Mode sessions end without a click (92 to 94% in one dataset), but AI-referred visitors were reported to convert better than average.</td></tr>
+      <tr><td>New measurement</td><td>Google Search Console added AI clicks, CTR and AI query groups in December 2026. Bing Webmaster Tools has an AI Performance report with citation share. Microsoft has announced separate AI training and grounding controls to replace the older <code>NoArchive</code> and <code>NoCache</code> tags.</td></tr>
+      <tr><td><code>llms.txt</code> is optional</td><td>Google Search ignores it, and one 2026 sample found almost no requests for it. It is mainly useful for developer docs and coding assistants.</td></tr>
+      <tr><td>Fast spam enforcement</td><td>Google ran several core and spam updates in 2026 targeting scaled AI content, doorway pages and expired-domain abuse.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. How to get Google and Bing to index your site faster</h2>
+
+  <figure>
+    <svg role="img" aria-labelledby="flow-title flow-desc" viewBox="0 0 720 170" width="720" height="170" xmlns="http://www.w3.org/2000/svg">
+      <title id="flow-title">From publishing to indexing on Google and Bing</title>
+      <desc id="flow-desc">Four steps left to right: publish the page, notify with a sitemap and IndexNow or URL Inspection, the crawler fetches the page and gets 200 OK, then the page is indexed.</desc>
+      <rect x="0" y="0" width="720" height="170" rx="14" fill="#f5f6f8"/>
+      <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+        <rect x="16" y="45" width="150" height="80" rx="10" fill="#0a0a0c"/>
+        <text x="91" y="80" font-size="16" font-weight="700" fill="#ffffff">Publish</text>
+        <text x="91" y="102" font-size="12" fill="#c9ced8">200 OK, canonical</text>
+        <rect x="196" y="45" width="150" height="80" rx="10" fill="#0b3a8f"/>
+        <text x="271" y="80" font-size="16" font-weight="700" fill="#ffffff">Notify</text>
+        <text x="271" y="102" font-size="12" fill="#dbe6ff">Sitemap, IndexNow</text>
+        <rect x="376" y="45" width="150" height="80" rx="10" fill="#0b3a8f"/>
+        <text x="451" y="80" font-size="16" font-weight="700" fill="#ffffff">Crawl</text>
+        <text x="451" y="102" font-size="12" fill="#dbe6ff">Raw HTML, links</text>
+        <rect x="556" y="45" width="150" height="80" rx="10" fill="#1a7f4b"/>
+        <text x="631" y="80" font-size="16" font-weight="700" fill="#ffffff">Indexed</text>
+        <text x="631" y="102" font-size="12" fill="#d6f5e4">Check in Console</text>
+        <path d="M168 85 H192 M348 85 H372 M528 85 H552" stroke="#0a0a0c" stroke-width="3" fill="none"/>
+        <path d="M186 79 L194 85 L186 91 M366 79 L374 85 L366 91 M546 79 L554 85 L546 91" stroke="#0a0a0c" stroke-width="3" fill="none"/>
+      </g>
+    </svg>
+    <figcaption>The fastest route to the index: a clean page, a direct notification, a crawl that reads real HTML, then a check in Search Console or Bing Webmaster Tools.</figcaption>
+  </figure>
+
+  <h3>Google</h3>
+  <ul>
+    <li><strong>Submit a clean XML sitemap.</strong> List every indexable URL, no 404s or redirects, with accurate <code>lastmod</code> dates. Reference it in <code>robots.txt</code> and submit it in Google Search Console. The free <a href="https://sightaud.com/tools/sitemap-generator">Sightline sitemap generator</a> builds one from your domain.</li>
+    <li><strong>Use the URL Inspection tool.</strong> For new or updated priority pages, run "Test live URL" and request indexing instead of waiting for Googlebot to come back.</li>
+    <li><strong>Remove crawl friction.</strong> Make sure Googlebot gets <code>200 OK</code> with no robots.txt or firewall block, keep the main content in crawlable HTML, and link to new pages with real <code>&lt;a href&gt;</code> links, because Googlebot finds most URLs through links.</li>
+  </ul>
+
+  <h3>Bing, Copilot and ChatGPT Search</h3>
+  <ul>
+    <li><strong>Turn on IndexNow.</strong> Microsoft recommends IndexNow to notify Bing and other participating engines the moment a page is added, updated or deleted. Shopify, Wix, Duda and many CMS plugins support it, or you can call it from your own code.</li>
+    <li><strong>Use the URL Submission API for custom sites.</strong> Generate an API key in Bing Webmaster Tools and send <code>SubmitUrl</code> requests from your CMS or deploy pipeline. Check the daily quota shown for your site in Bing Webmaster Tools.</li>
+    <li><strong>Set up Bing Webmaster Tools.</strong> Verify the site (you can import it from Google Search Console), submit your sitemap, and use URL Inspection and Site Scan to find crawl blocks.</li>
+  </ul>
+
+  <h2>4. Do .xyz and .tech domains take longer to index?</h2>
+  <p>Not because of the ending itself. Google has said that new generic top-level domains such as <code>.xyz</code> and <code>.tech</code> are treated like any other generic domain, including <code>.com</code>, for crawling and ranking (<a href="https://developers.google.com/search/blog/2015/07/googles-handling-of-new-top-level">Google Search Central, 2015</a>).</p>
+  <p>Slow indexing on a new domain usually has the same causes as on any new site: no sitemap, few internal or external links pointing to it, a <code>robots.txt</code> or firewall block returning <code>403</code> or <code>429</code>, content that only appears after JavaScript runs, and no IndexNow or URL Inspection request. A brand-new domain also has no history yet, so crawlers visit it less often until it earns links and mentions.</p>
+
+  <h2>Check your own site</h2>
+  <p>Run the free <a href="https://sightaud.com/app">Sightline website audit</a> to check robots.txt, status codes, canonicals, structured data, sitemaps and broken links in one pass. To see how your pages look when shared, try the <a href="https://sightaud.com/tools/og-checker">Open Graph checker</a>.</p>
+  <p>Want help making a site faster or easier for search and AI crawlers to read? <a href="https://zubairhussain.xyz/">Explore my portfolio</a>.</p>
+</article>
+END PORTFOLIO-CONTENT -->
