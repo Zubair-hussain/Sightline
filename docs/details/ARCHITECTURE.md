@@ -49,6 +49,19 @@ flowchart LR
   G --> W["/package/details"]
 ```
 
+## Logo and packaged apps
+
+```mermaid
+flowchart LR
+  L["logo/logo.svg"] -->|npm run icon| C["Copies in build/, renderer/<br/>and web/public/"]
+  C -->|electron-builder| P["Windows, macOS and<br/>Linux packages"]
+  C --> K["check-icons.ts"]
+  P --> K
+  K -->|wrong icon| X["Workflow fails"]
+```
+
+`src/tools/check-icons.ts` compares pictures, not file names: a default Electron icon fails even when the build succeeds. `icons.yml` runs it on pull requests and `release.yml` before a release.
+
 ## Contract for programs
 
 - Exit code: `0` passed, `1` below `--fail-under` or something found with `--fail-on-found`, `2` could not run.
