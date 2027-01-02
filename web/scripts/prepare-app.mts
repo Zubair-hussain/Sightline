@@ -34,7 +34,9 @@ const analytics = `// Google Consent Mode defaults (denied in the EEA, UK and Sw
 window.dataLayer = window.dataLayer || [];
 function gtag() { dataLayer.push(arguments); }
 gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500, region: ${JSON.stringify(CONSENT_REGIONS)} });
-gtag('consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+// Browsers that send Global Privacy Control have opted out of ad use (US state laws).
+const slAds = navigator.globalPrivacyControl ? 'denied' : 'granted';
+gtag('consent', 'default', { ad_storage: slAds, ad_user_data: slAds, ad_personalization: slAds, analytics_storage: 'granted' });
 gtag('js', new Date());
 gtag('config', '${GA4_ID}');
 `;
