@@ -5,6 +5,7 @@
     "moduleResolution": "Bundler",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "rootDir": "renderer/src",
+    "rootDirs": ["renderer/src", "renderer/dist"],
     "outDir": "renderer/dist",
     "strict": true,
     "skipLibCheck": true,
