@@ -94,7 +94,7 @@ export function SiteFooter({ base = '/' }: { base?: '' | '/' }) {
         <p className="launch-badge">
           <a href="https://fazier.com/launches/sightaud.com" target="_blank" rel="noopener">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light" width={120} height={40} alt="Fazier badge" loading="lazy" />
+            <img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light" width={120} height={40} alt="Sightline is launched on Fazier" loading="lazy" />
           </a>
         </p>
       </div>
