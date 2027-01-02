@@ -9,8 +9,8 @@ import { AD_FREE_KEY } from '@/lib/ad-free';
 const SIDEBAR = `try{if(localStorage.getItem('sl.sidebarOpen')==='1')document.body.classList.remove('sb-collapsed')}catch(e){}`;
 
 const ADSENSE_CLIENT = 'ca-pub-4022149996537615';
-/** Loads AdSense, unless the visitor turned ads off with the key button in the sidebar (see AdKey). */
-const ADS = `(function(d){try{if(localStorage.getItem('${AD_FREE_KEY}')==='1')return}catch(e){}var s=d.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}';d.head.appendChild(s);})(document);`;
+/** Loads AdSense, unless the visitor turned ads off with the key button in the sidebar (see AdKey) or the browser sends Global Privacy Control. */
+const ADS = `(function(d){if(navigator.globalPrivacyControl)return;try{if(localStorage.getItem('${AD_FREE_KEY}')==='1')return}catch(e){}var s=d.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}';d.head.appendChild(s);})(document);`;
 // GA4 (G-ZYH5HM0HG6) is loaded by this Tag Manager container's own Google tag. Adding gtag('config')
 // here as well would count every page view twice. The /app page, which cannot use GTM, loads GA4 directly.
 const GTM_ID = 'GTM-MQV8P8VM';
@@ -21,10 +21,12 @@ const CONSENT_REGIONS = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', '
 /**
  * Google Consent Mode defaults, then Google Tag Manager. The defaults must run before any tag loads;
  * the AdSense consent message (Privacy & messaging) updates them when a visitor chooses.
+ * Elsewhere ad use is on, except for browsers that send Global Privacy Control (an opt-out under US state laws).
  */
 const TAGS = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500,region:${JSON.stringify(CONSENT_REGIONS)}});
-gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});
+var slAds=navigator.globalPrivacyControl?'denied':'granted';
+gtag('consent','default',{ad_storage:slAds,ad_user_data:slAds,ad_personalization:slAds,analytics_storage:'granted'});
 (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`;
 
 const title = 'Sightline: free website audit for SEO and speed';
