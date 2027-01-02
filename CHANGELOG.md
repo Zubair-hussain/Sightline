@@ -2,13 +2,19 @@
 
 ## 1.2.0 — usage details for 20 languages
 
+- **Localhost checker** (Mac and Linux app, command line and AI apps): see your link preview before you deploy, with the picture taken from your dev server. It works with any language or framework, finds running sites by itself, and the page is in 14 languages
+  - What each of 13 search, AI and social bots gets: the robots.txt line that blocks it, noindex, or an error
+  - Addresses bots read (canonical, og:url, og:image, hreflang, sitemap, robots.txt): empty, relative, placeholder, still localhost, or another domain
+  - `sightline local 3000`, with `--fail-on-found` to stop a deploy, and the MCP tool `check_localhost`
+- `sightline localhost:3000` now uses http:// by itself
+- The Open Graph checker lists every suggestion, not only how many there are
 - **Free tools in the desktop app and the web app**: the Open Graph checker and the sitemap generator run inside the app, with links to the other tools
 - **Locked servers**: every request between our servers is signed, and the API answers only our own pages and the owner. Other websites and scripts get 401
 - **Home screen and app icons**: Sightline and Search Lab can be installed on iPhone, Android and computers, and every server has its own favicon
 - **Cleaner web app menu**: a three-line button opens a sidebar with every page and free tool
 - **Feedback**: a Feedback page in the desktop app, the web app and on sightaud.com/feedback, "Report a wrong result" on every problem in a report, `sightline feedback` on the command line and `send_feedback` for AI apps. Each opens a filled-in GitHub issue that you read and post yourself
 - **Copy the report for your AI agent**: every finished audit is also written as instructions for Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Windsurf, ChatGPT or Claude, ready to paste, with the website, its languages, framework and hosting
-- **Details for every language**: `sightline details <language> <task>` (also `/details`) shows working code for 20 languages and 50 tasks. The pages are in docs/details on GitHub, linked from sightaud.com/package/details
+- **Details for every language**: `sightline details <language> <task>` (also `/details`) shows working code for 20 languages and 54 tasks. The pages are in docs/details on GitHub, linked from sightaud.com/package/details
 - **For AI assistants**: the MCP server has a `get_details` tool and a `details` prompt; AGENTS.md and docs/details/ARCHITECTURE.md describe the project
 - **Amazon listing audit**: `sightline amazon <link or ASIN>` reads a product through Apify and says what to improve. Needs your own Apify token. See docs/amazon.md
 - **A subdomain for each backend**: server, amazon, intelligence and weekly on sightaud.com

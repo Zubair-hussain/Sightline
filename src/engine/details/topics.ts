@@ -3,7 +3,7 @@
  * languages.ts turns it into code. Add a topic here and every language gets its page.
  */
 export type Shape = 'run' | 'report' | 'many' | 'http';
-export type Group = 'Start' | 'Reports' | 'Audit modules' | 'Secrets' | 'Unused code' | 'Amazon' | 'Findings' | 'Many sites' | 'HTTP API';
+export type Group = 'Start' | 'Localhost' | 'Reports' | 'Audit modules' | 'Secrets' | 'Unused code' | 'Amazon' | 'Findings' | 'Many sites' | 'HTTP API';
 
 export interface Topic {
   slug: string;
@@ -36,6 +36,7 @@ export const MODULES: [key: string, name: string, what: string][] = [
 ];
 
 const TOKEN = 'Set CLOUDFLARE_API_TOKEN to a read-only token to also review your zone settings.';
+const LOCAL = 'Start your own dev server first and use its port. Without a port, `local` finds the running site itself.';
 const APIFY = 'Needs your own APIFY_TOKEN in the environment. Apify bills your account for each product.';
 
 export const TOPICS: Topic[] = [
@@ -43,6 +44,10 @@ export const TOPICS: Topic[] = [
   run('Start', 'quiet-score', 'Print only the score', 'Useful in scripts that only need the number.', [SITE, '--quiet']),
   run('Start', 'crawl-more-pages', 'Crawl more pages', 'Raise the number of pages read for site-wide SEO checks (default 15).', [SITE, '--pages', '50']),
   run('Start', 'check-more-links', 'Check more links', 'Raise the number of links that are status-checked (default 150).', [SITE, '--links', '500']),
+  run('Localhost', 'localhost-check', 'Check your site on localhost', 'See the link preview, what robots.txt allows each bot and which addresses are wrong, before you deploy. Works with a dev server in any language.', ['local', '3000'], LOCAL),
+  run('Localhost', 'localhost-site', 'Compare localhost with your public address', 'Check that the canonical link, og:url, sitemap and robots.txt all use the address the site will have.', ['local', 'localhost:3000/about', '--site', SITE], LOCAL),
+  run('Localhost', 'localhost-json', 'Save the localhost check as JSON', 'The preview, every bot, every address and every check, for your own code.', ['local', '3000', '--json', 'localhost.json'], LOCAL),
+  run('Localhost', 'localhost-ci', 'Stop a deploy when a localhost check fails', 'Start your site in CI, then exit with code 1 when something fails.', ['local', '3000', '--fail-on-found'], LOCAL),
   run('Reports', 'html-report', 'Save an HTML report', 'Write a standalone report styled like the audited site.', [SITE, '--html', 'report.html']),
   run('Reports', 'json-report', 'Save a JSON report', 'Write the full result for your own code to read.', [SITE, '--json', 'report.json']),
   run('Reports', 'html-and-json', 'Save HTML and JSON together', 'One audit, a report for people and one for programs.', [SITE, '--html', 'report.html', '--json', 'report.json']),

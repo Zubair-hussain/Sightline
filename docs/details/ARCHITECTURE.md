@@ -41,7 +41,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  T["topics.ts<br/>50 tasks"] --> G["details/index.ts"]
+  T["topics.ts<br/>54 tasks"] --> G["details/index.ts"]
   L["languages.ts<br/>20 languages"] --> G
   G --> D["docs/details/*.md"]
   G --> CLI["sightline details"]

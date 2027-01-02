@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import * as fs from 'node:fs/promises';
 import { analyseOpenGraph } from '../engine/og-preview';
 import { analyseSite } from '../engine/sitemap-site';
+import { checkLocalSite, findLocalServers } from '../engine/local-check';
 import { runAudit, ALL_MODULES, VERSION } from '../engine';
 import { renderHtmlReport } from '../engine/report-html';
 import { auditPerformance } from './audits/performance';
@@ -226,6 +227,8 @@ async function runTool<T>(url: unknown, tool: (url: string) => Promise<T>): Prom
 }
 ipcMain.handle('tools:preview', (_e, url: unknown): Promise<SL.ToolAnswer<SL.LinkPreview>> => runTool(url, analyseOpenGraph));
 ipcMain.handle('tools:sitemap', (_e, url: unknown): Promise<SL.ToolAnswer<SL.SiteMap>> => runTool(url, (u) => analyseSite(u)));
+ipcMain.handle('tools:local', (_e, url: unknown, site: unknown): Promise<SL.ToolAnswer<SL.LocalCheck>> => runTool(url, (u) => checkLocalSite(u, { site: typeof site === 'string' ? site.slice(0, 300) : undefined })));
+ipcMain.handle('tools:local-servers', (): Promise<SL.LocalServer[]> => findLocalServers().catch(() => []));
 ipcMain.handle('app:open-external', (_e, url: string) => { if (/^https?:\/\//.test(url)) return shell.openExternal(url); });
 ipcMain.handle('app:terms', async () => {
   const markdown = await fs.readFile(path.join(ROOT, 'TERMS.md'), 'utf8').catch(() => '');

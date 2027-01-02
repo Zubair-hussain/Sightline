@@ -1,4 +1,4 @@
-import type { LookupFunction } from 'node:net';
+import { isIPv4, type LookupFunction } from 'node:net';
 
 export const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 Sightline/1.0';
@@ -175,37 +175,47 @@ export async function fetchUrl(url: string, opts: FetchOptions = {}): Promise<Fe
   return fail('Too many redirects');
 }
 
-/** Download a small binary file (e.g. a logo) as a data: URL. Follows redirects through the request guard. */
-export async function fetchDataUrl(url: string, maxBytes = 400 * 1024): Promise<string | null> {
+export interface FetchedFile { status: number; type: string; data: Buffer; tooBig: boolean; error: string | null }
+
+/** Downloads a small binary file, such as a picture. Follows redirects through the request guard. */
+export async function fetchFile(url: string, maxBytes: number): Promise<FetchedFile> {
+  const none = (error: string | null, status = 0, type = '', tooBig = false): FetchedFile => ({ status, type, data: Buffer.alloc(0), tooBig, error });
   let current = url;
   for (let hop = 0; hop < 5; hop++) {
-    if (requestGuard) { try { await requestGuard(new URL(current)); } catch { return null; } }
+    if (requestGuard) { try { await requestGuard(new URL(current)); } catch (e) { return none(`Blocked: ${(e as Error).message}`); } }
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 10000);
     try {
       const res = await send(current, { redirect: 'manual', signal: ctrl.signal, headers: { 'user-agent': UA, accept: 'image/*' } });
       const loc = res.headers.get('location');
       if (res.status >= 300 && res.status < 400 && loc) { await res.body?.cancel().catch(() => undefined); current = new URL(loc, current).href; continue; }
-      const type = (res.headers.get('content-type') || '').split(';')[0].trim();
-      if (res.status !== 200 || !/^image\/(png|jpe?g|gif|webp|svg\+xml|x-icon|vnd\.microsoft\.icon|avif)$/.test(type)) return null;
+      const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      if (res.status !== 200 || !res.body) { await res.body?.cancel().catch(() => undefined); return none(null, res.status, type); }
       // Stop reading at the limit: the audited site decides how much it sends.
       const chunks: Buffer[] = [];
       let size = 0;
       for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
         size += chunk.length;
-        if (size > maxBytes) return null;
+        if (size > maxBytes) return none(null, res.status, type, true);
         chunks.push(Buffer.from(chunk));
       }
-      const buf = Buffer.concat(chunks);
-      return `data:${type};base64,${buf.toString('base64')}`;
-    } catch {
-      return null;
+      return { status: res.status, type, data: Buffer.concat(chunks), tooBig: false, error: null };
+    } catch (err) {
+      const e = err as Error & { cause?: { code?: string } };
+      return none(e.cause?.code || e.message);
     } finally {
       clearTimeout(timer);
     }
   }
-  return null;
+  return none('Too many redirects');
 }
+
+const PICTURE = /^image\/(png|jpe?g|gif|webp|svg\+xml|x-icon|vnd\.microsoft\.icon|avif)$/;
+/** The picture as a data: URL, or null when there is none to show. */
+export const toDataUrl = (f: FetchedFile): string | null => (f.status === 200 && f.data.length && PICTURE.test(f.type) ? `data:${f.type};base64,${f.data.toString('base64')}` : null);
+
+/** Download a small picture (e.g. a logo) as a data: URL. */
+export const fetchDataUrl = async (url: string, maxBytes = 400 * 1024): Promise<string | null> => toDataUrl(await fetchFile(url, maxBytes));
 
 /** Run an async function over items with limited concurrency. */
 export async function pool<T, R>(items: T[], limit: number, fn: (item: T, i: number) => Promise<R>): Promise<(R | undefined)[]> {
@@ -221,10 +231,17 @@ export async function pool<T, R>(items: T[], limit: number, fn: (item: T, i: num
   return results;
 }
 
+/** A name or address that only this computer or its own network can open. */
+export function isLocalHost(host: string): boolean {
+  const h = host.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  if (h === 'localhost' || h === '::1' || /\.(localhost|local|test|internal|lan)$/.test(h)) return true;
+  return isIPv4(h) && /^(0\.0\.0\.0$|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h);
+}
+
 export function normalizeInputUrl(input: string): string {
   let s = String(input || '').trim();
   if (!s) throw new Error('Please enter a URL');
-  if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  if (!/^https?:\/\//i.test(s)) s = (isLocalHost(s.split(/[/?#]/)[0].replace(/:\d+$/, '')) ? 'http://' : 'https://') + s;
   const u = new URL(s);
   if (!['http:', 'https:'].includes(u.protocol)) throw new Error('Only http and https URLs are supported');
   return u.href;

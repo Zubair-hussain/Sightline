@@ -23,7 +23,7 @@ export const FEATURES: Feature[] = [
   { name: 'Cloudflare & DNS', desc: 'Proxying, edge caching, TLS floor, HTTP/3, exposed origin IPs, DNSSEC, CAA, SPF and DMARC.' },
 ];
 
-export const MCP_TOOLS = ['audit_website', 'generate_test_cases', 'check_lighthouse', 'check_seo', 'check_links', 'check_hreflang', 'check_security', 'check_cloudflare', 'check_cloudflare_security', 'check_secrets', 'check_performance', 'check_coverage', 'check_mobile_ios', 'check_memory_leaks', 'send_feedback'];
+export const MCP_TOOLS = ['audit_website', 'generate_test_cases', 'check_lighthouse', 'check_seo', 'check_links', 'check_hreflang', 'check_security', 'check_cloudflare', 'check_cloudflare_security', 'check_secrets', 'check_localhost', 'check_performance', 'check_coverage', 'check_mobile_ios', 'check_memory_leaks', 'send_feedback'];
 
 export const FAQ: { q: string; a: string }[] = [
   { q: 'Is Sightline free?', a: 'Yes. Sightline is open source under the MIT license. The desktop app has no limits, and the web version is free with a fair-use limit per hour.' },

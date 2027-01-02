@@ -1,6 +1,6 @@
 # Sightline details
 
-How to use Sightline from your language: 20 languages, 50 tasks each.
+How to use Sightline from your language: 20 languages, 54 tasks each.
 
 Sightline is a Node.js program. It audits any website, whatever that site is built with. Other languages start it as a child process, or call a Sightline server you run.
 

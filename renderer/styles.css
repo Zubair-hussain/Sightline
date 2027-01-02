@@ -456,6 +456,17 @@ footer select { background: transparent; border: 0; color: var(--ink-80); font-s
 .tool-card strong { font-size: 19px; }
 .tool-card small { font-size: 14px; line-height: 1.45; color: var(--ink-80); }
 .tool-card .fine { margin-top: auto; padding-top: 6px; }
+.lc-below { max-width: 620px; margin: 16px auto 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; text-align: start; }
+.lc-below label { font-size: 14px; color: var(--ink-48); }
+.lc-below input { width: 100%; height: 44px; padding: 0 16px; border: 1px solid var(--hairline); border-radius: var(--r-pill); background: var(--card); color: var(--ink); font: inherit; }
+.lc-running { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; color: var(--ink-48); }
+.lc-running .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-items { margin: 6px 0 0; padding-inline-start: 18px; color: var(--ink-80); font-size: 14px; overflow-wrap: anywhere; }
+.lc-url { margin: 0; overflow-wrap: anywhere; }
+.lc-mark { display: flex; gap: 8px; align-items: flex-start; }
+.lc-mark .status-icon { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.lc-table .lc-kind { width: auto; padding-top: 18px; border-top: 0; font-weight: 600; color: var(--ink); }
+.lc-table tbody:first-child .lc-kind { padding-top: 0; }
 .pv-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); align-items: start; }
 .pv { margin: 0; min-width: 0; }
 .pv figcaption { font-size: 13px; color: var(--ink-48); margin-bottom: 8px; }
