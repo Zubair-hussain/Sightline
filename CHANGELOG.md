@@ -3,6 +3,8 @@
 ## Unreleased
 
 - **Blood audit (experimental)**: `sightline blood <folder>` compares projects written in the new Blood language with its published security advisories, and the security audit notes when a website's server says it runs on Blood. See docs/blood.md
+- **New scrollbar**: slim, rounded and matched to the light and dark themes, in the desktop app and the web app
+- Fixed: the app's window used a default icon because the Sightline icon was not packed with it. The apps' icons are now checked before a release
 
 ## 1.2.0 — usage details for 20 languages
 
