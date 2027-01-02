@@ -66,7 +66,7 @@ export function Sidebar({ sections }: { sections: SideSection[] }) {
       <aside className="sidebar" aria-label="Main">
         <div className="sb-head">
           <a className="brand" href="/" aria-label="Sightline home">
-            <img src="/assets/icon.svg" alt="Sightline logo" aria-hidden="true" />
+            <img src="/assets/icon.svg" width={24} height={24} alt="Sightline logo" aria-hidden="true" />
             <span className="sb-label">Sightline</span>
           </a>
           <AdKey />
