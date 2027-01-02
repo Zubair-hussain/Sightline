@@ -1,0 +1,75 @@
+name: Package apps and check icons
+
+# Packages the Windows, macOS and Linux apps, then opens each package and compares the icon inside it
+# with logo/logo.svg. Fails if any app has a default or outdated icon. Nothing is published: the
+# installers are kept for a week on the run's page.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'logo/**'
+      - 'build/**'
+      - 'renderer/assets/**'
+      - 'web/public/assets/icon*'
+      - 'src/electron/main.ts'
+      - 'src/tools/*icon*'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/icons.yml'
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: icons-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest, args: --win }
+          - { name: macOS, os: macos-latest, args: --mac }
+          # 22.04 because rpm packaging fails on newer runners (see release.yml).
+          - { name: Linux, os: ubuntu-22.04, args: --linux }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install rpm tooling
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm cpio
+      - run: npm ci
+      - run: npm run build
+      - name: Check the logo files
+        run: node out/tools/check-icons.js
+      - name: Package the app
+        run: npx electron-builder ${{ matrix.args }} --publish never
+        env:
+          # A test build: never signed.
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Check the icon inside every app
+        run: node out/tools/check-icons.js dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apps-${{ matrix.name }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            dist/Sightline-*.exe
+            dist/Sightline-*.dmg
+            dist/Sightline-*.zip
+            dist/Sightline-*.AppImage
+            dist/Sightline-*.deb
+            dist/Sightline-*.rpm
