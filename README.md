@@ -193,6 +193,8 @@ npm install -g @zubair-hussain/sightline                      # or install the `
 | Unused code finder (TypeScript, JavaScript, Rust, Java, CSS) | `sightline unused ./src` |
 | Known vulnerabilities in Blood language projects (experimental) | `sightline blood ./my-project` |
 | Share pictures (Open Graph images) from a title or a page | `sightline og "My title" --count 4` |
+| Report a problem or an idea: fills in a GitHub issue for you to read and post | `sightline feedback "The links check stops halfway"` |
+| Amazon listing audit (needs your own Apify token) | `sightline amazon <link or ASIN>` |
 | MCP server for AI editors | `npx -y --package=@zubair-hussain/sightline sightline-mcp` |
 
 **Not included:** performance, Lighthouse, iPhone, memory-leak and code coverage audits need a browser engine and run in the [desktop app](#-download).
@@ -423,7 +425,7 @@ Sightline implements the **Model Context Protocol**, so MCP-compatible AI assist
 }
 ```
 
-Without the desktop app, `node out/mcp/stdio.js` runs the seven server-side checks (SEO, hreflang, links, Cloudflare, Cloudflare security, secrets and website security).
+Without the desktop app, `node out/mcp/stdio.js` runs the seven server-side checks (SEO, hreflang, links, Cloudflare, Cloudflare security, secrets and website security) and the tools for test plans, share pictures and feedback.
 
 VS Code reads a different shape from `.vscode/mcp.json`: use `"servers"` instead of `"mcpServers"` and add `"type": "stdio"` to the server entry.
 
@@ -441,6 +443,7 @@ VS Code reads a different shape from `.vscode/mcp.json`: use `"servers"` instead
 | `check_secrets` | Leaked keys on a website, in a folder or in Git history (`verify` requires `i_have_permission`) |
 | `check_performance` | Core Web Vitals |
 | `check_coverage` | Unused JavaScript and CSS |
+| `make_og_image` | Share picture (Open Graph image) from a title or a page address. Guide: [docs/share-pictures.md](docs/share-pictures.md) |
 | `send_feedback` | Prepares a GitHub issue about Sightline for you to read and post. It sends nothing itself |
 | `check_mobile_ios` | iPhone/iPad Safari audit |
 | `check_memory_leaks` | Memory-leak test (requires `i_have_permission`) |
@@ -466,6 +469,15 @@ sightline unused [folder]   Code that is written but never used (TypeScript, Jav
                             Writes sightline-unused.log. Guide: docs/unused-code/README.md
 
 sightline blood [folder]    Known vulnerabilities in Blood language projects (experimental). Guide: docs/blood.md
+
+sightline og "<title>" | <page address> [--out <file>]
+                            Makes a share picture. "sightline og --help" lists everything. Guide: docs/share-pictures.md
+
+sightline amazon <product link | ASIN> [--marketplace <de>] [--json <file>]
+                            What to improve on an Amazon listing. Needs APIFY_TOKEN. Guide: docs/amazon.md
+
+sightline feedback "<message>" [--kind bug|wrong|idea|question]
+                            Fills in a GitHub issue for you to read and post. It sends nothing itself.
 ```
 
 **GitHub Actions example**
@@ -571,18 +583,23 @@ src/
     testcases.ts     Launch-day test plan and exports
     report-html.ts   PDF/HTML report
     public-guard.ts  SSRF protection and rate limiting for public servers
-  electron/          Desktop app, sandboxed probe, browser audits
-  tools/             Icon generator
+  electron/          Desktop app, sandboxed probe, browser audits, theme tour
+  og/                Share pictures: the small model, the drawing and the edits
+  tools/             Icons, icon check, privacy PDF, Blood advisories
   mcp/               MCP server
   cli/               Command-line interface
 renderer/            UI (HTML, CSS, TypeScript)
+  layouts.css        The 13 layouts; the theme colours are in styles.css
 web/                 Website, browser app and HTTP API (Next.js App Router)
   app/               Landing page, layout/metadata, robots, sitemap, API and download routes
   components/        Client components: hero form, OS-aware downloads, MCP snippet
   lib/               Page content and server helpers (guard, rate limit, limits)
   scripts/           Copies the shared UI into public/app at build time
 types/               Shared types
-.github/workflows/   CI, CodeQL, Docker, releases
+deploy/              Cloudflare router, server guide and GitOps checks
+weekly/              Weekly report backend
+search-lab/          Search Lab (search-lab.sightaud.com)
+.github/workflows/   CI, CodeQL, Docker, releases, Mac test, icon check, GitOps
 ```
 
 ## 🧰 Tech stack
