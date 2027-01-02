@@ -107,6 +107,7 @@ export async function fetchUrl(url: string, opts: FetchOptions = {}): Promise<Fe
   let current = url;
   const started = Date.now();
   let ttfbMs: number | null = null;
+  let retries = 0;
   const fail = (error: string): FetchResult => ({
     url, finalUrl: current, status: 0, ok: false, headers: {}, body: '', chain,
     timeMs: Date.now() - started, ttfbMs, bytes: 0, error,
@@ -135,6 +136,8 @@ export async function fetchUrl(url: string, opts: FetchOptions = {}): Promise<Fe
     } catch (err) {
       clearTimeout(timer);
       const e = err as Error & { cause?: { code?: string } };
+      // Some networks cut off the first connections to a site; a later one works. Reading again is safe.
+      if (retries < 2 && (method === 'GET' || method === 'HEAD') && ['ECONNRESET', 'UND_ERR_SOCKET'].includes(e.cause?.code ?? '')) { await new Promise((r) => setTimeout(r, 400 * ++retries)); i--; continue; }
       return fail(e.name === 'AbortError' ? `Timed out after ${timeout} ms` : e.cause?.code || e.message);
     }
     if (ttfbMs === null) ttfbMs = Date.now() - t0;
