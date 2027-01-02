@@ -47,24 +47,28 @@ function inspect(): string[] {
   return bad;
 }
 
+/** A picture fails while the window is not drawn yet (just resized, covered by another window, or the graphics process is
+    restarting, as it does on a Mac without a graphics card): draw it again and retry for ten seconds. */
+export async function takePicture(w: BrowserWindow, file: string): Promise<void> {
+  const end = Date.now() + 10_000;
+  for (;;) {
+    try {
+      const picture = await w.webContents.capturePage(undefined, { stayHidden: false });
+      if (picture.isEmpty()) throw new Error('empty picture');
+      await fs.writeFile(file, picture.toPNG());
+      return;
+    } catch (e) {
+      if (Date.now() > end) throw new Error(`no picture for ${path.basename(file)}: ${String(e)}`);
+      w.webContents.invalidate();
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+}
+
 export async function themeTour(w: BrowserWindow, outDir: string, getSettings: () => Promise<SL.Settings>, setSettings: (s: Partial<SL.Settings>) => Promise<SL.Settings>): Promise<void> {
   const js = (code: string) => w.webContents.executeJavaScript(code);
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-  // A picture fails while the window is not drawn yet (just resized, or covered by another window): draw it again and retry.
-  const shot = async (name: string) => {
-    for (let i = 0; ; i++) {
-      try {
-        const picture = await w.webContents.capturePage(undefined, { stayHidden: false });
-        if (picture.isEmpty()) throw new Error('empty picture');
-        await fs.writeFile(path.join(outDir, `${name}.png`), picture.toPNG());
-        return;
-      } catch (e) {
-        if (i === 7) throw new Error(`no picture of ${name}: ${String(e)}`);
-        w.webContents.invalidate();
-        await wait(250);
-      }
-    }
-  };
+  const shot = (name: string) => takePicture(w, path.join(outDir, `${name}.png`));
   const open = (view: string) => js(`document.querySelector('.global-nav [data-go=${view}]').click()`);
   const choose = (group: string, id: string) => js(`document.querySelector('.global-nav [data-go=settings]').click(); document.querySelector('input[name=${group}][value="${id}"]').click()`);
   const mac = process.platform === 'darwin';
