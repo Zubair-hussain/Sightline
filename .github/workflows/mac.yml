@@ -1,0 +1,70 @@
+name: Mac app
+
+# Builds the Mac app and opens it on real Macs: Apple Silicon (macOS 26 and 15) and Intel.
+# The pictures of every theme and layout are attached to the run.
+on:
+  pull_request:
+    paths:
+      - 'renderer/**'
+      - 'src/og/**'
+      - 'src/electron/**'
+      - 'package*.json'
+      - 'build/**'
+      - 'deploy/gitops/test-mac.ts'
+      - '.github/workflows/mac.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build and sign
+        # "-" is an ad-hoc signature: no certificate, but Apple Silicon opens the app instead of calling it damaged.
+        run: npm run dist -- --publish never --mac zip:universal -c.mac.identity=- -c.mac.hardenedRuntime=false
+        env:
+          CSC_FOR_PULL_REQUEST: 'true'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-zip
+          path: dist/Sightline-mac-universal.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  open:
+    name: Open it on ${{ matrix.os }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-zip
+      - run: node deploy/gitops/test-mac.ts Sightline-mac-universal.zip pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-${{ matrix.os }}
+          path: pictures
+          retention-days: 14
