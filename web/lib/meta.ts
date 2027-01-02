@@ -12,11 +12,14 @@ export function fit(text: string, max: number): string {
   return cut.slice(0, at > max * 0.6 ? at : max).replace(/[\s,;:.\-–—·|/]+$/, '');
 }
 
+/** The picture shown when a page without its own is shared, described for people who cannot see it. */
+export const OG_IMAGE = { url: '/assets/og.png', width: 1280, height: 640, alt: 'Sightline: Every detail. Audited. Next to it, an audit report with an overall score of 81 and scores for Lighthouse, SEO, speed, iPhone, memory and links.' };
+
 /** Title, description, Open Graph and X tags that all stay inside what Google shows (60 and 155 characters). */
 export function pageMeta(o: { title: string; description: string; path: string; type?: 'website' | 'article'; image?: string }): Metadata {
   const title = fit(o.title, TITLE_MAX);
   const description = fit(o.description, DESC_MAX);
-  const images = [o.image || '/assets/og.png'];
+  const images = [o.image ? { url: o.image, alt: `Cover of: ${title}` } : OG_IMAGE];
   return {
     title: { absolute: title },
     description,
