@@ -16,7 +16,7 @@ import { auditCoverage } from './audits/coverage';
 import { testCasesToCsv, testCasesToMarkdown, testCasesToPlaywright } from '../engine/testcases';
 import { termsVersion } from '../engine/version';
 import { checkForUpdates } from './updates';
-import { themeTour } from './theme-tour';
+import { takePicture, themeTour } from './theme-tour';
 import { windowTheme } from './themes';
 
 const isDev = process.argv.includes('--dev');
@@ -276,10 +276,7 @@ ipcMain.handle('app:info', (): SL.AppInfo => ({
 // ---------- smoke test: drive the real UI and capture screenshots ----------
 async function smoke(url: string, outDir: string): Promise<void> {
   const w = mainWindow!;
-  const shot = async (name: string) => {
-    const img = await w.webContents.capturePage();
-    await fs.writeFile(path.join(outDir, `${name}.png`), img.toPNG());
-  };
+  const shot = (name: string) => takePicture(w, path.join(outDir, `${name}.png`));
   const js = (code: string) => w.webContents.executeJavaScript(code);
   await fs.mkdir(outDir, { recursive: true });
   await new Promise((r) => setTimeout(r, 1500));
@@ -364,7 +361,10 @@ app.whenReady().then(async () => {
   if (process.argv.includes('--theme-tour')) {
     mainWindow!.webContents.once('did-finish-load', () => { void themeTour(mainWindow!, outDir, getSettings, setSettings); });
   } else if (smokeArg) {
-    mainWindow!.webContents.once('did-finish-load', () => { void smoke(smokeArg.slice(8), outDir); });
+    mainWindow!.webContents.once('did-finish-load', () => {
+      // Without this, an error would leave the window open and the test waiting for it.
+      smoke(smokeArg.slice(8), outDir).catch((e) => { console.error('The smoke test failed:', e); app.exit(1); });
+    });
   }
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) void getSettings().then((s) => createWindow(s.theme)); });
 });
