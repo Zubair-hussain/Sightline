@@ -5,6 +5,7 @@ import { renderHtmlReport, CATEGORY_NAMES } from '../engine/report-html';
 import { testCasesToCsv, testCasesToMarkdown, testCasesToPlaywright } from '../engine/testcases';
 import { formatSecretsText, isGitUrl, scanLocalTarget, type LocalScanResult } from '../engine/secrets/local';
 import { findUnusedCode, formatUnusedLog } from '../engine/unused-code';
+import { scanBloodFolder } from '../engine/blood/local';
 import { describeLocation, type SecretFinding } from '../engine/secrets/scan';
 import { detailsText } from '../engine/details';
 import { parseAmazonProduct, readAmazonRun, startAmazonRun, type AmazonEnv } from '../engine/intelligence';
@@ -18,6 +19,7 @@ Usage
   sightline secrets <url | folder | repository | git-url> [secrets options]
   sightline amazon <product link | ASIN> [--marketplace <de>] [--json <file>]
   sightline unused [folder] [--log <file>] [--json <file>] [--ignore <names>] [--skip-exported] [--fail-on-found]
+  sightline blood [folder] [--json <file>] [--fail-on-found]   Blood language projects (experimental)
 
 Options
   --modules <list>     Comma list: seo,hreflang,links,website,cloudflare,security  (default: all)
@@ -80,6 +82,7 @@ async function main(): Promise<void> {
   if (positional[0] === 'secrets') return runSecrets(positional[1], args);
   if (positional[0] === 'amazon') return runAmazon(positional[1], args);
   if (positional[0] === 'unused') return runUnused(positional[1] ?? '.', args);
+  if (positional[0] === 'blood') return runBlood(positional[1] ?? '.', args);
   const quiet = Boolean(args.quiet);
   const modules = (typeof args.modules === 'string' ? args.modules.split(',') : ['seo', 'hreflang', 'links', 'website', 'cloudflare', 'security'])
     .map((m) => m.trim()).filter((m) => !BROWSER_MODULES.includes(m as SL.CategoryKey)) as SL.CategoryKey[];
@@ -143,6 +146,22 @@ async function runUnused(folder: string, args: Record<string, string | boolean>)
   if (n > 15) console.log(c.dim(`    … and ${n - 15} more in the log`));
   console.log(`\n  ${c.dim('Full log:')} ${logFile}\n`);
   if (args['fail-on-found'] === true && n > 0) process.exit(1);
+}
+
+/** sightline blood [folder]: known vulnerabilities in projects written in the Blood language (experimental). */
+async function runBlood(folder: string, args: Record<string, string | boolean>): Promise<void> {
+  const report = await scanBloodFolder(folder);
+  if (typeof args.json === 'string' && args.json) await fs.writeFile(args.json, JSON.stringify(report, null, 2));
+  if (!args.quiet) {
+    console.log(`\n  ${c.bold('Blood audit')} ${c.dim('(experimental)')}  ${c.blue(report.target)}\n  ${c.dim(`Advisories as of ${report.advisoriesDate}`)}\n`);
+    for (const ch of report.checks) {
+      console.log(`    ${ICON[ch.status]} ${ch.title} ${c.dim(`— ${ch.detail}`)}`);
+      for (const item of ch.items) console.log(c.dim(`        ${item}`));
+      if (ch.fix) console.log(`        ${ch.fix}`);
+    }
+  }
+  console.log(`\n  ${c.bold('Blood score')}  ${color(report.score)}\n`);
+  if (args['fail-on-found'] === true && report.checks.some((ch) => ch.status === 'fail' || ch.status === 'warn')) process.exit(1);
 }
 
 /** sightline amazon <product>: audits one Amazon listing through the caller's own Apify account. */
