@@ -4,6 +4,7 @@ import { SITE_URL, REPO_URL } from '@/lib/content';
 import './globals.css';
 import { BackToTop } from '@/components/BackToTop';
 import { AD_FREE_KEY } from '@/lib/ad-free';
+import { OG_IMAGE } from '@/lib/meta';
 
 /** The sidebar starts closed; this opens it before the first paint for visitors who chose that (see Sidebar). */
 const SIDEBAR = `try{if(localStorage.getItem('sl.sidebarOpen')==='1')document.body.classList.remove('sb-collapsed')}catch(e){}`;
@@ -47,9 +48,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website', url: '/', siteName: 'Sightline', title: 'Sightline: free website audit',
     description,
-    images: [{ url: '/assets/og.png', width: 1280, height: 640, alt: 'Sightline — Every detail. Audited.' }],
+    images: [OG_IMAGE],
   },
-  twitter: { card: 'summary_large_image', title: 'Sightline: free website audit', description, images: ['/assets/og.png'] },
+  twitter: { card: 'summary_large_image', title: 'Sightline: free website audit', description, images: [OG_IMAGE] },
   robots: { index: true, follow: true },
   // Site ownership for Google Search Console and Bing Webmaster Tools; set at build time (see web/.env.example).
   verification: {
