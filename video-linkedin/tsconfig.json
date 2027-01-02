@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "target": "ES2022", "module": "none", "lib": ["ES2022", "DOM", "DOM.Iterable"], "strict": true, "rootDir": "src", "outDir": "assets/js", "removeComments": true, "types": [], "ignoreDeprecations": "5.0" },
+  "files": ["src/data.ts", "src/kit.ts", "src/film.ts"]
+}
