@@ -1,9 +1,15 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 — 100 languages, Mac themes, free tools and a Mac app that opens
 
 - **Blood audit (experimental)**: `sightline blood <folder>` compares projects written in the new Blood language with its published security advisories, and the security audit notes when a website's server says it runs on Blood. See docs/blood.md
+- **13 themes**: Automatic, Light, Dark, Studio, Studio Light, Crimson, Analyst, Analyst Night, Forest, Sand, Violet, Slate and High contrast. For the Mac; Windows and Linux keep Automatic, Light and Dark
+- **13 layouts**: Classic, Sidebar, Side panel, Dock, Floating bar, Split view, Cards, Mosaic, Compact, Wide, Focus, Magazine and Blueprint. Every layout works with every theme, in narrow windows and in right-to-left languages. For the Mac
+- **100 languages** on Mac, Linux and phones: 86 new ones with the everyday texts translated and longer explanations in English. **On Windows the app is now in English only**, also if you had chosen another language
+- **New scrollbar**: slim, rounded and the same on Windows, Mac and Linux
+- Fixed: the Mac app had no signature, which can make Macs with Apple Silicon call it damaged. It is now signed (without an Apple certificate, so macOS still asks you to confirm the first start) and opened on real Macs before every release
 - **Free tools in the desktop app and the web app**: the Open Graph checker and the sitemap generator run inside the app, with links to the other tools
+- **Share picture maker** (Mac, Linux and the package): makes the picture for your links from a title or a page address, with exact text in any language, 10 backgrounds, 20 illustrations, 7 sizes and changes in plain English. It runs on your computer with Sightline's own small model. Google's Nano Banana 3 can paint the background when the owner has turned it on. See docs/share-pictures.md
 - **Locked servers**: every request between our servers is signed, and the API answers only our own pages and the owner. Other websites and scripts get 401
 - **Home screen and app icons**: Sightline and Search Lab can be installed on iPhone, Android and computers, and every server has its own favicon
 - **Cleaner web app menu**: a three-line button opens a sidebar with every page and free tool
@@ -13,9 +19,12 @@
 - **A subdomain for each backend**: server, amazon, intelligence and weekly on sightaud.com
 - **Security**: the web audit refuses every form of a private address and checks it again when it connects; pages, robots.txt files and sitemaps written to hang the audit are stopped; exported CSV files cannot run formulas; forms on other websites cannot call the API
 - **Empty image descriptions**: the audit lists images with `alt=""`, which Bing may report as missing. It is a notice and does not lower the score
+- Fixed: an audit no longer stops when the first connections to a site are cut off; it tries twice more
 - Desktop app updated to Electron 45
 - Fixed: the form label check failed on pages with unusual ids
-- Fixed: when several checks were switched on or off, only the last click was remembered
+- Fixed: when several checks or settings were changed quickly, only the last click was remembered
+- Fixed: opening Settings while the app was still starting did nothing
+- Fixed: in a very narrow window the menu lay under the window's own buttons, and long words ran off the edge
 
 ## 1.1.2 — npm package, unused code finder and new free tools
 
