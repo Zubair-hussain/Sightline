@@ -518,7 +518,8 @@ Sightline is run with **GitOps**: `main` describes what should be running, and w
 
 | What | How it follows `main` |
 |---|---|
-| **Desktop installers** | Raise `version` in `package.json`, describe it in `CHANGELOG.md` and merge. **Build & release installers** builds Windows, macOS and Linux, opens the Mac app on a Mac, and publishes the release |
+| **Desktop installers** | Raise `version` in `package.json`, describe it in `CHANGELOG.md` and merge. **Build & release installers** builds Windows, macOS and Linux, opens the Mac app on a Mac, and publishes the release. It stops if the icon inside an app, installer, AppImage or .deb is not the Sightline logo |
+| **App icons** | **Package apps and check icons** packages all three systems when the logo or the packaging changes, and checks the icon inside every package |
 | **Mac app** | Every pull request that changes the app is opened on Apple Silicon and Intel Macs, audits a page there, and goes through all themes and layouts |
 | **Website and servers** | Each merge deploys the parts that changed. **GitOps check** compares every server with `main` every 3 hours, deploys the ones that are behind and keeps one issue open while something is wrong |
 
@@ -572,7 +573,7 @@ src/
     report-html.ts   PDF/HTML report
     public-guard.ts  SSRF protection and rate limiting for public servers
   electron/          Desktop app, sandboxed probe, browser audits
-  tools/             Icon generator
+  tools/             Icon generator and icon check
   mcp/               MCP server
   cli/               Command-line interface
 renderer/            UI (HTML, CSS, TypeScript)
@@ -582,7 +583,7 @@ web/                 Website, browser app and HTTP API (Next.js App Router)
   lib/               Page content and server helpers (guard, rate limit, limits)
   scripts/           Copies the shared UI into public/app at build time
 types/               Shared types
-.github/workflows/   CI, CodeQL, Docker, releases
+.github/workflows/   CI, CodeQL, Docker, icon check, releases
 ```
 
 ## 🧰 Tech stack
