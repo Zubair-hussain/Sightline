@@ -1,0 +1,11 @@
+{
+  "name": "video-features",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "npx --yes hyperframes@0.10.74 preview",
+    "check": "npx --yes hyperframes@0.10.74 check",
+    "render": "npx --yes hyperframes@0.10.74 render"
+  }
+}
