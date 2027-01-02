@@ -290,7 +290,7 @@ CDN availability to real markets. Check: country performance and landing
 pages.
 09. MULTILINGUAL SEO — Serve readers in their own language.
 Status for Sightline: CONDITIONAL. Publish reviewed, complete translations only, each as its own post (the en/ur/es/hi/ru/de language markers belong to the portfolio's blog parser, which Sightline does not have yet). Reciprocal hreflang needs that parser first.
-Actions: Sightline's app speaks 14 languages; for the blog, publish each
+Actions: Sightline's app speaks 100 languages; for the blog, publish each
 language as its own complete Blogger post with its own permalink. Translate
 title, alt text and calls to action; no unreviewed machine translation.
 hreflang between blog translations is not supported yet. Check: each

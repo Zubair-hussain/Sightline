@@ -35,7 +35,7 @@ export const LOOKS: { img: string; layout: string; theme: string; desc: string; 
   { img: 'wide', layout: 'Wide', theme: 'Violet', desc: 'Two columns of checks for large screens.', shows: 'the audit results in two columns' },
 ];
 
-export const MCP_TOOLS = ['audit_website', 'generate_test_cases', 'check_lighthouse', 'check_seo', 'check_links', 'check_hreflang', 'check_security', 'check_cloudflare', 'check_cloudflare_security', 'check_secrets', 'check_performance', 'check_coverage', 'check_mobile_ios', 'check_memory_leaks', 'send_feedback'];
+export const MCP_TOOLS = ['audit_website', 'generate_test_cases', 'make_og_image', 'check_lighthouse', 'check_seo', 'check_links', 'check_hreflang', 'check_security', 'check_cloudflare', 'check_cloudflare_security', 'check_secrets', 'check_performance', 'check_coverage', 'check_mobile_ios', 'check_memory_leaks', 'send_feedback'];
 
 export const FAQ: { q: string; a: string }[] = [
   { q: 'Is Sightline free?', a: 'Yes. Sightline is open source under the MIT license. The desktop app has no limits, and the web version is free with a fair-use limit per hour.' },

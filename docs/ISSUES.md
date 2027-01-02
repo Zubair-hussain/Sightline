@@ -42,6 +42,15 @@ These are known. You do not need to report them, but a 👍 on a linked issue te
 | An audit stops with HTTP 403 or 429 | The site's firewall or bot protection blocks the request | Audit a site you control, or allow the request in your firewall |
 | Content added by JavaScript is reported as missing | The package reads the raw HTML, like most crawlers do | Render the main content on the server. This is often a real SEO problem too. |
 | `--verify` refuses to run | Asking providers whether a key works is only allowed for your own site or code | Add `--i-own-this` when you own the target |
+| `sightline og` or `sightline blood` is not recognised | They are new in 1.3.0, and npm can still have an older version | Check with `npm view @zubair-hussain/sightline version`. Until it says 1.3.0, run the command [from source](../README.md#-quick-start) |
+
+### Desktop app
+
+| Problem | Why | What to do |
+|---|---|---|
+| macOS or Windows warns the first time you open the app | The app has no paid certificate yet | See [Download](../README.md#-download). On a Mac: System Settings → Privacy & Security → **Open Anyway** |
+| The app is in English only on Windows | The other languages are for Mac, Linux and phones since 1.3.0 | Use [the web app](https://sightaud.com/app) on a phone, Mac or Linux computer |
+| The themes, layouts or the share picture maker are missing | Themes and layouts are for the Mac; the picture maker is for Mac and Linux | On Windows, make share pictures at [sightaud.com/tools/og-checker](https://sightaud.com/tools/og-checker) |
 
 ### Unused code finder
 
