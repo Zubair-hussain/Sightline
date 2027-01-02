@@ -48,6 +48,8 @@
   --neutral: #8e8e93;
   --track: #e8e8ed;
   --track-dark: #3a3a3c;
+  --scroll-thumb: #8e8e93;
+  --scroll-thumb-hover: #6e6e73;
 
   --font-display: "Lexend", "Lexend Fallback", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Inter, Roboto, "Noto Sans", "Noto Sans Arabic", "Noto Sans Devanagari", "Noto Sans CJK SC", sans-serif;
   --font-text: "Lexend", "Lexend Fallback", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Inter, Roboto, "Noto Sans", "Noto Sans Arabic", "Noto Sans Devanagari", "Noto Sans CJK SC", sans-serif;
@@ -76,6 +78,8 @@
   --bad: #ff6961;
   --neutral: #8e8e93;
   --track: #3a3a3c;
+  --scroll-thumb: #6e6e73;
+  --scroll-thumb-hover: #98989d;
   color-scheme: dark;
 }
 
@@ -95,6 +99,28 @@ a { color: var(--primary); text-decoration: none; }
 a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--primary-focus); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- scrollbars ---------- */
+/* A slim rounded thumb that thickens under the pointer. Touch screens keep their own scrollbars. */
+@media (pointer: fine) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    min-height: 44px; min-width: 44px; border: 3px solid transparent; border-radius: var(--r-pill);
+    background: var(--scroll-thumb) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { border-width: 2px; background-color: var(--scroll-thumb-hover); }
+  /* The page's own scrollbar starts below the 44px title bar, so the window buttons never cover the thumb. */
+  body::-webkit-scrollbar { background: linear-gradient(var(--black) 44px, var(--canvas) 44px); }
+  body::-webkit-scrollbar-track { margin-top: 44px; }
+}
+@media (forced-colors: active) {
+  ::-webkit-scrollbar-thumb { background-color: ButtonText; }
+}
+/* Firefox (web app only) has no ::-webkit-scrollbar. */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+}
 
 /* ---------- global nav (also the window title bar) ---------- */
 .global-nav {
