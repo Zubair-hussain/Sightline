@@ -35,6 +35,21 @@ npm run typecheck
 
 UI strings live in `renderer/src/i18n.ts` and `renderer/src/i18n-more.ts`. Native speakers improving a language are very welcome.
 
+## Logo and app icons
+
+`logo/logo.svg` is the only file to edit. The app, the website and the installers use copies of it.
+
+```bash
+npm run icon                  # writes every copy from logo/logo.svg
+npm run check:icons           # checks that the copies match
+npm run dist:win              # or dist:mac, dist:linux: packages the app into dist/
+npm run check:icons -- dist   # also checks the icon inside each packaged app
+```
+
+Package and check on the system you build for: the Windows check reads `.exe` files, the macOS check the `.app`, and the Linux check the `.deb`, `.AppImage` and `.rpm`.
+
+On GitHub, **Package apps and check icons** (`.github/workflows/icons.yml`) does this on all three systems when a pull request changes the logo, the packaging settings or the packages in `package.json`. It publishes nothing; the packaged apps stay on the run's page for 7 days.
+
 ## How changes land on `main`
 
 `main` is protected by a repository ruleset:
