@@ -12,6 +12,7 @@
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json",
     "watch": "tsc -p tsconfig.json --watch",
     "icon": "tsc -p tsconfig.json && electron out/tools/make-icon.js",
+    "check:icons": "tsc -p tsconfig.json && node out/tools/check-icons.js",
     "package": "npm run dist",
     "package:win": "npm run dist:win",
     "package:mac": "npm run dist:mac",
@@ -72,6 +73,7 @@
     "@types/node": "^22.9.0",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
+    "resedit": "^1.7.2",
     "typescript": "^5.6.3"
   },
   "build": {
@@ -86,6 +88,7 @@
       "out/**",
       "!out/tools/**",
       "!out/**/*.map",
+      "build/icon.png",
       "renderer/index.html",
       "renderer/styles.css",
       "renderer/assets/**",
