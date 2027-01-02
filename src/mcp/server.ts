@@ -8,6 +8,7 @@ import { runAudit, VERSION, ALL_MODULES, BROWSER_MODULES } from '../engine';
 import { CATEGORY_NAMES } from '../engine/report-html';
 import { FEEDBACK_KINDS, feedbackUrl, type FeedbackKind } from '../engine/feedback';
 import { testCasesToCsv, testCasesToMarkdown, testCasesToPlaywright } from '../engine/testcases';
+import { makeOgImage, OG_TOOL } from './og-tool';
 import { formatSecretsText, isGitUrl, scanLocalTarget } from '../engine/secrets/local';
 
 type Json = Record<string, unknown>;
@@ -72,6 +73,8 @@ function toolDefs(browser: boolean) {
     { name: 'check_secrets', title: 'Exposed secrets scan', description: 'Find leaked API keys, tokens, passwords and private keys (about 50 kinds). target can be a website (scans the page, its scripts, public source maps and commonly leaked files such as /.env and /.git/config), a local folder, a local Git repository (every commit on every branch, so deleted secrets are found too) or a Git URL (cloned to a temporary folder). Secrets are returned masked. verify: true asks each provider with one read-only request whether a key still works; only do that after the user confirms they own the site or code, and pass i_have_permission: true.', inputSchema: { type: 'object', properties: { target: { type: 'string', description: 'Website URL, folder path, local repository path or Git URL' }, verify: { type: 'boolean', description: 'Check with each provider whether found keys are live (read-only). Requires i_have_permission.' }, i_have_permission: { type: 'boolean', description: 'true only after the user confirmed they own the site or code' } }, required: ['target'] } },
     { name: 'check_security', title: 'Website security & health', description: 'Check HTTPS, certificate, security headers, cookies, compression, caching and accessibility basics.', inputSchema: { type: 'object', properties: { url: urlProp }, required: ['url'] } },
   ];
+  // The desktop app on Windows does not have the picture maker; the package has it on every system.
+  if (!browser || process.platform !== 'win32') tools.push(OG_TOOL);
   tools.push({
     name: 'send_feedback',
     title: 'Feedback on Sightline',
@@ -119,6 +122,7 @@ export function startMcpServer(browser: SL.BrowserRunner | null, onClose: () => 
   const fail = (id: RpcRequest['id'], code: number, message: string) => send({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
   async function callTool(name: string, args: Json) {
+    if (name === 'make_og_image') return makeOgImage(args);
     if (name === 'send_feedback') {
       const kind = String(args.kind ?? '') as FeedbackKind;
       const message = String(args.message ?? '').trim();
