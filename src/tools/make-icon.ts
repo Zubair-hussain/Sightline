@@ -18,9 +18,9 @@ app.whenReady().then(async () => {
   await fs.writeFile(path.join(ROOT, 'logo', 'logo-1024.png'), img.resize({ width: 1024, height: 1024, quality: 'best' }).toPNG());
   await fs.mkdir(path.join(ROOT, 'renderer', 'assets'), { recursive: true });
   await fs.copyFile(source, path.join(ROOT, 'renderer', 'assets', 'logo.svg'));
-  await fs.mkdir(path.join(ROOT, 'website', 'assets'), { recursive: true });
-  await fs.writeFile(path.join(ROOT, 'website', 'assets', 'icon-180.png'), img.resize({ width: 180, height: 180, quality: 'best' }).toPNG());
-  await fs.copyFile(source, path.join(ROOT, 'website', 'assets', 'icon.svg'));
+  await fs.mkdir(path.join(ROOT, 'web', 'public', 'assets'), { recursive: true });
+  await fs.writeFile(path.join(ROOT, 'web', 'public', 'assets', 'icon-180.png'), img.resize({ width: 180, height: 180, quality: 'best' }).toPNG());
+  await fs.copyFile(source, path.join(ROOT, 'web', 'public', 'assets', 'icon.svg'));
   console.log('Wrote logo assets for the app, website and installers');
   app.quit();
 });
