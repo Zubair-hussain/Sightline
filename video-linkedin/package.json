@@ -1,0 +1,12 @@
+{
+  "name": "video-linkedin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "audio": "node scripts/make-audio.mts",
+    "dev": "npx --yes hyperframes@0.10.74 preview",
+    "check": "npx --yes hyperframes@0.10.74 check",
+    "render": "npx --yes hyperframes@0.10.74 render"
+  }
+}
