@@ -6,8 +6,8 @@ Makes the picture people see when a link is shared on Facebook, LinkedIn, X, Wha
 |---|---|
 | Mac and Linux app, and sightaud.com/app on a Mac or Linux computer | Free tools → Share picture maker |
 | The website, on every computer and phone | [sightaud.com/tools/og-checker](https://sightaud.com/tools/og-checker) → Generate an image |
-| Command line, on every system | `npx @zubair-hussain/sightline og "My title"` |
-| AI apps (MCP) | The `make_og_image` tool |
+| Command line, on every system, from version 1.3.0 | `npx @zubair-hussain/sightline og "My title"` |
+| AI apps (MCP) | The `make_og_image` tool, from 1.3.0 |
 | Hugging Face | The [demo page](https://huggingface.co/spaces/zubairH123/sightline-og) |
 
 It isn't in the Windows app. On Windows, use the website or the command line.
