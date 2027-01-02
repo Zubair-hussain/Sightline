@@ -7,6 +7,7 @@
 - **13 layouts**: Classic, Sidebar, Side panel, Dock, Floating bar, Split view, Cards, Mosaic, Compact, Wide, Focus, Magazine and Blueprint. Every layout works with every theme, in narrow windows and in right-to-left languages. For the Mac
 - **100 languages** on Mac, Linux and phones: 86 new ones with the everyday texts translated and longer explanations in English. **On Windows the app is now in English only**, also if you had chosen another language
 - **New scrollbar**: slim, rounded and the same on Windows, Mac and Linux
+- Fixed: the app's window could show a default icon because the Sightline icon was not packed with it. The apps' icons are now checked before a release
 - Fixed: the Mac app had no signature, which can make Macs with Apple Silicon call it damaged. It is now signed (without an Apple certificate, so macOS still asks you to confirm the first start) and opened on real Macs before every release
 - **Free tools in the desktop app and the web app**: the Open Graph checker and the sitemap generator run inside the app, with links to the other tools
 - **Share picture maker** (Mac, Linux and the package): makes the picture for your links from a title or a page address, with exact text in any language, 10 backgrounds, 20 illustrations, 7 sizes and changes in plain English. It runs on your computer with Sightline's own small model. Google's Nano Banana 3 can paint the background when the owner has turned it on. See docs/share-pictures.md
