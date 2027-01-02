@@ -2,6 +2,8 @@ import { app, BrowserWindow, ipcMain, dialog, shell, safeStorage, nativeTheme, M
 import * as path from 'node:path';
 import * as fs from 'node:fs/promises';
 import { analyseOpenGraph } from '../engine/og-preview';
+import { checkPaint } from '../og/paint';
+import { paintPicture } from '../engine/paint-client';
 import { analyseSite } from '../engine/sitemap-site';
 import { runAudit, ALL_MODULES, VERSION } from '../engine';
 import { renderHtmlReport } from '../engine/report-html';
@@ -14,6 +16,8 @@ import { auditCoverage } from './audits/coverage';
 import { testCasesToCsv, testCasesToMarkdown, testCasesToPlaywright } from '../engine/testcases';
 import { termsVersion } from '../engine/version';
 import { checkForUpdates } from './updates';
+import { takePicture, themeTour } from './theme-tour';
+import { windowTheme } from './themes';
 
 const isDev = process.argv.includes('--dev');
 const ROOT = path.join(__dirname, '..', '..');
@@ -32,7 +36,7 @@ const browserRunner: SL.BrowserRunner = {
 const userFile = (name: string) => path.join(app.getPath('userData'), name);
 
 const DEFAULT_SETTINGS: SL.Settings = {
-  language: 'auto', theme: 'system', maxPages: 15, maxLinks: 150, memoryIterations: 8,
+  language: 'auto', theme: 'system', layout: 'classic', maxPages: 15, maxLinks: 150, memoryIterations: 8,
   device: 'iphone', modules: ALL_MODULES, cloudflareToken: '', reportTheme: 'brand',
   lighthouseFormFactor: 'mobile', memoryScenario: { mode: 'auto', steps: [], includeAuto: true }, memoryConsent: [],
   termsAccepted: '', dismissedUpdate: '',
@@ -56,14 +60,21 @@ async function getSettings(): Promise<SL.Settings> {
   return { ...DEFAULT_SETTINGS, ...rest, cloudflareToken: token };
 }
 
-async function setSettings(patch: Partial<SL.Settings>): Promise<SL.Settings> {
+/** One change at a time: two quick ones would both start from the same file, and the first would be lost. */
+let saving: Promise<unknown> = Promise.resolve();
+function setSettings(patch: Partial<SL.Settings>): Promise<SL.Settings> {
+  const done = saving.then(() => saveSettings(patch));
+  saving = done.catch(() => undefined);
+  return done;
+}
+async function saveSettings(patch: Partial<SL.Settings>): Promise<SL.Settings> {
   const merged = { ...(await getSettings()), ...patch };
   const { cloudflareToken, ...toSave } = merged;
   const out: Record<string, unknown> = { ...toSave };
   // The API token is only persisted when the OS keychain can encrypt it.
   if (cloudflareToken && safeStorage.isEncryptionAvailable()) out.cloudflareTokenEnc = safeStorage.encryptString(cloudflareToken).toString('base64');
   await writeJson(userFile('settings.json'), out);
-  nativeTheme.themeSource = merged.theme;
+  applyWindowTheme(merged.theme);
   return merged;
 }
 
@@ -87,7 +98,17 @@ async function saveHistory(report: SL.Report): Promise<void> {
 }
 
 // ---------- window ----------
-function createWindow(): void {
+/** Colours the parts of the window the page does not draw: system dialogs, the loading colour and the Windows/Linux buttons. */
+function applyWindowTheme(theme: string): void {
+  const { mode, nav, canvas } = windowTheme(theme, process.platform === 'darwin');
+  nativeTheme.themeSource = mode;
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  mainWindow.setBackgroundColor(canvas);
+  if (process.platform !== 'darwin') mainWindow.setTitleBarOverlay({ color: nav, symbolColor: '#ffffff', height: 44 });
+}
+
+function createWindow(theme: string): void {
+  const { nav, canvas } = windowTheme(theme, process.platform === 'darwin');
   const isMac = process.platform === 'darwin';
   mainWindow = new BrowserWindow({
     width: 1320,
@@ -95,10 +116,10 @@ function createWindow(): void {
     minWidth: 380,
     minHeight: 600,
     title: 'Sightline',
-    backgroundColor: '#f5f5f7',
+    backgroundColor: canvas,
     icon: path.join(ROOT, 'build', 'icon.png'),
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
-    ...(isMac ? { trafficLightPosition: { x: 16, y: 14 } } : { titleBarOverlay: { color: '#000000', symbolColor: '#ffffff', height: 44 } }),
+    ...(isMac ? { trafficLightPosition: { x: 16, y: 14 } } : { titleBarOverlay: { color: nav, symbolColor: '#ffffff', height: 44 } }),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -226,6 +247,13 @@ async function runTool<T>(url: unknown, tool: (url: string) => Promise<T>): Prom
 }
 ipcMain.handle('tools:preview', (_e, url: unknown): Promise<SL.ToolAnswer<SL.LinkPreview>> => runTool(url, analyseOpenGraph));
 ipcMain.handle('tools:sitemap', (_e, url: unknown): Promise<SL.ToolAnswer<SL.SiteMap>> => runTool(url, (u) => analyseSite(u)));
+/** Only this one leaves the computer: the title and the wishes go to Nano Banana 3, when the user presses the button. */
+ipcMain.handle('tools:paint', async (_e, request: unknown): Promise<SL.ToolAnswer<{ picture: string; left?: number }>> => {
+  const asked = checkPaint(request);
+  if (!asked.ok) return asked;
+  if (process.platform === 'win32') return { ok: false, error: 'The picture maker is for Mac and Linux.' };
+  try { return { ok: true, result: await paintPicture(asked.value, { app: process.platform === 'darwin' ? 'mac' : 'linux' }) }; } catch (err) { return { ok: false, error: (err as Error).message }; }
+});
 ipcMain.handle('app:open-external', (_e, url: string) => { if (/^https?:\/\//.test(url)) return shell.openExternal(url); });
 ipcMain.handle('app:terms', async () => {
   const markdown = await fs.readFile(path.join(ROOT, 'TERMS.md'), 'utf8').catch(() => '');
@@ -248,10 +276,7 @@ ipcMain.handle('app:info', (): SL.AppInfo => ({
 // ---------- smoke test: drive the real UI and capture screenshots ----------
 async function smoke(url: string, outDir: string): Promise<void> {
   const w = mainWindow!;
-  const shot = async (name: string) => {
-    const img = await w.webContents.capturePage();
-    await fs.writeFile(path.join(outDir, `${name}.png`), img.toPNG());
-  };
+  const shot = (name: string) => takePicture(w, path.join(outDir, `${name}.png`));
   const js = (code: string) => w.webContents.executeJavaScript(code);
   await fs.mkdir(outDir, { recursive: true });
   await new Promise((r) => setTimeout(r, 1500));
@@ -317,6 +342,9 @@ async function smoke(url: string, outDir: string): Promise<void> {
 // ---------- lifecycle ----------
 const mcpMode = process.argv.includes('--mcp');
 
+// The theme tour takes pictures: keep drawing its window when another one covers it.
+if (process.argv.includes('--theme-tour')) app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+
 app.whenReady().then(async () => {
   if (mcpMode) {
     // Headless MCP server for AI apps: no UI, all 8 modules available.
@@ -324,15 +352,21 @@ app.whenReady().then(async () => {
     startMcpServer(browserRunner, () => app.quit());
     return;
   }
-  nativeTheme.themeSource = (await getSettings()).theme;
+  const { theme } = await getSettings();
+  applyWindowTheme(theme);
   if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
-  createWindow();
+  createWindow(theme);
   const smokeArg = process.argv.find((a) => a.startsWith('--smoke='));
-  if (smokeArg) {
-    const outDir = process.argv.find((a) => a.startsWith('--out='))?.slice(6) || path.join(app.getPath('temp'), 'sightline-smoke');
-    mainWindow!.webContents.once('did-finish-load', () => { void smoke(smokeArg.slice(8), outDir); });
+  const outDir = process.argv.find((a) => a.startsWith('--out='))?.slice(6) || path.join(app.getPath('temp'), 'sightline-smoke');
+  if (process.argv.includes('--theme-tour')) {
+    mainWindow!.webContents.once('did-finish-load', () => { void themeTour(mainWindow!, outDir, getSettings, setSettings); });
+  } else if (smokeArg) {
+    mainWindow!.webContents.once('did-finish-load', () => {
+      // Without this, an error would leave the window open and the test waiting for it.
+      smoke(smokeArg.slice(8), outDir).catch((e) => { console.error('The smoke test failed:', e); app.exit(1); });
+    });
   }
-  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) void getSettings().then((s) => createWindow(s.theme)); });
 });
 
 // In MCP mode only hidden probe windows exist; their closing must not end the server.
