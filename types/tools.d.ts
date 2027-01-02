@@ -2,6 +2,8 @@
 declare namespace SL {
   type ToolAnswer<T> = { ok: true; result: T } | { ok: false; error: string };
 
+  type PaintRequest = import('../src/og/paint').PaintRequest;
+
   interface LinkPreview {
     url: string;
     title: string;
