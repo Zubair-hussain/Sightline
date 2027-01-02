@@ -1,7 +1,7 @@
 {
   "name": "@zubair-hussain/sightline",
   "productName": "Sightline",
-  "version": "1.1.2",
+  "version": "1.3.0",
   "description": "Free open-source website audit tool: SEO audit, Lighthouse-style scores, Core Web Vitals, accessibility (axe-core), broken link checker, hreflang validator, code coverage, memory leak detector, iPhone/iOS Safari mobile test and Cloudflare audit — desktop app, web app, CLI and MCP server.",
   "main": "out/electron/main.js",
   "bin": {
@@ -9,7 +9,7 @@
     "sightline-mcp": "out/mcp/stdio.js"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.og.json && tsc -p tsconfig.renderer.json",
     "watch": "tsc -p tsconfig.json --watch",
     "icon": "tsc -p tsconfig.json && electron out/tools/make-icon.js",
     "check:icons": "tsc -p tsconfig.json && node out/tools/check-icons.js",
@@ -18,7 +18,7 @@
     "package:mac": "npm run dist:mac",
     "package:linux": "npm run dist:linux",
     "smoke": "npm run build && electron . --smoke=https://example.com",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.og.json && tsc -p tsconfig.renderer.json --noEmit",
     "test": "tsc -p tsconfig.test.json && node --test \"out-test/test/**/*.test.js\"",
     "start": "npm run build && electron .",
     "dev": "npm run build && electron . --dev",
@@ -65,8 +65,10 @@
   ],
   "license": "MIT",
   "dependencies": {
+    "@resvg/resvg-wasm": "^2.6.2",
     "axe-core": "^4.10.2",
-    "cheerio": "^1.0.0"
+    "cheerio": "^1.0.0",
+    "harfbuzzjs": "^0.4.15"
   },
   "devDependencies": {
     "@netlify/plugin-nextjs": "5.16.9",
@@ -91,10 +93,13 @@
       "build/icon.png",
       "renderer/index.html",
       "renderer/styles.css",
+      "renderer/layouts.css",
       "renderer/assets/**",
       "renderer/dist/**",
       "!renderer/dist/web-bridge.js",
       "!renderer/dist/**/*.map",
+      "assets/og/**",
+      "!renderer/dist/**/*.d.ts",
       "package.json",
       "TERMS.md",
       "CHANGELOG.md"
@@ -180,6 +185,7 @@
     "!out/tools/**",
     "!out/electron/**",
     "!out/**/*.map",
+    "assets/og/**",
     "README.md",
     "LICENSE",
     "TERMS.md",
