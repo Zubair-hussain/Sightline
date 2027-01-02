@@ -4,6 +4,9 @@ import { APP_EN, APP } from './i18n-app.js';
 import { AI_EN, AI } from './i18n-ai.js';
 import { FEEDBACK_EN, FEEDBACK } from './i18n-feedback.js';
 import { TOOLS_EN, TOOLS } from './i18n-tools.js';
+import { MAKER_EN, MAKER } from './i18n-maker.js';
+import { THEMES_EN, THEME_NAMES } from './i18n-themes.js';
+import { WORLD } from './i18n-world.js';
 
 const en = {
   ...MORE_EN,
@@ -12,6 +15,8 @@ const en = {
   ...AI_EN,
   ...FEEDBACK_EN,
   ...TOOLS_EN,
+  ...MAKER_EN,
+  ...THEMES_EN,
   'nav.audit': 'Audit', 'nav.history': 'History', 'nav.settings': 'Settings',
   'hero.eyebrow': 'Sightline', 'hero.title': 'Every detail. Audited.',
   'hero.lead': 'SEO, hreflang, links, performance, Cloudflare, iPhone and memory leaks — in one place.',
@@ -370,13 +375,24 @@ export const LANGUAGES: { code: string; name: string; rtl?: boolean; dict: Dict 
   { code: 'zh', name: '简体中文', dict: zh },
   { code: 'ja', name: '日本語', dict: ja },
   { code: 'ko', name: '한국어', dict: ko },
+  ...WORLD,
 ];
+
+/** Windows is in English only. Mac, Linux and phones have every language, English first, then by name. */
+export const isWindows = (userAgent: string): boolean => /Windows/.test(userAgent);
+export const languagesFor = (windows: boolean) => (windows ? [LANGUAGES[0]!] : [LANGUAGES[0]!, ...LANGUAGES.slice(1).sort((a, b) => a.name.localeCompare(b.name, 'en'))]);
 
 let active = LANGUAGES[0];
 
-export function resolveLanguage(pref: string, systemLocale: string): string {
-  const want = (pref === 'auto' ? systemLocale : pref).toLowerCase().split(/[-_]/)[0];
-  return LANGUAGES.some((l) => l.code === want) ? want : 'en';
+/** Codes that computers use for languages that are listed under another code. */
+const SAME: Record<string, string> = { nb: 'no', nn: 'no', tl: 'fil', iw: 'he', in: 'id', ji: 'yi' };
+
+export function resolveLanguage(pref: string, systemLocale: string, windows: boolean): string {
+  if (windows) return 'en';
+  const want = (pref === 'auto' ? systemLocale : pref).toLowerCase().replace(/_/g, '-');
+  const base = want.split('-')[0]!;
+  const code = /^zh-(tw|hk|mo|hant)\b/.test(want) ? 'zh-TW' : SAME[base] ?? base;
+  return LANGUAGES.some((l) => l.code === code) ? code : 'en';
 }
 
 export function setLanguage(code: string): void {
@@ -390,6 +406,8 @@ export function t(key: Key): string {
     ?? (SECURITY[active.code] as Partial<Record<Key, string>> | undefined)?.[key]
     ?? (APP[active.code] as Partial<Record<Key, string>> | undefined)?.[key]
     ?? (AI[active.code] as Partial<Record<Key, string>> | undefined)?.[key]
+    ?? (THEME_NAMES[active.code] as Partial<Record<Key, string>> | undefined)?.[key]
+    ?? (MAKER[active.code] as Partial<Record<Key, string>> | undefined)?.[key]
     ?? (TOOLS[active.code] as Partial<Record<Key, string>> | undefined)?.[key]
     ?? (FEEDBACK[active.code] as Partial<Record<Key, string>> | undefined)?.[key] ?? en[key];
 }
