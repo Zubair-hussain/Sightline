@@ -14,6 +14,7 @@
 import { promises as dns } from 'node:dns';
 import { check, category, fetchUrl } from './util';
 import { cfApi, isCloudflareIp, registrableDomain } from './cloudflare';
+import { bloodServerCheck } from './blood/scan';
 import type { Page } from './page';
 
 export interface SecurityData {
@@ -340,6 +341,8 @@ export async function auditSecurity(page: Page, token: string | undefined, log: 
 
   log('Checking security headers');
   const headers = headerChecks(h, checks);
+  const blood = bloodServerCheck(h.server);
+  if (blood) checks.push(blood);
 
   log('Looking for security.txt');
   const sec = await securityTxt(url.origin, checks, now);
