@@ -75,7 +75,10 @@ export function articleOf(html: string): { body: string; description?: string } 
   return { body: region?.html() || '', description: description || undefined };
 }
 
-/** Removes scripts, styles, comments, inline event handlers, javascript: links and non-video iframes from post HTML. */
+/** Embeds a post may contain: video players and our own ClickCrowd demo on Hugging Face. */
+const ALLOWED_EMBED = /^https:\/\/(?:(?:www\.)?(?:youtube\.com|youtube-nocookie\.com|player\.vimeo\.com)|zubairh123-clickcrowd\.static\.hf\.space)\//;
+
+/** Removes scripts, styles, comments, inline event handlers, javascript: links and other iframes from post HTML. */
 export function sanitize(html: string): string {
   const $ = cheerio.load(html, null, false);
   $('script, style, noscript, title, head, object, embed, form, base, meta, link, animate, set').remove();
@@ -85,7 +88,7 @@ export function sanitize(html: string): string {
   $('h1').each((_, el) => { $(el).replaceWith(`<h2>${$(el).html() || ''}</h2>`); });
   $('iframe').each((_, el) => {
     const src = $(el).attr('src') || '';
-    if (!/^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com|player\.vimeo\.com)\//.test(src)) $(el).remove();
+    if (!ALLOWED_EMBED.test(src)) $(el).remove();
     else $(el).attr('loading', 'lazy').removeAttr('srcdoc');
   });
   $('*').each((_, el) => {
