@@ -5,6 +5,7 @@ import { SiteHeader, SiteFooter } from '@/components/SiteChrome';
 import { FooterArt } from '@/components/Engraving';
 import { HeroRider } from '@/components/HeroRider';
 import { Reveal } from '@/components/Reveal';
+import { NewLabel } from '@/components/NewLabel';
 import { readTerms } from '@/lib/terms';
 import { readPrivacy } from '@/lib/privacy';
 import { Testimonials } from '@/components/Testimonials';
@@ -178,7 +179,7 @@ export default function Home() {
               {TOOLS.map((t) => (
                 <a className="tool-card" href={t.href} key={t.href}>
                   <span className="tool-icon"><Glyph name={t.icon} size={26} /></span>
-                  <span className="tool-badge">{t.badge}</span>
+                  {t.badge === 'New' ? <NewLabel href={t.href} className="tool-badge" /> : <span className="tool-badge">{t.badge}</span>}
                   <h3>{t.title}</h3>
                   <p>{t.text}</p>
                   <span className="tool-go">Open <span aria-hidden="true">→</span></span>
