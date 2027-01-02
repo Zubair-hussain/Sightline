@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.renderer.json",
+  "compilerOptions": {
+    "rootDir": "src/og",
+    "outDir": "renderer/dist/og",
+    "declaration": true,
+    "sourceMap": false
+  },
+  "include": ["src/og/**/*.ts"]
+}
