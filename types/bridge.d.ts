@@ -1,7 +1,8 @@
 declare namespace SL {
   interface Settings {
     language: string;
-    theme: 'system' | 'light' | 'dark';
+    theme: 'system' | 'light' | 'dark' | 'studio' | 'studio-light' | 'crimson' | 'analyst' | 'analyst-night' | 'forest' | 'sand' | 'violet' | 'slate' | 'contrast';
+    layout: 'classic' | 'sidebar' | 'panel' | 'dock' | 'floating' | 'split' | 'cards' | 'bento' | 'compact' | 'wide' | 'focus' | 'magazine' | 'blueprint';
     maxPages: number;
     maxLinks: number;
     memoryIterations: number;
@@ -52,6 +53,8 @@ declare namespace SL {
     checkPreview(url: string): Promise<ToolAnswer<LinkPreview>>;
     /** Sitemap generator: reads the public pages and writes sitemap.xml. */
     makeSitemap(url: string): Promise<ToolAnswer<SiteMap>>;
+    /** Picture maker: a background painted by Nano Banana 3. The only part of it that uses the internet. */
+    paintPicture(request: PaintRequest): Promise<ToolAnswer<{ picture: string; left?: number }>>;
     openExternal(url: string): Promise<void>;
     info(): Promise<AppInfo>;
     /** TERMS.md and its version (desktop app). */
