@@ -23,7 +23,8 @@ show('Gatekeeper', spawnSync('spctl', ['--assess', '--type', 'execute', '-vv', a
 function run(name: string, args: string[], minutes: number): string {
   const dir = path.resolve(out!, name);
   const r = spawnSync(path.join(appPath, 'Contents/MacOS/Sightline'), [...args, `--user-data-dir=${path.join(work, 'profile')}`, `--out=${dir}`], { encoding: 'utf8', timeout: minutes * 60_000 });
-  if (r.status !== 0) throw new Error(`The app stopped during "${name}" (exit ${r.status}, signal ${r.signal})\n${r.stdout}\n${r.stderr}`);
+  // The app closes politely (exit 0) when its time is up, so the time limit is checked too.
+  if (r.error || r.status !== 0) throw new Error(`The app stopped during "${name}" (exit ${r.status}, signal ${r.signal}${r.error ? `, ${r.error.message}` : ''})\n${r.stdout}\n${r.stderr}`);
   return dir;
 }
 
