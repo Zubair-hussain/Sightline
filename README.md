@@ -172,6 +172,7 @@ npm install -g @zubair-hussain/sightline                      # or install the `
 | Fail a CI build below a score | `--fail-under 80` |
 | Secret scanner for a site, folder or git history | `sightline secrets ./my-project` |
 | Unused code finder (TypeScript, JavaScript, Rust, Java, CSS) | `sightline unused ./src` |
+| Known vulnerabilities in Blood language projects (experimental) | `sightline blood ./my-project` |
 | MCP server for AI editors | `npx -y --package=@zubair-hussain/sightline sightline-mcp` |
 
 **Not included:** performance, Lighthouse, iPhone, memory-leak and code coverage audits need a browser engine and run in the [desktop app](#-download).
@@ -443,6 +444,8 @@ sightline secrets <url | folder | repository | git-url> [--fail-on-found] [--jso
 
 sightline unused [folder]   Code that is written but never used (TypeScript, JavaScript, Rust, Java, CSS).
                             Writes sightline-unused.log. Guide: docs/unused-code/README.md
+
+sightline blood [folder]    Known vulnerabilities in Blood language projects (experimental). Guide: docs/blood.md
 ```
 
 **GitHub Actions example**
