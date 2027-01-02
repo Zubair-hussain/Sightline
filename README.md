@@ -499,7 +499,7 @@ Desktop audits run entirely on your computer. The web version fetches the audite
 
 ## 🚢 Deployment
 
-**Desktop installers** — push a tag like `v1.0.0`. The **Build & release installers** workflow builds Windows, macOS and Linux installers and publishes them to a GitHub Release.
+**Desktop installers** — push a tag like `v1.0.0`. The **Build & release installers** workflow builds Windows, macOS and Linux installers and publishes them to a GitHub Release. Before that it opens each app, installer, AppImage and .deb and stops if the icon inside is not the Sightline logo.
 
 **Website / web app**
 
@@ -548,7 +548,7 @@ src/
     report-html.ts   PDF/HTML report
     public-guard.ts  SSRF protection and rate limiting for public servers
   electron/          Desktop app, sandboxed probe, browser audits
-  tools/             Icon generator
+  tools/             Icon generator and icon check
   mcp/               MCP server
   cli/               Command-line interface
 renderer/            UI (HTML, CSS, TypeScript)
@@ -558,7 +558,7 @@ web/                 Website, browser app and HTTP API (Next.js App Router)
   lib/               Page content and server helpers (guard, rate limit, limits)
   scripts/           Copies the shared UI into public/app at build time
 types/               Shared types
-.github/workflows/   CI, CodeQL, Docker, releases
+.github/workflows/   CI, CodeQL, Docker, icon check, releases
 ```
 
 ## 🧰 Tech stack
