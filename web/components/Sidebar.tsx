@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { AdKey } from './AdKey';
+import { NewLabel, useMarkSeen } from './NewLabel';
 
 export type SideItem = { label: string; href: string; icon: string; badge?: string; external?: boolean; children?: { label: string; href: string; color: string }[] };
 export type SideSection = { title: string; items: SideItem[] };
@@ -39,6 +40,7 @@ export function Sidebar({ sections }: { sections: SideSection[] }) {
   const [collapsed, setCollapsed] = useState(true);
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
+  useMarkSeen();
 
   useEffect(() => { setCollapsed(document.body.classList.contains('sb-collapsed')); }, []);
   /** Only the arrow is remembered; opening a group of links widens the sidebar for this page alone. */
@@ -99,7 +101,7 @@ export function Sidebar({ sections }: { sections: SideSection[] }) {
                       <a className="sb-item" href={item.href} data-tip={item.label} onClick={() => setOpen(false)}
                         {...(item.external ? { target: '_blank', rel: 'noopener' } : {})}>
                         <Icon name={item.icon} /><span className="sb-label">{item.label}</span>
-                        {item.badge ? <span className="sb-badge">{item.badge}</span> : null}
+                        {item.badge === 'New' ? <NewLabel href={item.href} className="sb-badge" /> : item.badge ? <span className="sb-badge">{item.badge}</span> : null}
                       </a>
                     )}
                   </li>
