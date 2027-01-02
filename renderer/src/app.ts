@@ -1,16 +1,19 @@
 import { h, icon, clear, fmtBytes, fmtMs } from './dom.js';
 import { ring, heapChart, grade } from './charts.js';
-import { t, setLanguage, resolveLanguage, LANGUAGES, currentLocale, type Key } from './i18n.js';
+import { t, setLanguage, resolveLanguage, isWindows, languagesFor, currentLocale, type Key } from './i18n.js';
 import { describe, DETAIL, DESKTOP_ONLY } from './about.js';
 import { confirmMemoryTest, stepRisk } from './consent.js';
 import { renderTestCases } from './testcases-view.js';
 import { renderAiReport } from './ai-report-view.js';
 import { initMenu } from './menu.js';
+import { isLinux, isMac, resolveLayout, resolveTheme } from './themes.js';
+import { layoutPicker, themePicker } from './theme-picker.js';
 import { ogView, sitemapView, toolsView } from './tools-view.js';
+import { makerView } from './maker-view.js';
 import { feedbackView, type FeedbackStart } from './feedback-view.js';
 import { ensureTermsAccepted, maybeShowUpdate, termsView, whatsNewView } from './updates-ui.js';
 
-type View = 'home' | 'running' | 'report' | 'history' | 'settings' | 'whatsnew' | 'terms' | 'feedback' | 'tools' | 'og' | 'sitemap';
+type View = 'home' | 'running' | 'report' | 'history' | 'settings' | 'whatsnew' | 'terms' | 'feedback' | 'tools' | 'og' | 'sitemap' | 'maker';
 type Filter = 'all' | 'issues' | 'pass';
 
 const ORDER: SL.CategoryKey[] = ['lighthouse', 'seo', 'performance', 'coverage', 'mobile', 'memory', 'website', 'links', 'hreflang', 'cloudflare', 'security', 'secrets'];
@@ -42,22 +45,29 @@ const host = (u: string) => { try { return new URL(u).hostname; } catch { return
 
 // ---------- theme & language ----------
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+const onMac = isMac(navigator.userAgent, navigator.maxTouchPoints);
+const onWindows = isWindows(navigator.userAgent);
+const hasMaker = onMac || isLinux(navigator.userAgent);
+const languages = languagesFor(onWindows);
 function applyTheme(): void {
-  const pref = state.settings?.theme ?? 'system';
-  const dark = pref === 'dark' || (pref === 'system' && darkQuery.matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const { theme, look } = resolveTheme(state.settings?.theme, darkQuery.matches, onMac);
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.dataset.look = look;
+  document.documentElement.dataset.layout = resolveLayout(state.settings?.layout, onMac);
 }
+void api.getSettings().then((s) => { state.settings ??= s; applyTheme(); });
 darkQuery.addEventListener('change', applyTheme);
 
 function applyLanguage(): void {
-  setLanguage(resolveLanguage(state.settings?.language ?? 'auto', state.info?.locale ?? navigator.language));
+  setLanguage(resolveLanguage(state.settings?.language ?? 'auto', state.info?.locale ?? navigator.language, onWindows));
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n as Key); });
   const fc = document.getElementById('footer-cats')!;
   clear(fc);
   fc.append(h('h4', {}, t('modules.title')), ...ORDER.map((k) => h('a', { href: '#' }, catName(k))));
   const sel = document.getElementById('footer-lang') as HTMLSelectElement;
   clear(sel);
-  sel.append(h('option', { value: 'auto' }, 'Auto'), ...LANGUAGES.map((l) => h('option', { value: l.code }, l.name)));
+  sel.parentElement!.hidden = languages.length === 1;
+  sel.append(h('option', { value: 'auto' }, t('settings.themeSystem')), ...languages.map((l) => h('option', { value: l.code }, l.name)));
   sel.value = state.settings?.language ?? 'auto';
 }
 
@@ -65,6 +75,7 @@ function applyLanguage(): void {
 function go(view: View): void {
   if (state.view === 'running' && view !== 'running') return; // keep focus on the running audit
   state.view = view;
+  if (!state.info) return; // still starting: boot() shows this page when it is ready
   render();
   window.scrollTo({ top: 0 });
 }
@@ -79,14 +90,14 @@ function render(): void {
   $subnav.hidden = true;
   document.querySelectorAll<HTMLElement>('.global-nav nav button, .app-menu [data-go]').forEach((b) => {
     const cur = b.dataset.go === state.view || (b.dataset.go === 'home' && (state.view === 'report' || state.view === 'running'))
-      || (b.dataset.go === 'tools' && (state.view === 'og' || state.view === 'sitemap'));
+      || (b.dataset.go === 'tools' && ['og', 'sitemap', 'maker'].includes(state.view));
     if (cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   ({
     home: renderHome, running: renderRunning, report: renderReport, history: renderHistory, settings: renderSettings,
     whatsnew: () => $view.append(whatsNewView(api, state.info!)), terms: () => $view.append(termsView(api)),
     feedback: () => $view.append(feedbackView(api, state.info!, state.feedback)),
-    tools: () => $view.append(toolsView()), og: () => $view.append(ogView(api)), sitemap: () => $view.append(sitemapView(api)),
+    tools: () => $view.append(toolsView(hasMaker)), og: () => $view.append(ogView(api)), sitemap: () => $view.append(sitemapView(api)), maker: () => $view.append(hasMaker ? makerView(api) : toolsView(false)),
   })[state.view]();
 }
 
@@ -574,8 +585,18 @@ function renderSettings(): void {
   };
   const num = (id: string, value: number, min: number, max: number) => h('input', { id, type: 'number', min, max, value }) as HTMLInputElement;
 
-  const lang = sel('set-lang', s.language, [['auto', 'Auto'], ...LANGUAGES.map((l) => [l.code, l.name] as [string, string])]);
-  const theme = sel('set-theme', s.theme, [['system', t('settings.themeSystem')], ['light', t('settings.themeLight')], ['dark', t('settings.themeDark')]]);
+  // Each language by its own name, and by its name in the language of the app.
+  const names = new Intl.DisplayNames([currentLocale(), 'en'], { type: 'language' });
+  const lang = sel('set-lang', s.language, [['auto', t('settings.themeSystem')], ...languages.map((l): [string, string] => {
+    const known = names.of(l.code) ?? l.name;
+    return [l.code, known.toLowerCase() === l.name.toLowerCase() ? l.name : `${l.name} (${known})`];
+  })]);
+  const restyle = async (patch: Partial<SL.Settings>) => {
+    state.settings = await api.setSettings(patch);
+    applyTheme();
+  };
+  const theme = themePicker(s.theme, onMac, (picked) => void restyle({ theme: picked }));
+  const layout = onMac ? layoutPicker(s.layout, (picked) => void restyle({ layout: picked })) : null;
   const reportTheme = sel('set-report', s.reportTheme ?? 'brand', [['brand', t('settings.reportBrand')], ['sightline', t('settings.reportPlain')]]);
   const device = sel('set-device', s.device, [['iphone', 'iPhone 16 Pro'], ['ipad', 'iPad Air 11"']]);
   const pages = num('set-pages', s.maxPages, 1, 500);
@@ -645,7 +666,7 @@ function renderSettings(): void {
   save.addEventListener('click', async () => {
     const clamp = (v: string, lo: number, hi: number, d: number) => Math.min(hi, Math.max(lo, Number(v) || d));
     state.settings = await api.setSettings({
-      language: lang.value, theme: theme.value as SL.Settings['theme'], reportTheme: reportTheme.value as SL.Settings['reportTheme'], device: device.value as SL.Settings['device'],
+      language: lang.value, reportTheme: reportTheme.value as SL.Settings['reportTheme'], device: device.value as SL.Settings['device'],
       maxPages: clamp(pages.value, 1, 500, 15), maxLinks: clamp(links.value, 10, 2000, 150), memoryIterations: clamp(mem.value, 3, 30, 8),
       cloudflareToken: token.value.trim(),
       lighthouseFormFactor: lhForm.value as SL.Settings['lighthouseFormFactor'],
@@ -668,9 +689,10 @@ function renderSettings(): void {
       h('h1', { class: 'hero-display', style: 'margin-bottom:40px' }, t('settings.title')),
       h('div', { class: 'form' },
         h('div', { class: 'card', style: 'padding:0' },
-          row(t('settings.language'), 'set-lang', lang),
-          row(t('settings.theme'), 'set-theme', theme),
+          languages.length === 1 ? null : row(t('settings.language'), 'set-lang', lang),
           row(t('settings.report'), 'set-report', reportTheme),
+          theme,
+          layout,
         ),
         // Audit tuning and the API token only apply to the desktop app (the website uses fixed, safe limits).
         isWeb() ? null : h('div', { class: 'card', style: 'padding:0;margin-top:20px' },
