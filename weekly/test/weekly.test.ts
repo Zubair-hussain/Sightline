@@ -48,6 +48,26 @@ test('the real hand-off posts JSON with the bearer key to the app', async () => 
   await assert.rejects(addSubscriber(env, { email: 'a@b.co', name: 'A', site: 'https://b.co', when }, bad));
 });
 
+test('a sign-up is refused when the app says no confirmation email went out', async () => {
+  const answer = (confirmation: string) => (async (url: string) => (String(url).includes('mail.example')
+    ? new Response(JSON.stringify({ created: true, confirmed: false, confirmation }), { status: 201 })
+    : turnstileFetch(true)(url))) as unknown as typeof fetch;
+  for (const state of ['dry-run', 'failed', 'no-public-address']) {
+    const db = memoryDb();
+    const out = await subscribe({ body: form, ip: '1.1.1.1' }, { env, db, fetcher: answer(state) });
+    assert.equal(out.status, 502, state);
+    assert.equal([...db.subs.values()][0].status, 'pending', state);
+  }
+  const bodies = [];
+  for (const state of ['sent', 'recent', 'not-needed']) {
+    const out = await subscribe({ body: form, ip: '1.1.1.1' }, { env, db: memoryDb(), fetcher: answer(state) });
+    assert.equal(out.status, 200, state);
+    bodies.push(JSON.stringify(out.body));
+  }
+  assert.equal(new Set(bodies).size, 1, 'the answer never reveals who already subscribes');
+  assert.match(bodies[0], /confirm button/);
+});
+
 test('when the email app is down the visitor is told to retry', async () => {
   const db = memoryDb(); const ob = outbox(true);
   const out = await subscribe({ body: form, ip: '1.1.1.1' }, { env, db, forward: ob.forward, fetcher: turnstileFetch(true) });
